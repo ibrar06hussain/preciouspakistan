@@ -113,12 +113,33 @@ class CmsDefaultPagesSeeder extends Seeder
                     'style_preset' => 'dark',
                     'config' => [
                         'badge' => 'Company-Operated Pakistan Tourism Platform',
-                        'heading' => 'Explore the Karakoram, Valleys, Heritage & Coast of Pakistan',
-                        'subheading' => 'Custom itineraries across all seven regions of Pakistan with driver-included company fleet, verified tour-only accommodation options, optional Digital Nomad workspaces, and immutable PKR/USD quotations.',
-                        'primary_cta_label' => 'Request a Custom Quote',
+                        'heading' => 'Precious Pakistan',
+                        'subheading' => 'Discover Beyond Limits — Curated tours across all seven regions of Pakistan with driver-included company fleet, verified tour-only hotels, and transparent PKR/USD billing.',
+                        'show_search_bar' => true,
+                        'slides' => [
+                            [
+                                'image_url' => '/images/hero/hunza-karakoram.svg',
+                                'location_badge' => 'Hunza Valley & Karakoram Highway',
+                                'caption' => 'Baltit Fort, Attabad Lake & Passu Cones',
+                                'is_sample' => true,
+                            ],
+                            [
+                                'image_url' => '/images/hero/skardu-attabad.svg',
+                                'location_badge' => 'Skardu, Shigar & Baltistan Lakes',
+                                'caption' => 'High-altitude lakes, deserts & mountain passes',
+                                'is_sample' => true,
+                            ],
+                            [
+                                'image_url' => '/images/hero/swat-deosai-golden.svg',
+                                'location_badge' => 'Swat, Chitral & Deosai Plains',
+                                'caption' => 'Alpine valleys, heritage trails & private 4x4 expeditions',
+                                'is_sample' => true,
+                            ],
+                        ],
+                        'primary_cta_label' => 'Customize Your Tour',
                         'primary_cta_href' => '/contact',
-                        'secondary_cta_label' => 'Explore Regions',
-                        'secondary_cta_href' => '#regions',
+                        'secondary_cta_label' => 'Explore Destinations Map',
+                        'secondary_cta_href' => '/destinations',
                         'stats' => [
                             ['label' => 'Coverage', 'value' => 'All 7 Regions'],
                             ['label' => 'Company Fleet', 'value' => 'Driver Included'],
@@ -127,30 +148,12 @@ class CmsDefaultPagesSeeder extends Seeder
                     ],
                 ],
                 [
-                    'component_type' => 'destination_grid',
-                    'style_preset' => 'default',
-                    'config' => [
-                        'eyebrow' => 'Nationwide Coverage',
-                        'heading' => 'All Seven Regions of Pakistan',
-                        'subtitle' => 'Authentic, company-managed routes spanning Pakistan’s mountains, historic capitals, fertile valleys, and coastline.',
-                        'regions' => [
-                            ['name' => 'Gilgit-Baltistan', 'highlights' => 'Hunza, Skardu, Gilgit, Ghizer, Nagar, Astore, Shigar, Ghanche, Kharmang', 'tag' => 'High Peaks'],
-                            ['name' => 'Azad Jammu & Kashmir', 'highlights' => 'Neelum Valley, Muzaffarabad', 'tag' => 'Alpine Valleys'],
-                            ['name' => 'Khyber Pakhtunkhwa', 'highlights' => 'Swat, Naran, Chitral', 'tag' => 'Mountain Heritage'],
-                            ['name' => 'Punjab', 'highlights' => 'Lahore, Murree', 'tag' => 'Culture & Hills'],
-                            ['name' => 'Sindh', 'highlights' => 'Karachi, Mohenjo-daro', 'tag' => 'Coast & Indus'],
-                            ['name' => 'Balochistan', 'highlights' => 'Quetta, Ziarat, Gwadar', 'tag' => 'Highlands & Sea'],
-                            ['name' => 'Islamabad Capital Territory', 'highlights' => 'Islamabad & Margalla Foothills', 'tag' => 'Gateway Capital'],
-                        ],
-                    ],
-                ],
-                [
                     'component_type' => 'tours_carousel',
                     'style_preset' => 'surface',
                     'config' => [
-                        'eyebrow' => 'Sample Preview Catalog',
-                        'heading' => 'Signature Pakistan Expeditions',
-                        'subtitle' => 'Sample itineraries illustrating Precious Pakistan’s quote-first, transparent pricing workflow.',
+                        'eyebrow' => 'Featured Tour Packages',
+                        'heading' => 'Explore & Filter Pakistan Tours',
+                        'subtitle' => 'Filter curated company-operated tours by region, travel style, trekking difficulty, and budget.',
                         'items' => [
                             [
                                 'title' => 'Hunza & Attabad Scenic Expedition',
@@ -179,6 +182,24 @@ class CmsDefaultPagesSeeder extends Seeder
                                 'cta_href' => '/contact',
                                 'is_sample' => true,
                             ],
+                        ],
+                    ],
+                ],
+                [
+                    'component_type' => 'destination_grid',
+                    'style_preset' => 'default',
+                    'config' => [
+                        'eyebrow' => 'Nationwide Coverage',
+                        'heading' => 'All Seven Regions of Pakistan',
+                        'subtitle' => 'Authentic, company-managed routes spanning Pakistan’s mountains, historic capitals, fertile valleys, and coastline.',
+                        'regions' => [
+                            ['name' => 'Gilgit-Baltistan', 'highlights' => 'Hunza, Skardu, Gilgit, Ghizer, Nagar, Astore, Shigar, Ghanche, Kharmang', 'tag' => 'High Peaks'],
+                            ['name' => 'Azad Jammu & Kashmir', 'highlights' => 'Neelum Valley, Muzaffarabad', 'tag' => 'Alpine Valleys'],
+                            ['name' => 'Khyber Pakhtunkhwa', 'highlights' => 'Swat, Naran, Chitral', 'tag' => 'Mountain Heritage'],
+                            ['name' => 'Punjab', 'highlights' => 'Lahore, Murree', 'tag' => 'Culture & Hills'],
+                            ['name' => 'Sindh', 'highlights' => 'Karachi, Mohenjo-daro', 'tag' => 'Coast & Indus'],
+                            ['name' => 'Balochistan', 'highlights' => 'Quetta, Ziarat, Gwadar', 'tag' => 'Highlands & Sea'],
+                            ['name' => 'Islamabad Capital Territory', 'highlights' => 'Islamabad & Margalla Foothills', 'tag' => 'Gateway Capital'],
                         ],
                     ],
                 ],

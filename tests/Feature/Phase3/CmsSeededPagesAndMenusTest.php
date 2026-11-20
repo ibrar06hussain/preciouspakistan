@@ -22,7 +22,8 @@ class CmsSeededPagesAndMenusTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Explore the Karakoram, Valleys, Heritage &amp; Coast of Pakistan', false)
+            ->assertSee('Discover Beyond Limits')
+            ->assertSee('Search Tours')
             ->assertSee('Gilgit-Baltistan')
             ->assertSee('Azad Jammu &amp; Kashmir', false)
             ->assertSee('Islamabad Capital Territory')

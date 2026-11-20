@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="48%" stop-color="#0e4a5a"/>
+      <stop offset="85%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#134e4a"/>
+    </linearGradient>
+    <linearGradient id="lake2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#042f2e" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="900" fill="url(#sky2)"/>
+  <path d="M0 590 L220 330 L490 460 L820 190 L1140 420 L1460 230 L1740 390 L1920 310 L1920 700 L0 700 Z" fill="#133a47" opacity="0.85"/>
+  <path d="M820 190 L910 310 L835 320 L765 260 Z M1460 230 L1535 330 L1460 340 L1410 290 Z" fill="#f0fdfa" opacity="0.5"/>
+  <path d="M0 660 L380 490 L760 610 L1190 470 L1580 600 L1920 510 L1920 740 L0 740 Z" fill="#092933" opacity="0.92"/>
+  <rect y="695" width="1920" height="205" fill="url(#lake2)"/>
+</svg>

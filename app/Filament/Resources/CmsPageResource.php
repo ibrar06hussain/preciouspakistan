@@ -100,6 +100,9 @@ class CmsPageResource extends Resource
                             Toggle::make('is_visible')
                                 ->label('Visible')
                                 ->default(true),
+                            Toggle::make('config.show_search_bar')
+                                ->label('Show Hero Multi-Service Search Bar')
+                                ->default(false),
                             TextInput::make('config.eyebrow')
                                 ->label('Eyebrow / Kicker')
                                 ->maxLength(80),

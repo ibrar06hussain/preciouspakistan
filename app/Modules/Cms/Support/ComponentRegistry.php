@@ -67,6 +67,8 @@ final class ComponentRegistry
                 'primary_cta_href' => $this->sanitizer->sanitizeUrl($config['primary_cta_href'] ?? null, 'primary_cta_href'),
                 'secondary_cta_label' => $this->sanitizer->sanitizePlainText($config['secondary_cta_label'] ?? null, 'secondary_cta_label', 80),
                 'secondary_cta_href' => $this->sanitizer->sanitizeUrl($config['secondary_cta_href'] ?? null, 'secondary_cta_href'),
+                'show_search_bar' => (bool) ($config['show_search_bar'] ?? false),
+                'slides' => $this->sanitizeHeroSlides($config['slides'] ?? []),
                 'stats' => $this->sanitizeKeyValueItems($config['stats'] ?? [], 'label', 'value', 4),
             ],
 
@@ -196,6 +198,35 @@ final class ComponentRegistry
                 'link_href' => $this->sanitizer->sanitizeUrl($config['link_href'] ?? null, 'link_href'),
             ],
         };
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function sanitizeHeroSlides(mixed $items): array
+    {
+        if (! is_array($items)) {
+            return [];
+        }
+
+        $out = [];
+        foreach (array_slice(array_values($items), 0, 6) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $imageUrl = $this->sanitizer->sanitizeUrl($item['image_url'] ?? null, 'slide.image_url');
+            if ($imageUrl === '') {
+                continue;
+            }
+            $out[] = [
+                'image_url' => $imageUrl,
+                'location_badge' => $this->sanitizer->sanitizePlainText($item['location_badge'] ?? null, 'slide.location_badge', 100),
+                'caption' => $this->sanitizer->sanitizePlainText($item['caption'] ?? null, 'slide.caption', 180),
+                'is_sample' => (bool) ($item['is_sample'] ?? true),
+            ];
+        }
+
+        return $out;
     }
 
     /**
