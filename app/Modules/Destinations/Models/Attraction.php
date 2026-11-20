@@ -28,6 +28,8 @@ class Attraction extends Model
         'category',
         'summary',
         'description_html',
+        'hero_image_url',
+        'hero_image_mobile_url',
         'gallery',
         'latitude',
         'longitude',

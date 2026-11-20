@@ -11,6 +11,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -139,6 +140,31 @@ class CmsPageResource extends Resource
                             TextInput::make('config.secondary_cta_href')
                                 ->label('Secondary CTA URL')
                                 ->maxLength(255),
+                            Repeater::make('config.slides')
+                                ->label('Hero Slideshow Images (Desktop 16:9 & Mobile 4:5 — Upload & Crop)')
+                                ->collapsible()
+                                ->schema([
+                                    FileUpload::make('image_url')
+                                        ->label('Desktop Slide Image (16:9)')
+                                        ->disk('uploads')
+                                        ->directory('hero/desktop')
+                                        ->visibility('public')
+                                        ->image()
+                                        ->imageEditor()
+                                        ->imageEditorAspectRatios(['16:9', '21:9', null]),
+                                    FileUpload::make('mobile_image_url')
+                                        ->label('Mobile Slide Image (4:5 Portrait)')
+                                        ->disk('uploads')
+                                        ->directory('hero/mobile')
+                                        ->visibility('public')
+                                        ->image()
+                                        ->imageEditor()
+                                        ->imageEditorAspectRatios(['4:5', '3:4', '9:16', null]),
+                                    TextInput::make('location_badge')->label('Location Badge')->maxLength(100),
+                                    TextInput::make('caption')->label('Short Caption')->maxLength(180),
+                                ])
+                                ->columns(2)
+                                ->columnSpanFull(),
                             KeyValue::make('config_extra_notice')
                                 ->label('Advanced JSON Notice')
                                 ->helperText('Structured lists (cards, FAQs, regions, tours, fleet, markers) can be edited via JSON below.')

@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\DestinationResource\Pages;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Destinations\Models\District;
 use App\Modules\Destinations\Models\Region;
 use BackedEnum;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -64,7 +64,6 @@ class DestinationResource extends Resource
                     TextInput::make('tagline')->maxLength(220),
                     TextInput::make('best_season')->maxLength(120)->placeholder('e.g. Apr–Oct'),
                     TextInput::make('elevation_meters')->numeric()->minValue(0)->maxValue(9000),
-                    TextInput::make('hero_image_url')->maxLength(255),
                     TextInput::make('latitude')->numeric()->minValue(-90)->maxValue(90),
                     TextInput::make('longitude')->numeric()->minValue(-180)->maxValue(180),
                     Toggle::make('is_featured')->label('Featured'),
@@ -73,17 +72,7 @@ class DestinationResource extends Resource
                     Textarea::make('description_html')->label('Rich Description (Sanitized HTML)')->rows(5)->columnSpanFull(),
                 ]),
 
-            Section::make('Gallery')
-                ->collapsed()
-                ->schema([
-                    Repeater::make('gallery')
-                        ->schema([
-                            TextInput::make('url')->required()->maxLength(255),
-                            TextInput::make('alt')->required()->maxLength(180),
-                            TextInput::make('caption')->maxLength(220),
-                        ])
-                        ->columns(3),
-                ]),
+            ResponsiveImageFields::section('destinations', 'hero_image_url', 'hero_image_mobile_url', true, 'Destination Photos (Desktop & Mobile — Upload & Crop)'),
 
             Section::make('SEO Metadata')
                 ->columns(2)

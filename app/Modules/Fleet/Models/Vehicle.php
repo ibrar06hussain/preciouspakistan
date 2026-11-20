@@ -54,6 +54,7 @@ class Vehicle extends Model
         'summary',
         'description_html',
         'hero_image_url',
+        'hero_image_mobile_url',
         'gallery',
         'is_sample_content',
         'seo_title',

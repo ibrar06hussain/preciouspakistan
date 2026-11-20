@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c2d12"/><stop offset="58%" stop-color="#c2410c"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+  <rect width="1440" height="810" fill="url(#g)"/>
+  <circle cx="1120" cy="190" r="140" fill="#ffffff" opacity="0.14"/>
+  <path d="M0 590 L260 340 L520 480 L840 210 L1150 430 L1440 270 L1440 810 L0 810 Z" fill="#020617" opacity="0.42"/>
+  <path d="M0 670 L360 470 L720 600 L1080 440 L1440 570 L1440 810 L0 810 Z" fill="#020617" opacity="0.62"/>
+  <text x="72" y="685" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#a7f3d0" letter-spacing="3">PUNJAB · DESKTOP 16:9 SAMPLE</text>
+  <text x="72" y="750" font-family="system-ui,sans-serif" font-size="56" font-weight="800" fill="#ffffff">Lahore Heritage</text>
+</svg>

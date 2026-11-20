@@ -19,6 +19,7 @@ class Region extends Model
         'summary',
         'description_html',
         'hero_image_url',
+        'hero_image_mobile_url',
         'gallery',
         'latitude',
         'longitude',

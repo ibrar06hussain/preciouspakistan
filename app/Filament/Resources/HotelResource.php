@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Forms\Components\JoditEditor;
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\HotelResource\Pages;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Hotels\Models\Hotel;
@@ -64,13 +65,14 @@ class HotelResource extends Resource
                     TextInput::make('longitude')->numeric()->minValue(-180)->maxValue(180),
                     TextInput::make('public_contact_phone')->label('Optional Public Phone')->maxLength(40),
                     TextInput::make('public_contact_email')->label('Optional Public Email')->email()->maxLength(191),
-                    TextInput::make('main_photo_url')->maxLength(255),
                     Toggle::make('is_sample_content')->label('Sample / Demo Listing')->default(true),
                     JoditEditor::make('short_description_html')
                         ->label('Short Rich Description (Jodit WYSIWYG)')
                         ->minHeight(180)
                         ->columnSpanFull(),
                 ]),
+
+            ResponsiveImageFields::section('hotels', 'main_photo_url', 'main_photo_mobile_url', true, 'Hotel Photos (Desktop & Mobile — Upload & Crop)'),
 
             Section::make('Room Types & Annual/Seasonal Nightly Rates')
                 ->description('Define max occupancy and PKR/USD nightly rates per date range. Precedence: special > seasonal_yearly > standard_yearly > default.')

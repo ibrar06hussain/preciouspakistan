@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="gm" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#14532d"/><stop offset="55%" stop-color="#0d9488"/><stop offset="100%" stop-color="#fda4af"/></linearGradient></defs>
+  <rect width="720" height="900" fill="url(#gm)"/>
+  <circle cx="520" cy="190" r="110" fill="#ffffff" opacity="0.16"/>
+  <path d="M0 560 L190 360 L380 480 L560 280 L720 420 L720 900 L0 900 Z" fill="#020617" opacity="0.45"/>
+  <path d="M0 680 L250 540 L480 650 L720 530 L720 900 L0 900 Z" fill="#020617" opacity="0.66"/>
+  <text x="44" y="760" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#a7f3d0" letter-spacing="2">3 DAYS ALPINE · MOBILE 4:5</text>
+  <text x="44" y="830" font-family="system-ui,sans-serif" font-size="48" font-weight="800" fill="#ffffff">Swat Honeymoon</text>
+</svg>

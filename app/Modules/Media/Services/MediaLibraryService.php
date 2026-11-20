@@ -28,6 +28,7 @@ final class MediaLibraryService
     public function __construct(
         private readonly VirusScanner $scanner,
         private readonly AuditLogger $audit,
+        private readonly ResponsiveImageService $responsive,
     ) {}
 
     public function uploadImage(
@@ -142,6 +143,20 @@ final class MediaLibraryService
             imagedestroy($gdImage);
         }
 
+        // Automatically generate dedicated Desktop (1440x810 16:9 WebP) and Mobile (720x900 4:5 WebP) variants.
+        $desktopPath = null;
+        $mobilePath = null;
+        $variantSource = $originalPath ?? $webpPath;
+        if ($variantSource !== null) {
+            try {
+                $deviceVariants = $this->responsive->generateDeviceVariants($variantSource, $disk);
+                $desktopPath = $deviceVariants['desktop_path'];
+                $mobilePath = $deviceVariants['mobile_path'];
+            } catch (\Throwable) {
+                // Non-raster files (e.g., SVG) keep null device derivatives gracefully.
+            }
+        }
+
         $asset = MediaAsset::query()->create([
             'uuid' => $uuid,
             'sha256_hash' => $hash,
@@ -150,6 +165,8 @@ final class MediaLibraryService
             'original_path' => $originalPath,
             'webp_path' => $webpPath,
             'avif_path' => $avifPath,
+            'desktop_path' => $desktopPath,
+            'mobile_path' => $mobilePath,
             'variants' => $variants,
             'mime_type' => $mime,
             'size_bytes' => $sizeBytes,

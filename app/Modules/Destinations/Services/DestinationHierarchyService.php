@@ -9,6 +9,7 @@ use App\Modules\Destinations\Models\Destination;
 use App\Modules\Destinations\Models\District;
 use App\Modules\Destinations\Models\Region;
 use App\Modules\Destinations\Models\UrlRedirect;
+use App\Modules\Media\Services\ResponsiveImageService;
 use App\Modules\Rbac\Services\AuditLogger;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ final class DestinationHierarchyService
     public function __construct(
         private readonly HtmlSanitizerService $sanitizer,
         private readonly AuditLogger $audit,
+        private readonly ResponsiveImageService $responsive,
     ) {}
 
     /**
@@ -48,8 +50,12 @@ final class DestinationHierarchyService
                 'tagline' => $this->sanitizer->sanitizePlainText($data['tagline'] ?? null, 'region.tagline', 220) ?: null,
                 'summary' => $this->sanitizer->sanitizePlainText($data['summary'] ?? null, 'region.summary', 1000) ?: null,
                 'description_html' => $descriptionHtml,
-                'hero_image_url' => $this->sanitizer->sanitizeUrl($data['hero_image_url'] ?? null, 'region.hero_image_url') ?: null,
-                'gallery' => $this->sanitizeGallery($data['gallery'] ?? null),
+                ...$this->resolveHeroDeviceColumns(
+                    $data['hero_image_url'] ?? $existing?->hero_image_url,
+                    $data['hero_image_mobile_url'] ?? $existing?->hero_image_mobile_url,
+                    'region'
+                ),
+                'gallery' => $this->sanitizeGallery($data['gallery'] ?? $existing?->gallery),
                 'latitude' => $this->sanitizeCoord($data['latitude'] ?? null, -90, 90),
                 'longitude' => $this->sanitizeCoord($data['longitude'] ?? null, -180, 180),
                 'default_zoom' => max(4, min(16, (int) ($data['default_zoom'] ?? 7))),
@@ -169,8 +175,12 @@ final class DestinationHierarchyService
                 'description_html' => $descriptionHtml,
                 'elevation_meters' => filled($data['elevation_meters'] ?? null) ? max(0, (int) $data['elevation_meters']) : null,
                 'best_season' => $this->sanitizer->sanitizePlainText($data['best_season'] ?? null, 'destination.best_season', 120) ?: null,
-                'hero_image_url' => $this->sanitizer->sanitizeUrl($data['hero_image_url'] ?? null, 'destination.hero_image_url') ?: null,
-                'gallery' => $this->sanitizeGallery($data['gallery'] ?? null),
+                ...$this->resolveHeroDeviceColumns(
+                    $data['hero_image_url'] ?? $existing?->hero_image_url,
+                    $data['hero_image_mobile_url'] ?? $existing?->hero_image_mobile_url,
+                    'destination'
+                ),
+                'gallery' => $this->sanitizeGallery($data['gallery'] ?? $existing?->gallery),
                 'latitude' => $this->sanitizeCoord($data['latitude'] ?? null, -90, 90),
                 'longitude' => $this->sanitizeCoord($data['longitude'] ?? null, -180, 180),
                 'geojson' => is_array($data['geojson'] ?? null) ? $data['geojson'] : $existing?->geojson,
@@ -240,7 +250,12 @@ final class DestinationHierarchyService
                 'category' => $category,
                 'summary' => $this->sanitizer->sanitizePlainText($data['summary'] ?? null, 'attraction.summary', 1000) ?: null,
                 'description_html' => $descriptionHtml,
-                'gallery' => $this->sanitizeGallery($data['gallery'] ?? null),
+                ...$this->resolveHeroDeviceColumns(
+                    $data['hero_image_url'] ?? $existing?->hero_image_url,
+                    $data['hero_image_mobile_url'] ?? $existing?->hero_image_mobile_url,
+                    'attraction'
+                ),
+                'gallery' => $this->sanitizeGallery($data['gallery'] ?? $existing?->gallery),
                 'latitude' => $this->sanitizeCoord($data['latitude'] ?? null, -90, 90),
                 'longitude' => $this->sanitizeCoord($data['longitude'] ?? null, -180, 180),
                 'is_active' => (bool) ($data['is_active'] ?? true),
@@ -326,7 +341,22 @@ final class DestinationHierarchyService
     }
 
     /**
-     * @return list<array{url: string, alt: string, caption: string}>|null
+     * @return array{hero_image_url: ?string, hero_image_mobile_url: ?string}
+     */
+    private function resolveHeroDeviceColumns(mixed $desktopRaw, mixed $mobileRaw, string $prefix): array
+    {
+        $desktop = $this->sanitizer->sanitizeMediaPath(is_string($desktopRaw) ? $desktopRaw : null, "{$prefix}.hero_image_url") ?: null;
+        $mobile = $this->sanitizer->sanitizeMediaPath(is_string($mobileRaw) ? $mobileRaw : null, "{$prefix}.hero_image_mobile_url") ?: null;
+        $synced = $this->responsive->syncEntityDeviceImages($desktop, $mobile);
+
+        return [
+            'hero_image_url' => $synced['desktop'],
+            'hero_image_mobile_url' => $synced['mobile'],
+        ];
+    }
+
+    /**
+     * @return list<string|array{url: string, alt: string, caption: string}>|null
      */
     private function sanitizeGallery(mixed $gallery): ?array
     {
@@ -336,10 +366,18 @@ final class DestinationHierarchyService
 
         $out = [];
         foreach (array_slice(array_values($gallery), 0, 20) as $item) {
+            if (is_string($item)) {
+                $path = $this->sanitizer->sanitizeMediaPath($item, 'gallery.path');
+                if ($path !== '') {
+                    $out[] = $path;
+                }
+
+                continue;
+            }
             if (! is_array($item)) {
                 continue;
             }
-            $url = $this->sanitizer->sanitizeUrl($item['url'] ?? null, 'gallery.url');
+            $url = $this->sanitizer->sanitizeMediaPath($item['url'] ?? null, 'gallery.url');
             if ($url === '') {
                 continue;
             }

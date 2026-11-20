@@ -11,8 +11,19 @@
 @endpush
 
 @section('content')
-    <section class="pp-hero-pattern text-white">
-        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-4">
+    <section class="relative overflow-hidden bg-slate-950 text-white">
+        <div class="absolute inset-0 z-0 opacity-45" aria-hidden="true">
+            <x-ui.responsive-picture
+                :desktop="$hotel->main_photo_url"
+                :mobile="$hotel->main_photo_mobile_url"
+                :alt="$hotel->name"
+                fallback-desktop="/images/samples/desktop/hotel-mountain.svg"
+                fallback-mobile="/images/samples/mobile/hotel-mountain.svg"
+                :eager="true"
+            />
+        </div>
+        <div class="absolute inset-0 z-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/60" aria-hidden="true"></div>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-4">
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.badge tone="amber">Offered Only Within Precious Pakistan Tours</x-ui.badge>
                 @if ($hotel->is_sample_content)

@@ -33,6 +33,8 @@ class NomadLocation extends Model
         'operating_hours',
         'contact_info',
         'description_html',
+        'hero_image_url',
+        'hero_image_mobile_url',
         'gallery',
         'status',
         'is_sample_content',

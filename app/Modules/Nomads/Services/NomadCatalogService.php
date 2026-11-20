@@ -5,6 +5,7 @@ namespace App\Modules\Nomads\Services;
 use App\Models\User;
 use App\Modules\Cms\Support\HtmlSanitizerService;
 use App\Modules\Destinations\Models\Destination;
+use App\Modules\Media\Services\ResponsiveImageService;
 use App\Modules\Nomads\Models\NomadLocation;
 use App\Modules\Rbac\Services\AuditLogger;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -17,6 +18,7 @@ final class NomadCatalogService
     public function __construct(
         private readonly HtmlSanitizerService $sanitizer,
         private readonly AuditLogger $audit,
+        private readonly ResponsiveImageService $responsive,
     ) {}
 
     /**
@@ -65,6 +67,11 @@ final class NomadCatalogService
                 'description_html' => filled($data['description_html'] ?? null)
                     ? $this->sanitizer->sanitizeRichHtml((string) $data['description_html'], 'nomad.description_html')
                     : $existing?->description_html,
+                ...$this->resolveNomadDeviceImages(
+                    $data['hero_image_url'] ?? $existing?->hero_image_url,
+                    $data['hero_image_mobile_url'] ?? $existing?->hero_image_mobile_url
+                ),
+                'gallery' => $this->sanitizeNomadGallery($data['gallery'] ?? $existing?->gallery ?? []),
                 'status' => in_array($data['status'] ?? $existing?->status ?? 'active', ['active', 'inactive'], true)
                     ? ($data['status'] ?? $existing?->status ?? 'active')
                     : 'active',
@@ -135,5 +142,41 @@ final class NomadCatalogService
 
             return $location->fresh(['destination', 'facilities.rates', 'blackouts']);
         });
+    }
+
+    /**
+     * @return array{hero_image_url: ?string, hero_image_mobile_url: ?string}
+     */
+    private function resolveNomadDeviceImages(mixed $desktopRaw, mixed $mobileRaw): array
+    {
+        $desktop = $this->sanitizer->sanitizeMediaPath(is_string($desktopRaw) ? $desktopRaw : null, 'nomad.hero_image_url') ?: null;
+        $mobile = $this->sanitizer->sanitizeMediaPath(is_string($mobileRaw) ? $mobileRaw : null, 'nomad.hero_image_mobile_url') ?: null;
+        $synced = $this->responsive->syncEntityDeviceImages($desktop, $mobile);
+
+        return [
+            'hero_image_url' => $synced['desktop'],
+            'hero_image_mobile_url' => $synced['mobile'],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sanitizeNomadGallery(mixed $gallery): array
+    {
+        if (! is_array($gallery)) {
+            return [];
+        }
+
+        $out = [];
+        foreach (array_slice(array_values($gallery), 0, 20) as $item) {
+            $raw = is_string($item) ? $item : (is_array($item) ? ($item['url'] ?? null) : null);
+            $path = $this->sanitizer->sanitizeMediaPath(is_string($raw) ? $raw : null, 'nomad.gallery');
+            if ($path !== '') {
+                $out[] = $path;
+            }
+        }
+
+        return $out;
     }
 }

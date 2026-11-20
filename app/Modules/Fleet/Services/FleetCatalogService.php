@@ -7,6 +7,7 @@ use App\Modules\Cms\Support\HtmlSanitizerService;
 use App\Modules\Fleet\Models\Vehicle;
 use App\Modules\Fleet\Models\VehicleRouteAdjustment;
 use App\Modules\Fleet\Models\VehicleSeasonalRate;
+use App\Modules\Media\Services\ResponsiveImageService;
 use App\Modules\Rbac\Services\AuditLogger;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -19,6 +20,7 @@ final class FleetCatalogService
     public function __construct(
         private readonly HtmlSanitizerService $sanitizer,
         private readonly AuditLogger $audit,
+        private readonly ResponsiveImageService $responsive,
     ) {}
 
     /**
@@ -129,7 +131,11 @@ final class FleetCatalogService
                 'status' => $status,
                 'summary' => $this->sanitizer->sanitizePlainText($data['summary'] ?? $existing?->summary, 'vehicle.summary', 1000) ?: null,
                 'description_html' => $descriptionHtml,
-                'hero_image_url' => $this->sanitizer->sanitizeUrl($data['hero_image_url'] ?? $existing?->hero_image_url, 'vehicle.hero_image_url') ?: null,
+                ...$this->resolveVehicleDeviceImages(
+                    $data['hero_image_url'] ?? $existing?->hero_image_url,
+                    $data['hero_image_mobile_url'] ?? $existing?->hero_image_mobile_url
+                ),
+                'gallery' => $this->sanitizeVehicleGallery($data['gallery'] ?? $existing?->gallery ?? []),
                 'is_sample_content' => (bool) ($data['is_sample_content'] ?? $existing?->is_sample_content ?? true),
                 'seo_title' => $this->sanitizer->sanitizePlainText($data['seo_title'] ?? $existing?->seo_title, 'vehicle.seo_title', 180) ?: null,
                 'seo_description' => $this->sanitizer->sanitizePlainText($data['seo_description'] ?? $existing?->seo_description, 'vehicle.seo_description', 320) ?: null,
@@ -455,5 +461,41 @@ final class FleetCatalogService
         }
 
         return $formatted;
+    }
+
+    /**
+     * @return array{hero_image_url: ?string, hero_image_mobile_url: ?string}
+     */
+    private function resolveVehicleDeviceImages(mixed $desktopRaw, mixed $mobileRaw): array
+    {
+        $desktop = $this->sanitizer->sanitizeMediaPath(is_string($desktopRaw) ? $desktopRaw : null, 'vehicle.hero_image_url') ?: null;
+        $mobile = $this->sanitizer->sanitizeMediaPath(is_string($mobileRaw) ? $mobileRaw : null, 'vehicle.hero_image_mobile_url') ?: null;
+        $synced = $this->responsive->syncEntityDeviceImages($desktop, $mobile);
+
+        return [
+            'hero_image_url' => $synced['desktop'],
+            'hero_image_mobile_url' => $synced['mobile'],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sanitizeVehicleGallery(mixed $gallery): array
+    {
+        if (! is_array($gallery)) {
+            return [];
+        }
+
+        $out = [];
+        foreach (array_slice(array_values($gallery), 0, 20) as $item) {
+            $raw = is_string($item) ? $item : (is_array($item) ? ($item['url'] ?? null) : null);
+            $path = $this->sanitizer->sanitizeMediaPath(is_string($raw) ? $raw : null, 'vehicle.gallery');
+            if ($path !== '') {
+                $out[] = $path;
+            }
+        }
+
+        return $out;
     }
 }

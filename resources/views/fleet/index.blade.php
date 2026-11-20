@@ -26,56 +26,68 @@
                 @php
                     $firstRate = $vehicle->seasonalRates->first();
                 @endphp
-                <x-ui.card class="flex flex-col justify-between space-y-4">
-                    <div class="space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <x-ui.badge tone="emerald">{{ \App\Modules\Fleet\Models\Vehicle::TYPES[$vehicle->vehicle_type] ?? ucfirst($vehicle->vehicle_type) }}</x-ui.badge>
-                            <div class="flex gap-1.5">
-                                <x-ui.badge tone="amber">Driver: INCLUDED</x-ui.badge>
-                                @if ($vehicle->is_sample_content)
-                                    <x-ui.badge tone="demo">Sample Fleet</x-ui.badge>
-                                @endif
-                            </div>
+                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col justify-between">
+                    <div>
+                        <div class="aspect-[4/3] sm:aspect-[16/9] w-full overflow-hidden bg-slate-900">
+                            <x-ui.responsive-picture
+                                :desktop="$vehicle->hero_image_url"
+                                :mobile="$vehicle->hero_image_mobile_url"
+                                :alt="$vehicle->name"
+                                fallback-desktop="/images/samples/desktop/car-prado.svg"
+                                fallback-mobile="/images/samples/mobile/car-prado.svg"
+                                img-class="w-full h-full object-cover hover:scale-105 transition duration-500"
+                            />
                         </div>
-
-                        <h2 class="text-xl font-bold text-slate-900">{{ $vehicle->name }}</h2>
-
-                        <p class="text-xs font-semibold text-slate-600">
-                            Up to {{ $vehicle->passenger_capacity }} Passengers
-                            &bull; {{ $vehicle->luggage_capacity }} Bags
-                            &bull; {{ ucfirst($vehicle->transmission) }}
-                            &bull; {{ $vehicle->has_ac ? 'A/C Equipped' : 'Standard' }}
-                        </p>
-
-                        @if ($vehicle->summary)
-                            <p class="text-sm leading-relaxed text-slate-600">{{ $vehicle->summary }}</p>
-                        @endif
-
-                        @if ($firstRate)
-                            <div class="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
-                                <div>
-                                    <span class="block uppercase tracking-wider text-slate-500">With Fuel / Day</span>
-                                    <span class="mt-0.5 block text-sm font-bold text-slate-900">
-                                        {{ $firstRate->with_fuel_rate_pkr ? 'PKR '.number_format((float) $firstRate->with_fuel_rate_pkr, 0) : 'Request Quote' }}
-                                    </span>
-                                </div>
-                                <div>
-                                    <span class="block uppercase tracking-wider text-slate-500">Without Fuel / Day</span>
-                                    <span class="mt-0.5 block text-sm font-bold text-slate-900">
-                                        {{ $firstRate->without_fuel_rate_pkr ? 'PKR '.number_format((float) $firstRate->without_fuel_rate_pkr, 0) : 'Request Quote' }}
-                                    </span>
+                        <div class="p-6 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <x-ui.badge tone="emerald">{{ \App\Modules\Fleet\Models\Vehicle::TYPES[$vehicle->vehicle_type] ?? ucfirst($vehicle->vehicle_type) }}</x-ui.badge>
+                                <div class="flex gap-1.5">
+                                    <x-ui.badge tone="amber">Driver: INCLUDED</x-ui.badge>
+                                    @if ($vehicle->is_sample_content)
+                                        <x-ui.badge tone="demo">Sample Fleet</x-ui.badge>
+                                    @endif
                                 </div>
                             </div>
-                        @endif
+
+                            <h2 class="text-xl font-bold text-slate-900">{{ $vehicle->name }}</h2>
+
+                            <p class="text-xs font-semibold text-slate-600">
+                                Up to {{ $vehicle->passenger_capacity }} Passengers
+                                &bull; {{ $vehicle->luggage_capacity }} Bags
+                                &bull; {{ ucfirst($vehicle->transmission) }}
+                                &bull; {{ $vehicle->has_ac ? 'A/C Equipped' : 'Standard' }}
+                            </p>
+
+                            @if ($vehicle->summary)
+                                <p class="text-sm leading-relaxed text-slate-600">{{ $vehicle->summary }}</p>
+                            @endif
+
+                            @if ($firstRate)
+                                <div class="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+                                    <div>
+                                        <span class="block uppercase tracking-wider text-slate-500">With Fuel / Day</span>
+                                        <span class="mt-0.5 block text-sm font-bold text-slate-900">
+                                            {{ $firstRate->with_fuel_rate_pkr ? 'PKR '.number_format((float) $firstRate->with_fuel_rate_pkr, 0) : 'Request Quote' }}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span class="block uppercase tracking-wider text-slate-500">Without Fuel / Day</span>
+                                        <span class="mt-0.5 block text-sm font-bold text-slate-900">
+                                            {{ $firstRate->without_fuel_rate_pkr ? 'PKR '.number_format((float) $firstRate->without_fuel_rate_pkr, 0) : 'Request Quote' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
-                    <div class="flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+                    <div class="px-6 pb-6 pt-4 flex items-center justify-between border-t border-slate-100 text-xs">
                         <span class="text-slate-600">
                             Routes: {{ collect($vehicle->routing_suitability ?? [])->map(fn ($r) => \App\Modules\Fleet\Models\Vehicle::ROUTE_TAGS[$r] ?? $r)->take(2)->join(', ') }}
                         </span>
                         <x-ui.button href="{{ route('tours.index') }}" variant="outline" size="sm">Pair With a Tour</x-ui.button>
                     </div>
-                </x-ui.card>
+                </div>
             @endforeach
         </div>
     </section>

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\RegionResource\Pages;
 use App\Modules\Destinations\Models\Country;
 use App\Modules\Destinations\Models\Region;
@@ -66,6 +67,8 @@ class RegionResource extends Resource
                     TextInput::make('sort_order')->numeric()->default(0),
                     Toggle::make('is_active')->default(true),
                 ]),
+
+            ResponsiveImageFields::section('regions', 'hero_image_url', 'hero_image_mobile_url', true, 'Region Photography (Desktop & Mobile — Upload & Crop)'),
 
             Section::make('SEO Metadata')
                 ->columns(2)

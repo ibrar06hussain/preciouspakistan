@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\NomadLocationResource\Pages;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Nomads\Models\NomadFacility;
@@ -59,6 +60,8 @@ class NomadLocationResource extends Resource
                     Toggle::make('internet_guaranteed')->label('Internet SLA Guaranteed?'),
                     Textarea::make('connectivity_warning')->label('Explicit Honesty / Reliability Notice')->rows(2)->columnSpanFull(),
                 ]),
+
+            ResponsiveImageFields::section('nomads', 'hero_image_url', 'hero_image_mobile_url', true, 'Workspace Photos (Desktop & Mobile — Upload & Crop)'),
 
             Section::make('Desk Seats, Offices, Meeting Rooms & Seasonal Rates')
                 ->schema([

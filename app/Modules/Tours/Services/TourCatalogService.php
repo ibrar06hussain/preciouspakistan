@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Cms\Support\HtmlSanitizerService;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Destinations\Services\DestinationHierarchyService;
+use App\Modules\Media\Services\ResponsiveImageService;
 use App\Modules\Rbac\Services\AuditLogger;
 use App\Modules\Tours\Models\Tour;
 use App\Modules\Tours\Models\TourDeparture;
@@ -21,6 +22,7 @@ final class TourCatalogService
         private readonly HtmlSanitizerService $sanitizer,
         private readonly DestinationHierarchyService $geoService,
         private readonly AuditLogger $audit,
+        private readonly ResponsiveImageService $responsive,
     ) {}
 
     /**
@@ -175,7 +177,10 @@ final class TourCatalogService
                 'exclusions' => $this->sanitizeStringList($data['exclusions'] ?? $existing?->exclusions ?? []),
                 'cancellation_policy_html' => $cancellationHtml,
                 'faqs' => $this->sanitizeFaqs($data['faqs'] ?? $existing?->faqs ?? []),
-                'hero_image_url' => $this->sanitizer->sanitizeUrl($data['hero_image_url'] ?? null, 'tour.hero_image_url') ?: null,
+                ...$this->resolveTourDeviceImages(
+                    $data['hero_image_url'] ?? $existing?->hero_image_url,
+                    $data['hero_image_mobile_url'] ?? $existing?->hero_image_mobile_url
+                ),
                 'gallery' => $this->sanitizeGallery($data['gallery'] ?? $existing?->gallery ?? []),
                 'pricing_model' => $pricingModel,
                 'base_price_pkr' => $pricePkr,
@@ -601,7 +606,22 @@ final class TourCatalogService
     }
 
     /**
-     * @return list<array{url: string, alt: string, caption: string}>
+     * @return array{hero_image_url: ?string, hero_image_mobile_url: ?string}
+     */
+    private function resolveTourDeviceImages(mixed $desktopRaw, mixed $mobileRaw): array
+    {
+        $desktop = $this->sanitizer->sanitizeMediaPath(is_string($desktopRaw) ? $desktopRaw : null, 'tour.hero_image_url') ?: null;
+        $mobile = $this->sanitizer->sanitizeMediaPath(is_string($mobileRaw) ? $mobileRaw : null, 'tour.hero_image_mobile_url') ?: null;
+        $synced = $this->responsive->syncEntityDeviceImages($desktop, $mobile);
+
+        return [
+            'hero_image_url' => $synced['desktop'],
+            'hero_image_mobile_url' => $synced['mobile'],
+        ];
+    }
+
+    /**
+     * @return list<string|array{url: string, alt: string, caption: string}>
      */
     private function sanitizeGallery(mixed $gallery): array
     {
@@ -611,10 +631,18 @@ final class TourCatalogService
 
         $out = [];
         foreach (array_slice(array_values($gallery), 0, 20) as $item) {
+            if (is_string($item)) {
+                $path = $this->sanitizer->sanitizeMediaPath($item, 'tour.gallery.path');
+                if ($path !== '') {
+                    $out[] = $path;
+                }
+
+                continue;
+            }
             if (! is_array($item)) {
                 continue;
             }
-            $url = $this->sanitizer->sanitizeUrl($item['url'] ?? null, 'tour.gallery.url');
+            $url = $this->sanitizer->sanitizeMediaPath($item['url'] ?? null, 'tour.gallery.url');
             if ($url === '') {
                 continue;
             }

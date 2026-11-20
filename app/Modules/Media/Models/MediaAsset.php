@@ -18,6 +18,8 @@ class MediaAsset extends Model
         'original_path',
         'webp_path',
         'avif_path',
+        'desktop_path',
+        'mobile_path',
         'variants',
         'mime_type',
         'size_bytes',

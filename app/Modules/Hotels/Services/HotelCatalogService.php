@@ -9,6 +9,7 @@ use App\Modules\Hotels\Models\Hotel;
 use App\Modules\Hotels\Models\HotelRoomRate;
 use App\Modules\Hotels\Models\HotelRoomType;
 use App\Modules\Hotels\Models\TourStayHotel;
+use App\Modules\Media\Services\ResponsiveImageService;
 use App\Modules\Rbac\Services\AuditLogger;
 use App\Modules\Tours\Models\TourStay;
 use Carbon\CarbonImmutable;
@@ -22,6 +23,7 @@ final class HotelCatalogService
     public function __construct(
         private readonly HtmlSanitizerService $sanitizer,
         private readonly AuditLogger $audit,
+        private readonly ResponsiveImageService $responsive,
     ) {}
 
     /**
@@ -79,7 +81,10 @@ final class HotelCatalogService
                 'latitude' => filled($data['latitude'] ?? null) ? round((float) $data['latitude'], 7) : $existing?->latitude,
                 'longitude' => filled($data['longitude'] ?? null) ? round((float) $data['longitude'], 7) : $existing?->longitude,
                 'short_description_html' => $shortDescHtml,
-                'main_photo_url' => $this->sanitizer->sanitizeUrl($data['main_photo_url'] ?? null, 'hotel.main_photo_url') ?: null,
+                ...$this->resolveHotelDeviceImages(
+                    $data['main_photo_url'] ?? $existing?->main_photo_url,
+                    $data['main_photo_mobile_url'] ?? $existing?->main_photo_mobile_url
+                ),
                 'gallery' => $this->sanitizeGallery($data['gallery'] ?? $existing?->gallery ?? []),
                 'public_contact_phone' => $this->sanitizer->sanitizePlainText($data['public_contact_phone'] ?? null, 'hotel.phone', 40) ?: null,
                 'public_contact_email' => $this->sanitizer->sanitizePlainText($data['public_contact_email'] ?? null, 'hotel.email', 191) ?: null,
@@ -380,7 +385,22 @@ final class HotelCatalogService
     }
 
     /**
-     * @return list<array{url: string, alt: string, caption: string}>
+     * @return array{main_photo_url: ?string, main_photo_mobile_url: ?string}
+     */
+    private function resolveHotelDeviceImages(mixed $desktopRaw, mixed $mobileRaw): array
+    {
+        $desktop = $this->sanitizer->sanitizeMediaPath(is_string($desktopRaw) ? $desktopRaw : null, 'hotel.main_photo_url') ?: null;
+        $mobile = $this->sanitizer->sanitizeMediaPath(is_string($mobileRaw) ? $mobileRaw : null, 'hotel.main_photo_mobile_url') ?: null;
+        $synced = $this->responsive->syncEntityDeviceImages($desktop, $mobile);
+
+        return [
+            'main_photo_url' => $synced['desktop'],
+            'main_photo_mobile_url' => $synced['mobile'],
+        ];
+    }
+
+    /**
+     * @return list<string|array{url: string, alt: string, caption: string}>
      */
     private function sanitizeGallery(mixed $gallery): array
     {
@@ -390,10 +410,18 @@ final class HotelCatalogService
 
         $out = [];
         foreach (array_slice(array_values($gallery), 0, 20) as $item) {
+            if (is_string($item)) {
+                $path = $this->sanitizer->sanitizeMediaPath($item, 'hotel.gallery.path');
+                if ($path !== '') {
+                    $out[] = $path;
+                }
+
+                continue;
+            }
             if (! is_array($item)) {
                 continue;
             }
-            $url = $this->sanitizer->sanitizeUrl($item['url'] ?? null, 'hotel.gallery.url');
+            $url = $this->sanitizer->sanitizeMediaPath($item['url'] ?? null, 'hotel.gallery.url');
             if ($url === '') {
                 continue;
             }

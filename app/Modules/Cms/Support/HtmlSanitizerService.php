@@ -96,4 +96,31 @@ final class HtmlSanitizerService
 
         return mb_substr($raw, 0, 255);
     }
+
+    /**
+     * Sanitize either a public/site URL or a safe uploads-disk relative path (e.g. `tours/desktop/photo.webp`).
+     */
+    public function sanitizeMediaPath(?string $path, string $field = 'image'): string
+    {
+        $raw = trim((string) ($path ?? ''));
+        if ($raw === '') {
+            return '';
+        }
+
+        $this->assertNoExecutableSyntax($raw, $field);
+
+        if (str_contains($raw, '..') || str_contains($raw, '\\')) {
+            throw new InvalidArgumentException("Invalid traversal sequence in [{$field}].");
+        }
+
+        if (str_starts_with($raw, '/') || preg_match('#^https?://#i', $raw) === 1) {
+            return $this->sanitizeUrl($raw, $field);
+        }
+
+        if (preg_match('/^[a-zA-Z0-9_\-\/]+\.(?:jpe?g|png|webp|avif|svg)$/i', $raw) === 1) {
+            return mb_substr($raw, 0, 255);
+        }
+
+        throw new InvalidArgumentException("Unsupported media path or URL in [{$field}].");
+    }
 }

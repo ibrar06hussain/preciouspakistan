@@ -75,10 +75,14 @@
     @mouseenter="paused = true"
     @mouseleave="paused = false"
 >
-    {{-- Background Crossfade Slideshow --}}
+    {{-- Background Crossfade Slideshow (Device-Aware Desktop 16:9 vs Mobile 4:5) --}}
     @if ($slides !== [])
         <div class="absolute inset-0 z-0" aria-hidden="true">
             @foreach ($slides as $idx => $slide)
+                @php
+                    $slideDesktop = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['image_url'] ?? null, '/images/hero/hunza-karakoram.svg');
+                    $slideMobile = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['mobile_image_url'] ?? null, $slideDesktop);
+                @endphp
                 <div
                     x-show="activeSlide === {{ $idx }}"
                     x-transition:enter="transition-opacity ease-out duration-700"
@@ -87,9 +91,14 @@
                     x-transition:leave="transition-opacity ease-in duration-700"
                     x-transition:leave-start="opacity-100"
                     x-transition:leave-end="opacity-0"
-                    class="absolute inset-0 bg-cover bg-center"
-                    style="background-image: url('{{ $slide['image_url'] }}');"
-                ></div>
+                    class="absolute inset-0"
+                >
+                    <picture class="block w-full h-full">
+                        <source media="(max-width: 767px)" srcset="{{ $slideMobile }}">
+                        <source media="(min-width: 768px)" srcset="{{ $slideDesktop }}">
+                        <img src="{{ $slideDesktop }}" alt="{{ $slide['location_badge'] ?? 'Precious Pakistan' }}" class="w-full h-full object-cover" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}">
+                    </picture>
+                </div>
             @endforeach
             <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/55 to-slate-950/85"></div>
         </div>

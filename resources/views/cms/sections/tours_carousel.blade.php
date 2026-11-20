@@ -39,6 +39,8 @@
                 'summary' => $t->summary ?? '',
                 'detail_href' => route('tours.show', ['slug' => $t->slug]),
                 'book_href' => route('bookings.create', ['slug' => $t->slug]),
+                'image_desktop' => \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($t->hero_image_url, '/images/samples/desktop/tour-hunza.svg'),
+                'image_mobile' => \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($t->hero_image_mobile_url, \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($t->hero_image_url, '/images/samples/mobile/tour-hunza.svg')),
                 'is_sample' => (bool) $t->is_sample_content,
             ];
         })->values()->all()
@@ -64,6 +66,8 @@
             'summary' => $item['summary'] ?? '',
             'detail_href' => $item['cta_href'] ?? '/tours',
             'book_href' => $item['cta_href'] ?? '/contact',
+            'image_desktop' => '/images/samples/desktop/tour-hunza.svg',
+            'image_mobile' => '/images/samples/mobile/tour-hunza.svg',
             'is_sample' => (bool) ($item['is_sample'] ?? true),
         ], $config['items'] ?? [], array_keys($config['items'] ?? []));
 
@@ -252,10 +256,18 @@
         {{-- Filtered Tour Cards Grid --}}
         <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             <template x-for="tour in filteredTours" :key="tour.id">
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5">
+                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <a :href="tour.detail_href" class="block aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-slate-900 relative">
+                            <picture class="block w-full h-full">
+                                <source media="(max-width: 767px)" :srcset="tour.image_mobile">
+                                <source media="(min-width: 768px)" :srcset="tour.image_desktop">
+                                <img :src="tour.image_desktop" :alt="tour.title" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                            </picture>
+                            <span class="absolute top-3 right-3 rounded-full bg-slate-950/75 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold text-white" x-text="tour.duration_label"></span>
+                        </a>
+                        <div class="p-5 space-y-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
                                 <span
                                     class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                                     :class="tour.is_sample ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'"
@@ -263,24 +275,23 @@
                                 ></span>
                                 <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700" x-text="tour.difficulty_label"></span>
                             </div>
-                            <span class="text-xs font-semibold text-slate-600" x-text="tour.duration_label"></span>
+
+                            <h3 class="text-lg font-bold text-slate-900 leading-snug">
+                                <a :href="tour.detail_href" class="hover:text-emerald-800 transition" x-text="tour.title"></a>
+                            </h3>
+
+                            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-800" x-text="tour.region_label"></p>
+                            <p class="text-sm leading-relaxed text-slate-600 line-clamp-3" x-text="tour.summary"></p>
+
+                            <template x-if="tour.supports_nomad">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded-full px-2.5 py-0.5">
+                                    Digital Nomad Add-On Available
+                                </span>
+                            </template>
                         </div>
-
-                        <h3 class="text-xl font-bold text-slate-900 leading-snug">
-                            <a :href="tour.detail_href" class="hover:text-emerald-800 transition" x-text="tour.title"></a>
-                        </h3>
-
-                        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-800" x-text="tour.region_label"></p>
-                        <p class="text-sm leading-relaxed text-slate-600 line-clamp-3" x-text="tour.summary"></p>
-
-                        <template x-if="tour.supports_nomad">
-                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded-full px-2.5 py-0.5">
-                                Digital Nomad Add-On Available
-                            </span>
-                        </template>
                     </div>
 
-                    <div class="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                    <div class="px-5 pb-5 pt-4 flex items-center justify-between gap-3 border-t border-slate-100">
                         <div>
                             <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-500">Starting From</span>
                             <span class="text-sm font-extrabold text-slate-900" x-text="currency === 'USD' ? tour.display_usd : tour.display_pkr"></span>

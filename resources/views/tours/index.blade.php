@@ -97,51 +97,63 @@
         @else
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($tours as $tour)
-                    <x-ui.card class="flex flex-col justify-between hover:border-emerald-300 hover:shadow-md transition">
-                        <div class="space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <x-ui.badge tone="emerald">{{ \App\Modules\Tours\Models\Tour::CATEGORIES[$tour->category] ?? ucfirst($tour->category) }}</x-ui.badge>
-                                @if ($tour->is_sample_content)
-                                    <x-ui.badge tone="demo">Sample Tour</x-ui.badge>
-                                @endif
-                            </div>
+                    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col justify-between hover:border-emerald-300 hover:shadow-md transition">
+                        <div>
+                            <a href="{{ $tour->publicUrl() }}" class="block aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                                <x-ui.responsive-picture
+                                    :desktop="$tour->hero_image_url"
+                                    :mobile="$tour->hero_image_mobile_url"
+                                    :alt="$tour->title"
+                                    fallback-desktop="/images/samples/desktop/tour-hunza.svg"
+                                    fallback-mobile="/images/samples/mobile/tour-hunza.svg"
+                                    img-class="w-full h-full object-cover hover:scale-105 transition duration-500"
+                                />
+                            </a>
+                            <div class="p-5 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <x-ui.badge tone="emerald">{{ \App\Modules\Tours\Models\Tour::CATEGORIES[$tour->category] ?? ucfirst($tour->category) }}</x-ui.badge>
+                                    @if ($tour->is_sample_content)
+                                        <x-ui.badge tone="demo">Sample Tour</x-ui.badge>
+                                    @endif
+                                </div>
 
-                            <h2 class="text-xl font-bold text-slate-900">
-                                <a href="{{ $tour->publicUrl() }}" class="hover:text-emerald-800">{{ $tour->title }}</a>
-                            </h2>
+                                <h2 class="text-xl font-bold text-slate-900">
+                                    <a href="{{ $tour->publicUrl() }}" class="hover:text-emerald-800">{{ $tour->title }}</a>
+                                </h2>
 
-                            <p class="text-xs font-semibold text-slate-600">
-                                {{ $tour->duration_days }} Days / {{ $tour->duration_nights }} Nights
-                                &bull; {{ $tour->min_guests }}–{{ $tour->max_guests }} Guests
-                                &bull; {{ \App\Modules\Tours\Models\Tour::DIFFICULTIES[$tour->difficulty] ?? ucfirst($tour->difficulty) }}
-                            </p>
-
-                            @if ($tour->destinations->isNotEmpty())
-                                <p class="text-xs font-medium text-emerald-800">
-                                    Stops: {{ $tour->destinations->pluck('name')->join(', ') }}
+                                <p class="text-xs font-semibold text-slate-600">
+                                    {{ $tour->duration_days }} Days / {{ $tour->duration_nights }} Nights
+                                    &bull; {{ $tour->min_guests }}–{{ $tour->max_guests }} Guests
+                                    &bull; {{ \App\Modules\Tours\Models\Tour::DIFFICULTIES[$tour->difficulty] ?? ucfirst($tour->difficulty) }}
                                 </p>
-                            @endif
 
-                            <p class="text-sm leading-relaxed text-slate-600">{{ $tour->summary }}</p>
+                                @if ($tour->destinations->isNotEmpty())
+                                    <p class="text-xs font-medium text-emerald-800">
+                                        Stops: {{ $tour->destinations->pluck('name')->join(', ') }}
+                                    </p>
+                                @endif
 
-                            <div class="flex flex-wrap gap-1.5 pt-1">
-                                @if ($tour->requires_company_vehicle)
-                                    <x-ui.badge tone="slate">Driver-Included Fleet</x-ui.badge>
-                                @endif
-                                @if ($tour->supports_nomad_addon)
-                                    <x-ui.badge tone="amber">Nomad Add-On</x-ui.badge>
-                                @endif
+                                <p class="text-sm leading-relaxed text-slate-600">{{ $tour->summary }}</p>
+
+                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                    @if ($tour->requires_company_vehicle)
+                                        <x-ui.badge tone="slate">Driver-Included Fleet</x-ui.badge>
+                                    @endif
+                                    @if ($tour->supports_nomad_addon)
+                                        <x-ui.badge tone="amber">Nomad Add-On</x-ui.badge>
+                                    @endif
+                                </div>
                             </div>
                         </div>
 
-                        <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                        <div class="px-5 pb-5 pt-4 flex items-center justify-between border-t border-slate-100">
                             <div>
                                 <span class="block text-[11px] uppercase tracking-wider text-slate-500">Guide Rate</span>
                                 <span class="text-sm font-bold text-slate-900">{{ $tour->displayPrice('PKR') }}</span>
                             </div>
                             <x-ui.button href="{{ $tour->publicUrl() }}" variant="outline" size="sm">View Itinerary</x-ui.button>
                         </div>
-                    </x-ui.card>
+                    </div>
                 @endforeach
             </div>
         @endif

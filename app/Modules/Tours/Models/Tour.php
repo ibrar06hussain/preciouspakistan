@@ -70,6 +70,7 @@ class Tour extends Model
         'cancellation_policy_html',
         'faqs',
         'hero_image_url',
+        'hero_image_mobile_url',
         'gallery',
         'pricing_model',
         'base_price_pkr',

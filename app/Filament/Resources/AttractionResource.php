@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\AttractionResource\Pages;
 use App\Modules\Destinations\Models\Attraction;
 use App\Modules\Destinations\Models\Destination;
@@ -57,6 +58,8 @@ class AttractionResource extends Resource
                     TextInput::make('seo_title')->maxLength(180),
                     TextInput::make('seo_description')->maxLength(320),
                 ]),
+
+            ResponsiveImageFields::section('attractions', 'hero_image_url', 'hero_image_mobile_url', true, 'Attraction Photos (Desktop & Mobile — Upload & Crop)'),
         ]);
     }
 

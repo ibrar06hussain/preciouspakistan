@@ -29,6 +29,7 @@ class Hotel extends Model
         'longitude',
         'short_description_html',
         'main_photo_url',
+        'main_photo_mobile_url',
         'gallery',
         'public_contact_phone',
         'public_contact_email',

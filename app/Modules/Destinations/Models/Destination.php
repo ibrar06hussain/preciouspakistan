@@ -21,6 +21,7 @@ class Destination extends Model
         'elevation_meters',
         'best_season',
         'hero_image_url',
+        'hero_image_mobile_url',
         'gallery',
         'latitude',
         'longitude',

@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             SampleFleetSeeder::class,
             SampleNomadsSeeder::class,
             SampleSocialAccountsSeeder::class,
+            SampleVisualMediaSeeder::class,
         ]);
     }
 }

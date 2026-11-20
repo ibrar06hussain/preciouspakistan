@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Forms\Components\JoditEditor;
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\TourResource\Pages;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Tours\Models\Tour;
@@ -72,6 +73,8 @@ class TourResource extends Resource
                         ->label('Full Tour Description (Jodit WYSIWYG)')
                         ->columnSpanFull(),
                 ]),
+
+            ResponsiveImageFields::section('tours', 'hero_image_url', 'hero_image_mobile_url', true, 'Tour Package Photos (Desktop & Mobile — Upload & Crop)'),
 
             Section::make('Pricing Model & Service Options')
                 ->description('Unknown or custom prices always render as "Request Quote" publicly — never $0.')

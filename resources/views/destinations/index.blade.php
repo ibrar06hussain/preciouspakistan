@@ -107,27 +107,39 @@
         @else
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($destinations as $destination)
-                    <x-ui.card class="flex flex-col justify-between hover:border-emerald-300 hover:shadow-md transition">
-                        <div class="space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <x-ui.badge tone="emerald">{{ $destination->region?->name }}</x-ui.badge>
-                                @if ($destination->best_season)
-                                    <span class="text-xs font-semibold text-slate-600">{{ $destination->best_season }}</span>
+                    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col justify-between hover:border-emerald-300 hover:shadow-md transition">
+                        <div>
+                            <a href="{{ $destination->publicUrl() }}" class="block aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                                <x-ui.responsive-picture
+                                    :desktop="$destination->hero_image_url"
+                                    :mobile="$destination->hero_image_mobile_url"
+                                    :alt="$destination->name"
+                                    fallback-desktop="/images/samples/desktop/dest-hunza.svg"
+                                    fallback-mobile="/images/samples/mobile/dest-hunza.svg"
+                                    img-class="w-full h-full object-cover hover:scale-105 transition duration-500"
+                                />
+                            </a>
+                            <div class="p-5 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <x-ui.badge tone="emerald">{{ $destination->region?->name }}</x-ui.badge>
+                                    @if ($destination->best_season)
+                                        <span class="text-xs font-semibold text-slate-600">{{ $destination->best_season }}</span>
+                                    @endif
+                                </div>
+
+                                <h2 class="text-xl font-bold text-slate-900">
+                                    <a href="{{ $destination->publicUrl() }}" class="hover:text-emerald-800">{{ $destination->name }}</a>
+                                </h2>
+
+                                @if ($destination->district)
+                                    <p class="text-xs font-medium text-slate-500">District: {{ $destination->district->name }}</p>
                                 @endif
+
+                                <p class="text-sm leading-relaxed text-slate-600">{{ $destination->summary }}</p>
                             </div>
-
-                            <h2 class="text-xl font-bold text-slate-900">
-                                <a href="{{ $destination->publicUrl() }}" class="hover:text-emerald-800">{{ $destination->name }}</a>
-                            </h2>
-
-                            @if ($destination->district)
-                                <p class="text-xs font-medium text-slate-500">District: {{ $destination->district->name }}</p>
-                            @endif
-
-                            <p class="text-sm leading-relaxed text-slate-600">{{ $destination->summary }}</p>
                         </div>
 
-                        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+                        <div class="px-5 pb-5 pt-4 flex items-center justify-between border-t border-slate-100 text-xs">
                             <span class="font-medium text-slate-600">
                                 {{ $destination->attractions_count }} {{ \Illuminate\Support\Str::plural('attraction', $destination->attractions_count) }}
                                 @if ($destination->elevation_meters)
@@ -138,7 +150,7 @@
                                 Explore &rarr;
                             </a>
                         </div>
-                    </x-ui.card>
+                    </div>
                 @endforeach
             </div>
         @endif

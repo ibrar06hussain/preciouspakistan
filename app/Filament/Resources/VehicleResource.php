@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Forms\Components\JoditEditor;
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\VehicleResource\Pages;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Destinations\Models\Region;
@@ -73,6 +74,8 @@ class VehicleResource extends Resource
                     Textarea::make('summary')->rows(2)->columnSpanFull(),
                     JoditEditor::make('description_html')->label('Public Vehicle Description')->minHeight(180)->columnSpanFull(),
                 ]),
+
+            ResponsiveImageFields::section('vehicles', 'hero_image_url', 'hero_image_mobile_url', true, 'Vehicle Photos (Desktop & Mobile — Upload & Crop)'),
 
             Section::make('Private Fleet Identity & Assigned Drivers (Admin Only)')
                 ->description('Registration plates, internal tags, and driver contact details are strictly hidden from public pages.')

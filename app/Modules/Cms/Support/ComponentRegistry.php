@@ -214,12 +214,14 @@ final class ComponentRegistry
             if (! is_array($item)) {
                 continue;
             }
-            $imageUrl = $this->sanitizer->sanitizeUrl($item['image_url'] ?? null, 'slide.image_url');
+            $imageUrl = $this->sanitizer->sanitizeMediaPath($item['image_url'] ?? null, 'slide.image_url');
             if ($imageUrl === '') {
                 continue;
             }
+            $mobileImageUrl = $this->sanitizer->sanitizeMediaPath($item['mobile_image_url'] ?? null, 'slide.mobile_image_url');
             $out[] = [
                 'image_url' => $imageUrl,
+                'mobile_image_url' => $mobileImageUrl !== '' ? $mobileImageUrl : $imageUrl,
                 'location_badge' => $this->sanitizer->sanitizePlainText($item['location_badge'] ?? null, 'slide.location_badge', 100),
                 'caption' => $this->sanitizer->sanitizePlainText($item['caption'] ?? null, 'slide.caption', 180),
                 'is_sample' => (bool) ($item['is_sample'] ?? true),

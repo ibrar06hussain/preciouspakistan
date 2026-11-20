@@ -23,47 +23,59 @@
     <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-10">
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
             @foreach ($locations as $loc)
-                <x-ui.card class="space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <x-ui.badge tone="emerald">{{ $loc->destination?->name }}</x-ui.badge>
-                        @if ($loc->is_sample_content)
-                            <x-ui.badge tone="demo">Sample Workspace</x-ui.badge>
+                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                    <div class="aspect-[4/3] sm:aspect-[16/9] w-full overflow-hidden bg-slate-900">
+                        <x-ui.responsive-picture
+                            :desktop="$loc->hero_image_url"
+                            :mobile="$loc->hero_image_mobile_url"
+                            :alt="$loc->name"
+                            fallback-desktop="/images/samples/desktop/nomad-hub.svg"
+                            fallback-mobile="/images/samples/mobile/nomad-hub.svg"
+                            img-class="w-full h-full object-cover hover:scale-105 transition duration-500"
+                        />
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <x-ui.badge tone="emerald">{{ $loc->destination?->name }}</x-ui.badge>
+                            @if ($loc->is_sample_content)
+                                <x-ui.badge tone="demo">Sample Workspace</x-ui.badge>
+                            @endif
+                        </div>
+
+                        <h2 class="text-xl font-bold text-slate-900">{{ $loc->name }}</h2>
+
+                        <dl class="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+                            <div>
+                                <dt class="font-bold uppercase tracking-wider text-slate-500">Internet / ISP</dt>
+                                <dd class="mt-0.5 text-slate-900 font-semibold">
+                                    {{ $loc->internet_provider ?: 'Local ISP' }}
+                                    @if ($loc->advertised_download_mbps) ({{ $loc->advertised_download_mbps }} Mbps down / {{ $loc->advertised_upload_mbps ?? '—' }} up) @endif
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="font-bold uppercase tracking-wider text-slate-500">Power &amp; Backup</dt>
+                                <dd class="mt-0.5 text-slate-900 font-semibold">{{ $loc->backup_power_details ?: $loc->power_source ?: 'Backup disclosed on request' }}</dd>
+                            </div>
+                        </dl>
+
+                        <div class="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+                            <strong>Connectivity &amp; Power Disclosure:</strong> {{ $loc->honestyNotice() }}
+                        </div>
+
+                        @if ($loc->facilities->isNotEmpty())
+                            <ul class="space-y-1.5 text-xs text-slate-700 border-t border-slate-100 pt-3">
+                                @foreach ($loc->facilities as $fac)
+                                    @php $rate = $fac->rates->first(); @endphp
+                                    <li>
+                                        <strong>{{ $fac->name }}</strong> ({{ $fac->seat_capacity }} capacity)
+                                        @if ($rate?->daily_rate_pkr) &mdash; PKR {{ number_format((float) $rate->daily_rate_pkr, 0) }}/day @endif
+                                        @if ($rate?->hourly_rate_pkr) &bull; PKR {{ number_format((float) $rate->hourly_rate_pkr, 0) }}/hr @endif
+                                    </li>
+                                @endforeach
+                            </ul>
                         @endif
                     </div>
-
-                    <h2 class="text-xl font-bold text-slate-900">{{ $loc->name }}</h2>
-
-                    <dl class="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
-                        <div>
-                            <dt class="font-bold uppercase tracking-wider text-slate-500">Internet / ISP</dt>
-                            <dd class="mt-0.5 text-slate-900 font-semibold">
-                                {{ $loc->internet_provider ?: 'Local ISP' }}
-                                @if ($loc->advertised_download_mbps) ({{ $loc->advertised_download_mbps }} Mbps down / {{ $loc->advertised_upload_mbps ?? '—' }} up) @endif
-                            </dd>
-                        </div>
-                        <div>
-                            <dt class="font-bold uppercase tracking-wider text-slate-500">Power &amp; Backup</dt>
-                            <dd class="mt-0.5 text-slate-900 font-semibold">{{ $loc->backup_power_details ?: $loc->power_source ?: 'Backup disclosed on request' }}</dd>
-                        </div>
-                    </dl>
-
-                    <div class="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
-                        <strong>Connectivity &amp; Power Disclosure:</strong> {{ $loc->honestyNotice() }}
-                    </div>
-
-                    @if ($loc->facilities->isNotEmpty())
-                        <ul class="space-y-1.5 text-xs text-slate-700 border-t border-slate-100 pt-3">
-                            @foreach ($loc->facilities as $fac)
-                                @php $rate = $fac->rates->first(); @endphp
-                                <li>
-                                    <strong>{{ $fac->name }}</strong> ({{ $fac->seat_capacity }} capacity)
-                                    @if ($rate?->daily_rate_pkr) &mdash; PKR {{ number_format((float) $rate->daily_rate_pkr, 0) }}/day @endif
-                                    @if ($rate?->hourly_rate_pkr) &bull; PKR {{ number_format((float) $rate->hourly_rate_pkr, 0) }}/hr @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </x-ui.card>
+                </div>
             @endforeach
         </div>
 
