@@ -117,10 +117,37 @@ final class HtmlSanitizerService
             return $this->sanitizeUrl($raw, $field);
         }
 
-        if (preg_match('/^[a-zA-Z0-9_\-\/]+\.(?:jpe?g|png|webp|avif|svg)$/i', $raw) === 1) {
+        if (preg_match('/^[a-zA-Z0-9_\-\/]+\.(?:jpe?g|png|webp|avif|svg|gif|bmp|jfif|heic|heif|ico|tiff?)$/i', $raw) === 1) {
             return mb_substr($raw, 0, 255);
         }
 
         throw new InvalidArgumentException("Unsupported media path or URL in [{$field}].");
+    }
+
+    /**
+     * Sanitize either a public/site URL or a safe uploads-disk relative video path (mp4, webm, mov, m4v).
+     */
+    public function sanitizeVideoPath(?string $path, string $field = 'video'): string
+    {
+        $raw = trim((string) ($path ?? ''));
+        if ($raw === '') {
+            return '';
+        }
+
+        $this->assertNoExecutableSyntax($raw, $field);
+
+        if (str_contains($raw, '..') || str_contains($raw, '\\')) {
+            throw new InvalidArgumentException("Invalid traversal sequence in [{$field}].");
+        }
+
+        if (str_starts_with($raw, '/') || preg_match('#^https?://#i', $raw) === 1) {
+            return $this->sanitizeUrl($raw, $field);
+        }
+
+        if (preg_match('/^[a-zA-Z0-9_\-\/]+\.(?:mp4|webm|mov|m4v)$/i', $raw) === 1) {
+            return mb_substr($raw, 0, 255);
+        }
+
+        throw new InvalidArgumentException("Unsupported video path or URL in [{$field}].");
     }
 }

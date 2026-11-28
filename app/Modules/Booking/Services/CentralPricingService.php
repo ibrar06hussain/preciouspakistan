@@ -14,6 +14,7 @@ use App\Modules\Nomads\Models\NomadFacility;
 use App\Modules\Nomads\Services\NomadPricingService;
 use App\Modules\Tours\Models\Tour;
 use App\Modules\Tours\Models\TourDeparture;
+use App\Modules\Tours\Models\TourPackageTier;
 use App\Modules\Tours\Models\TourStay;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -105,45 +106,145 @@ final class CentralPricingService
         $lines = [];
         $subtotal = '0.00';
 
-        // 1. Tour Base Line
-        $tourBaseUnit = $this->resolveTourBaseUnit($tour, $departure, $currency);
-        if ($tour->pricing_model === Tour::PRICING_CUSTOM_QUOTE) {
-            $lines[] = [
-                'item_type' => BookingItem::TYPE_TOUR_BASE,
-                'reference_type' => Tour::class,
-                'reference_id' => $tour->id,
-                'label' => "{$tour->title} — Custom Quotation Request ({$guestsCount} guest(s))",
-                'charge_unit' => 'fixed',
-                'quantity' => 1,
-                'unit_price' => '0.00',
-                'line_total' => '0.00',
-                'is_included' => false,
-                'meta' => ['pricing_model' => Tour::PRICING_CUSTOM_QUOTE, 'requires_officer_quote' => true],
-            ];
-        } else {
-            $isPerPerson = $tour->pricing_model === Tour::PRICING_PER_PERSON;
-            $qty = $isPerPerson ? $guestsCount : 1;
-            $baseTotal = bcmul($tourBaseUnit, (string) $qty, 2);
-            $subtotal = bcadd($subtotal, $baseTotal, 2);
+        $packageTierKey = isset($input['package_tier']) && trim((string) $input['package_tier']) !== ''
+            ? strtolower(trim((string) $input['package_tier']))
+            : null;
+        $defaultRooms = (int) ceil($guestsCount / 2);
+        $roomsCount = isset($input['rooms_count']) && (int) $input['rooms_count'] > 0
+            ? (int) $input['rooms_count']
+            : $defaultRooms;
+        $travelMode = isset($input['travel_mode']) && in_array($input['travel_mode'], ['by_road', 'by_air'], true)
+            ? (string) $input['travel_mode']
+            : 'by_road';
+        $departureCity = isset($input['departure_city']) && trim((string) $input['departure_city']) !== ''
+            ? mb_substr(trim((string) $input['departure_city']), 0, 80)
+            : null;
+
+        /** @var TourPackageTier|null $selectedTier */
+        $selectedTier = null;
+        if ($packageTierKey !== null) {
+            if (! array_key_exists($packageTierKey, TourPackageTier::TIERS)) {
+                throw new InvalidArgumentException("Unsupported package tier [{$packageTierKey}].");
+            }
+
+            $selectedTier = $tour->packageTiers()
+                ->where('tier_key', $packageTierKey)
+                ->where('is_active', true)
+                ->first();
+
+            if ($selectedTier === null) {
+                throw new InvalidArgumentException("Package tier [{$packageTierKey}] is not configured for this tour.");
+            }
+        }
+
+        // 1. Tour Base Line (Tier Package when selected, otherwise legacy Tour pricing_model)
+        if ($selectedTier !== null) {
+            $tierUnit = $selectedTier->priceForCurrency($currency);
+            if ($tierUnit === null || bccomp($tierUnit, '0.00', 2) <= 0) {
+                throw new InvalidArgumentException("Package tier [{$selectedTier->label}] is not priced in {$currency}.");
+            }
+
+            $tierBaseTotal = bcmul($tierUnit, (string) $guestsCount, 2);
+            $subtotal = bcadd($subtotal, $tierBaseTotal, 2);
 
             $lines[] = [
                 'item_type' => BookingItem::TYPE_TOUR_BASE,
-                'reference_type' => Tour::class,
-                'reference_id' => $tour->id,
-                'label' => $isPerPerson
-                    ? "{$tour->title} — Tour Package ({$guestsCount} guests)"
-                    : "{$tour->title} — Fixed Tour Package",
-                'charge_unit' => $isPerPerson ? 'person' : 'fixed',
-                'quantity' => $qty,
-                'unit_price' => $tourBaseUnit,
-                'line_total' => $baseTotal,
+                'reference_type' => TourPackageTier::class,
+                'reference_id' => $selectedTier->id,
+                'label' => "{$tour->title} — {$selectedTier->label} Package ({$guestsCount} traveler(s), {$roomsCount} room(s))",
+                'charge_unit' => 'person',
+                'quantity' => $guestsCount,
+                'unit_price' => $tierUnit,
+                'line_total' => $tierBaseTotal,
                 'is_included' => false,
                 'meta' => [
                     'tour_code' => $tour->code,
-                    'pricing_model' => $tour->pricing_model,
-                    'includes_base_accommodation' => (bool) $tour->includes_base_accommodation,
+                    'package_tier' => $selectedTier->tier_key,
+                    'tier_label' => $selectedTier->label,
+                    'rooms_count' => $roomsCount,
+                    'travel_mode' => $travelMode,
+                    'departure_city' => $departureCity,
                 ],
             ];
+
+            $extraRooms = max(0, $roomsCount - $defaultRooms);
+            $extraRoomUnit = $selectedTier->extraRoomSupplementForCurrency($currency);
+            if ($extraRooms > 0 && bccomp($extraRoomUnit, '0.00', 2) > 0) {
+                $extraRoomTotal = bcmul($extraRoomUnit, (string) $extraRooms, 2);
+                $subtotal = bcadd($subtotal, $extraRoomTotal, 2);
+
+                $lines[] = [
+                    'item_type' => BookingItem::TYPE_EXTRA,
+                    'reference_type' => TourPackageTier::class,
+                    'reference_id' => $selectedTier->id,
+                    'label' => "Extra Room Supplement ({$extraRooms} extra room(s) above twin-sharing)",
+                    'charge_unit' => 'room',
+                    'quantity' => $extraRooms,
+                    'unit_price' => $extraRoomUnit,
+                    'line_total' => $extraRoomTotal,
+                    'is_included' => false,
+                    'meta' => ['package_tier' => $selectedTier->tier_key],
+                ];
+            }
+
+            $flightUnit = $selectedTier->flightSupplementForCurrency($currency);
+            if ($travelMode === 'by_air' && bccomp($flightUnit, '0.00', 2) > 0) {
+                $flightTotal = bcmul($flightUnit, (string) $guestsCount, 2);
+                $subtotal = bcadd($subtotal, $flightTotal, 2);
+
+                $lines[] = [
+                    'item_type' => BookingItem::TYPE_EXTRA,
+                    'reference_type' => TourPackageTier::class,
+                    'reference_id' => $selectedTier->id,
+                    'label' => 'By-Air / Domestic Flight Supplement'.($departureCity ? " (from {$departureCity})" : ''),
+                    'charge_unit' => 'person',
+                    'quantity' => $guestsCount,
+                    'unit_price' => $flightUnit,
+                    'line_total' => $flightTotal,
+                    'is_included' => false,
+                    'meta' => ['travel_mode' => 'by_air', 'departure_city' => $departureCity],
+                ];
+            }
+        } else {
+            $tourBaseUnit = $this->resolveTourBaseUnit($tour, $departure, $currency);
+            if ($tour->pricing_model === Tour::PRICING_CUSTOM_QUOTE) {
+                $lines[] = [
+                    'item_type' => BookingItem::TYPE_TOUR_BASE,
+                    'reference_type' => Tour::class,
+                    'reference_id' => $tour->id,
+                    'label' => "{$tour->title} — Custom Quotation Request ({$guestsCount} guest(s))",
+                    'charge_unit' => 'fixed',
+                    'quantity' => 1,
+                    'unit_price' => '0.00',
+                    'line_total' => '0.00',
+                    'is_included' => false,
+                    'meta' => ['pricing_model' => Tour::PRICING_CUSTOM_QUOTE, 'requires_officer_quote' => true],
+                ];
+            } else {
+                $isPerPerson = $tour->pricing_model === Tour::PRICING_PER_PERSON;
+                $qty = $isPerPerson ? $guestsCount : 1;
+                $baseTotal = bcmul($tourBaseUnit, (string) $qty, 2);
+                $subtotal = bcadd($subtotal, $baseTotal, 2);
+
+                $lines[] = [
+                    'item_type' => BookingItem::TYPE_TOUR_BASE,
+                    'reference_type' => Tour::class,
+                    'reference_id' => $tour->id,
+                    'label' => $isPerPerson
+                        ? "{$tour->title} — Tour Package ({$guestsCount} guests)"
+                        : "{$tour->title} — Fixed Tour Package",
+                    'charge_unit' => $isPerPerson ? 'person' : 'fixed',
+                    'quantity' => $qty,
+                    'unit_price' => $tourBaseUnit,
+                    'line_total' => $baseTotal,
+                    'is_included' => false,
+                    'meta' => [
+                        'tour_code' => $tour->code,
+                        'pricing_model' => $tour->pricing_model,
+                        'includes_base_accommodation' => (bool) $tour->includes_base_accommodation,
+                    ],
+                ];
+            }
         }
 
         // 2. Company Fleet Selection (Vehicle Days are explicitly distinct from Hotel Nights)
@@ -351,7 +452,11 @@ final class CentralPricingService
                 'vehicle_grace_period_minutes' => (int) config('precious.booking.vehicle_grace_period_minutes', 60),
             ],
             'currency' => $currency,
+            'package_tier' => $selectedTier?->tier_key,
             'guests_count' => $guestsCount,
+            'rooms_count' => $roomsCount,
+            'travel_mode' => $travelMode,
+            'departure_city' => $departureCity,
             'vehicle_quote' => $vehicleQuoteSnapshot,
             'hotel_quotes' => $hotelSnapshots,
             'nomad_quotes' => $nomadSnapshots,
@@ -371,9 +476,13 @@ final class CentralPricingService
             'tour_id' => $tour->id,
             'user_id' => $user?->id,
             'currency' => $currency,
+            'package_tier' => $selectedTier?->tier_key,
             'start_date' => $startDate->toDateString(),
             'end_date' => $endDate->toDateString(),
             'guests_count' => $guestsCount,
+            'rooms_count' => $roomsCount,
+            'travel_mode' => $travelMode,
+            'departure_city' => $departureCity,
             'vehicle_days' => $vehicleDays,
             'hotel_nights' => $hotelNights,
             'subtotal' => $subtotal,

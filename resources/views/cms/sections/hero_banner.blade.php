@@ -80,8 +80,17 @@
         <div class="absolute inset-0 z-0" aria-hidden="true">
             @foreach ($slides as $idx => $slide)
                 @php
+                    $mediaType = ($slide['media_type'] ?? 'image') === 'video' && filled($slide['video_url'] ?? null) ? 'video' : 'image';
                     $slideDesktop = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['image_url'] ?? null, '/images/hero/hunza-karakoram.svg');
                     $slideMobile = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['mobile_image_url'] ?? null, $slideDesktop);
+                    $slideVideo = $mediaType === 'video' ? \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['video_url'] ?? null) : null;
+                    $trimStart = max(0.0, (float) ($slide['trim_start'] ?? 0));
+                    $trimEnd = isset($slide['trim_end']) && (float) $slide['trim_end'] > $trimStart ? (float) $slide['trim_end'] : null;
+                    $muteAudio = array_key_exists('mute_audio', $slide) ? (bool) $slide['mute_audio'] : true;
+                    $volumePct = $muteAudio ? 0 : max(0, min(100, (int) ($slide['volume'] ?? 70)));
+                    $videoFrag = ($trimStart > 0 || $trimEnd !== null)
+                        ? '#t=' . $trimStart . ($trimEnd !== null ? ',' . $trimEnd : '')
+                        : '';
                 @endphp
                 <div
                     x-show="activeSlide === {{ $idx }}"
@@ -93,11 +102,53 @@
                     x-transition:leave-end="opacity-0"
                     class="absolute inset-0"
                 >
-                    <picture class="block w-full h-full">
-                        <source media="(max-width: 767px)" srcset="{{ $slideMobile }}">
-                        <source media="(min-width: 768px)" srcset="{{ $slideDesktop }}">
-                        <img src="{{ $slideDesktop }}" alt="{{ $slide['location_badge'] ?? 'Precious Pakistan' }}" class="w-full h-full object-cover" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}">
-                    </picture>
+                    @if ($mediaType === 'video' && $slideVideo)
+                        <video
+                            src="{{ $slideVideo }}{{ $videoFrag }}"
+                            poster="{{ $slideDesktop }}"
+                            autoplay
+                            playsinline
+                            preload="{{ $idx === 0 ? 'metadata' : 'none' }}"
+                            @if ($muteAudio) muted @endif
+                            @if ($trimEnd === null && $trimStart <= 0) loop @endif
+                            x-init="
+                                const vid = $el;
+                                const tStart = {{ $trimStart }};
+                                const tEnd = {{ $trimEnd !== null ? $trimEnd : 'null' }};
+                                const isMuted = {{ $muteAudio ? 'true' : 'false' }};
+                                const vol = {{ number_format($volumePct / 100, 2, '.', '') }};
+                                vid.muted = isMuted;
+                                vid.volume = isMuted ? 0 : vol;
+                                vid.addEventListener('loadedmetadata', () => {
+                                    if (tStart > 0 && vid.currentTime < tStart) vid.currentTime = tStart;
+                                });
+                                vid.addEventListener('timeupdate', () => {
+                                    if (tEnd !== null && vid.currentTime >= tEnd) {
+                                        vid.currentTime = tStart;
+                                        vid.play().catch(() => {});
+                                    }
+                                });
+                                vid.addEventListener('ended', () => {
+                                    vid.currentTime = tStart;
+                                    vid.play().catch(() => {});
+                                });
+                                $watch('activeSlide', (val) => {
+                                    if (val === {{ $idx }}) {
+                                        vid.play().catch(() => {});
+                                    } else {
+                                        vid.pause();
+                                    }
+                                });
+                            "
+                            class="w-full h-full object-cover"
+                        ></video>
+                    @else
+                        <picture class="block w-full h-full">
+                            <source media="(max-width: 767px)" srcset="{{ $slideMobile }}">
+                            <source media="(min-width: 768px)" srcset="{{ $slideDesktop }}">
+                            <img src="{{ $slideDesktop }}" alt="{{ $slide['location_badge'] ?? 'Precious Pakistan' }}" class="w-full h-full object-cover" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}">
+                        </picture>
+                    @endif
                 </div>
             @endforeach
             <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/55 to-slate-950/85"></div>

@@ -25,6 +25,26 @@ class EditCmsPage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('save_and_publish')
+                ->label('Save & Publish Live')
+                ->icon('heroicon-o-check-circle')
+                ->color('success')
+                ->visible(fn (): bool => auth()->user()?->can('publish', $this->getRecord()) ?? false)
+                ->action(function (): void {
+                    try {
+                        $this->save();
+                        /** @var User $actor */
+                        $actor = auth()->user();
+                        /** @var CmsPage $page */
+                        $page = $this->getRecord()->fresh();
+                        app(PageBuilderService::class)->publishPage($actor, $page);
+                        Notification::make()->title('Changes saved and published live!')->success()->send();
+                        $this->refreshFormData(['status', 'published_at']);
+                    } catch (Throwable $exception) {
+                        Notification::make()->title($exception->getMessage())->danger()->send();
+                    }
+                }),
+
             Action::make('preview_draft')
                 ->label('Preview Draft')
                 ->icon('heroicon-o-eye')
@@ -35,7 +55,7 @@ class EditCmsPage extends EditRecord
             Action::make('publish_now')
                 ->label('Publish Draft')
                 ->icon('heroicon-o-rocket-launch')
-                ->color('success')
+                ->color('primary')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => auth()->user()?->can('publish', $this->getRecord()) ?? false)
                 ->action(function (): void {

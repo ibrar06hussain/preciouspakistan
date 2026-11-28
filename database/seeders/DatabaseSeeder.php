@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             PakistanDestinationsSeeder::class,
             SampleToursSeeder::class,
             SampleHotelsSeeder::class,
+            SampleTourTiersSeeder::class,
             SampleFleetSeeder::class,
             SampleNomadsSeeder::class,
             SampleSocialAccountsSeeder::class,

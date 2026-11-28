@@ -20,13 +20,15 @@ final class PublicBookingController extends Controller
         private readonly BookingWorkflowService $workflow,
     ) {}
 
-    public function create(string $slug): View
+    public function create(Request $request, string $slug): View
     {
         $tour = Tour::query()
             ->where('slug', $slug)
             ->where('status', Tour::STATUS_PUBLISHED)
             ->with([
                 'destinations',
+                'packageTiers' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
+                'itineraryDays.dayHotels' => fn ($q) => $q->with(['hotel', 'roomType']),
                 'stays.stayHotels.hotel.roomTypes',
                 'openDepartures',
             ])
@@ -42,10 +44,25 @@ final class PublicBookingController extends Controller
                 ->get()
             : collect();
 
+        $prefill = [
+            'tier' => $request->string('tier')->lower()->trim()->toString() ?: ($tour->packageTiers->first()?->tier_key ?? ''),
+            'start_date' => $request->string('start_date')->trim()->toString() ?: now()->addDays(max(7, $tour->booking_lead_days))->toDateString(),
+            'guests' => $request->filled('guests') ? max($tour->min_guests, min($tour->max_guests, $request->integer('guests'))) : max(2, $tour->min_guests),
+            'rooms' => $request->filled('rooms') ? max(1, $request->integer('rooms')) : null,
+            'travel_mode' => in_array($request->string('travel_mode')->lower()->toString(), ['by_road', 'by_air'], true)
+                ? $request->string('travel_mode')->lower()->toString()
+                : 'by_road',
+            'departure_city' => $request->string('departure_city')->trim()->toString() ?: ($tour->departure_cities[0] ?? ''),
+            'currency' => in_array(strtoupper($request->string('currency')->toString()), ['PKR', 'USD'], true)
+                ? strtoupper($request->string('currency')->toString())
+                : 'PKR',
+        ];
+
         return view('bookings.create', [
             'tour' => $tour,
             'vehicles' => $vehicles,
             'nomadFacilities' => $nomadFacilities,
+            'prefill' => $prefill,
         ]);
     }
 
@@ -57,7 +74,11 @@ final class PublicBookingController extends Controller
             'idempotency_key' => ['nullable', 'string', 'max:120'],
             'start_date' => ['required', 'date', 'after_or_equal:today'],
             'guests_count' => ['required', 'integer', 'min:1', 'max:50'],
+            'rooms_count' => ['nullable', 'integer', 'min:1', 'max:50'],
             'currency' => ['required', 'in:PKR,USD'],
+            'package_tier' => ['nullable', 'in:deluxe,luxury,premium'],
+            'travel_mode' => ['nullable', 'in:by_road,by_air'],
+            'departure_city' => ['nullable', 'string', 'max:80'],
             'departure_id' => ['nullable', 'integer'],
             'vehicle_id' => ['nullable', 'integer'],
             'fuel_mode' => ['nullable', 'in:with_fuel,without_fuel'],
@@ -70,7 +91,11 @@ final class PublicBookingController extends Controller
         $pricingInput = [
             'start_date' => $validated['start_date'],
             'guests_count' => (int) $validated['guests_count'],
+            'rooms_count' => isset($validated['rooms_count']) ? (int) $validated['rooms_count'] : null,
             'currency' => $validated['currency'],
+            'package_tier' => $validated['package_tier'] ?? null,
+            'travel_mode' => $validated['travel_mode'] ?? 'by_road',
+            'departure_city' => $validated['departure_city'] ?? null,
             'departure_id' => $validated['departure_id'] ?? null,
         ];
 

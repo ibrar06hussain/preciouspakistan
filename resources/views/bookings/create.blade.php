@@ -28,20 +28,67 @@
             @csrf
             <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', 'web-'.\Illuminate\Support\Str::uuid()->toString()) }}">
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            @php
+                $tiers = $tour->packageTiers ?? collect();
+                $departureCities = is_array($tour->departure_cities) ? array_values(array_filter($tour->departure_cities)) : [];
+                $prefillGuests = (int) old('guests_count', $prefill['guests'] ?? max(2, $tour->min_guests));
+                $prefillRooms = (int) old('rooms_count', $prefill['rooms'] ?? ceil($prefillGuests / 2));
+            @endphp
+
+            @if($tiers->isNotEmpty())
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
+                    <div>
+                        <label for="package_tier" class="block text-sm font-semibold text-slate-800">Package Offer Tier</label>
+                        <select id="package_tier" name="package_tier" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                            @foreach($tiers as $tier)
+                                <option value="{{ $tier->tier_key }}" @selected(old('package_tier', $prefill['tier'] ?? '') === $tier->tier_key)>
+                                    {{ $tier->label }} — PKR {{ number_format((float) $tier->price_per_person_pkr, 0) }}/person
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    @if($tour->supports_flight_option)
+                        <div>
+                            <label for="travel_mode" class="block text-sm font-semibold text-slate-800">Travel Mode</label>
+                            <select id="travel_mode" name="travel_mode" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                <option value="by_road" @selected(old('travel_mode', $prefill['travel_mode'] ?? 'by_road') === 'by_road')>By Road</option>
+                                <option value="by_air" @selected(old('travel_mode', $prefill['travel_mode'] ?? 'by_road') === 'by_air')>By Air (Flight)</option>
+                            </select>
+                        </div>
+                    @endif
+
+                    @if($departureCities !== [])
+                        <div>
+                            <label for="departure_city" class="block text-sm font-semibold text-slate-800">Departure City</label>
+                            <select id="departure_city" name="departure_city" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                @foreach($departureCities as $city)
+                                    <option value="{{ $city }}" @selected(old('departure_city', $prefill['departure_city'] ?? '') === $city)>{{ $city }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
                     <label for="start_date" class="block text-sm font-semibold text-slate-800">Start Date</label>
-                    <input type="date" id="start_date" name="start_date" required value="{{ old('start_date', now()->addDays(14)->toDateString()) }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <input type="date" id="start_date" name="start_date" required value="{{ old('start_date', $prefill['start_date'] ?? now()->addDays(14)->toDateString()) }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label for="guests_count" class="block text-sm font-semibold text-slate-800">Guests ({{ $tour->min_guests }}–{{ $tour->max_guests }})</label>
-                    <input type="number" id="guests_count" name="guests_count" required min="{{ $tour->min_guests }}" max="{{ $tour->max_guests }}" value="{{ old('guests_count', max(2, $tour->min_guests)) }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <input type="number" id="guests_count" name="guests_count" required min="{{ $tour->min_guests }}" max="{{ $tour->max_guests }}" value="{{ $prefillGuests }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="rooms_count" class="block text-sm font-semibold text-slate-800">Rooms (Twin-share)</label>
+                    <input type="number" id="rooms_count" name="rooms_count" min="1" max="{{ $tour->max_guests }}" value="{{ $prefillRooms }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label for="currency" class="block text-sm font-semibold text-slate-800">Currency</label>
                     <select id="currency" name="currency" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <option value="PKR" @selected(old('currency', 'PKR') === 'PKR')>PKR (Pakistani Rupee)</option>
-                        <option value="USD" @selected(old('currency') === 'USD')>USD (US Dollar)</option>
+                        <option value="PKR" @selected(old('currency', $prefill['currency'] ?? 'PKR') === 'PKR')>PKR (Pakistani Rupee)</option>
+                        <option value="USD" @selected(old('currency', $prefill['currency'] ?? 'PKR') === 'USD')>USD (US Dollar)</option>
                     </select>
                 </div>
             </div>

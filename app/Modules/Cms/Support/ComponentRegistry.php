@@ -2,6 +2,7 @@
 
 namespace App\Modules\Cms\Support;
 
+use App\Modules\Media\Services\HeroVideoOptimizerService;
 use InvalidArgumentException;
 
 final class ComponentRegistry
@@ -30,7 +31,9 @@ final class ComponentRegistry
 
     public function __construct(
         private readonly HtmlSanitizerService $sanitizer,
-    ) {}
+        private readonly HeroVideoOptimizerService $videoOptimizer,
+    ) {
+    }
 
     /**
      * @return array<string, string>
@@ -54,7 +57,7 @@ final class ComponentRegistry
      */
     public function validateAndSanitize(string $type, array $config): array
     {
-        if (! self::exists($type)) {
+        if (!self::exists($type)) {
             throw new InvalidArgumentException("Unsupported CMS component type [{$type}].");
         }
 
@@ -178,6 +181,8 @@ final class ComponentRegistry
                 ),
                 'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 80),
                 'cta_href' => $this->sanitizer->sanitizeUrl($config['cta_href'] ?? null, 'cta_href'),
+                'image_url' => $this->sanitizer->sanitizeMediaPath($config['image_url'] ?? null, 'digital_nomad.image_url'),
+                'mobile_image_url' => $this->sanitizer->sanitizeMediaPath($config['mobile_image_url'] ?? null, 'digital_nomad.mobile_image_url'),
             ],
 
             'social_icons' => [
@@ -205,23 +210,62 @@ final class ComponentRegistry
      */
     private function sanitizeHeroSlides(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 6) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
+            $videoUrl = $this->sanitizer->sanitizeVideoPath($item['video_url'] ?? null, 'slide.video_url');
             $imageUrl = $this->sanitizer->sanitizeMediaPath($item['image_url'] ?? null, 'slide.image_url');
-            if ($imageUrl === '') {
+            $mediaType = ($item['media_type'] ?? '') === 'video' || ($videoUrl !== '' && $imageUrl === '')
+                ? 'video'
+                : 'image';
+
+            if ($mediaType === 'video' && $videoUrl === '') {
                 continue;
             }
+            if ($mediaType === 'image' && $imageUrl === '') {
+                continue;
+            }
+
             $mobileImageUrl = $this->sanitizer->sanitizeMediaPath($item['mobile_image_url'] ?? null, 'slide.mobile_image_url');
+            $trimStart = max(0.0, round((float) ($item['trim_start'] ?? 0), 2));
+            $rawTrimEnd = $item['trim_end'] ?? null;
+            $trimEnd = ($rawTrimEnd !== null && $rawTrimEnd !== '' && (float) $rawTrimEnd > $trimStart)
+                ? round((float) $rawTrimEnd, 2)
+                : null;
+            $muteAudio = array_key_exists('mute_audio', $item) ? (bool) $item['mute_audio'] : true;
+            $volume = $muteAudio ? 0 : max(0, min(100, (int) ($item['volume'] ?? 70)));
+            $rawQuality = (string) ($item['video_quality'] ?? 'fast_720p');
+            $quality = in_array($rawQuality, ['fast_720p', 'balanced_1080p', 'original'], true)
+                ? $rawQuality
+                : 'fast_720p';
+
+            if ($mediaType === 'video') {
+                $videoUrl = $this->videoOptimizer->optimizeSlideVideo(
+                    relativePath: $videoUrl,
+                    trimStart: $trimStart,
+                    trimEnd: $trimEnd,
+                    muteAudio: $muteAudio,
+                    volume: $volume,
+                    quality: $quality,
+                );
+            }
+
             $out[] = [
+                'media_type' => $mediaType,
                 'image_url' => $imageUrl,
                 'mobile_image_url' => $mobileImageUrl !== '' ? $mobileImageUrl : $imageUrl,
+                'video_url' => $mediaType === 'video' ? $videoUrl : '',
+                'trim_start' => $trimStart,
+                'trim_end' => $trimEnd,
+                'mute_audio' => $muteAudio,
+                'volume' => $volume,
+                'video_quality' => $quality,
                 'location_badge' => $this->sanitizer->sanitizePlainText($item['location_badge'] ?? null, 'slide.location_badge', 100),
                 'caption' => $this->sanitizer->sanitizePlainText($item['caption'] ?? null, 'slide.caption', 180),
                 'is_sample' => (bool) ($item['is_sample'] ?? true),
@@ -236,13 +280,13 @@ final class ComponentRegistry
      */
     private function sanitizeKeyValueItems(mixed $items, string $k1, string $k2, int $limit): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, $limit) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $v1 = $this->sanitizer->sanitizePlainText($item[$k1] ?? null, $k1, 60);
@@ -260,13 +304,13 @@ final class ComponentRegistry
      */
     private function sanitizeCards(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 12) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $out[] = [
@@ -287,13 +331,13 @@ final class ComponentRegistry
      */
     private function sanitizeGalleryImages(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 16) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $out[] = [
@@ -312,13 +356,13 @@ final class ComponentRegistry
      */
     private function sanitizeTestimonials(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 9) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $out[] = [
@@ -338,13 +382,13 @@ final class ComponentRegistry
      */
     private function sanitizeFaqItems(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 25) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $question = $this->sanitizer->sanitizePlainText($item['question'] ?? null, 'faq.question', 240);
@@ -365,13 +409,13 @@ final class ComponentRegistry
      */
     private function sanitizeMarkers(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 20) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $out[] = [
@@ -391,13 +435,13 @@ final class ComponentRegistry
      */
     private function sanitizeTourItems(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 12) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $price = $this->sanitizer->sanitizePlainText($item['price_display'] ?? null, 'tour.price_display', 60);
@@ -424,13 +468,13 @@ final class ComponentRegistry
      */
     private function sanitizeRegions(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 12) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $out[] = [
@@ -448,13 +492,13 @@ final class ComponentRegistry
      */
     private function sanitizeVehicleItems(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
         $out = [];
         foreach (array_slice(array_values($items), 0, 12) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $out[] = [
@@ -479,7 +523,7 @@ final class ComponentRegistry
      */
     private function sanitizeStringList(mixed $items, int $limit, int $maxLength): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
@@ -499,7 +543,7 @@ final class ComponentRegistry
      */
     private function sanitizeSocialLinks(mixed $items): array
     {
-        if (! is_array($items)) {
+        if (!is_array($items)) {
             return [];
         }
 
@@ -507,11 +551,11 @@ final class ComponentRegistry
         $out = [];
 
         foreach (array_slice(array_values($items), 0, 10) as $item) {
-            if (! is_array($item)) {
+            if (!is_array($item)) {
                 continue;
             }
             $platform = strtolower($this->sanitizer->sanitizePlainText($item['platform'] ?? null, 'social.platform', 32));
-            if (! in_array($platform, $allowedPlatforms, true)) {
+            if (!in_array($platform, $allowedPlatforms, true)) {
                 continue;
             }
             $url = $this->sanitizer->sanitizeUrl($item['url'] ?? null, 'social.url');

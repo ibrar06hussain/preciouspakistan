@@ -11,6 +11,13 @@ use Filament\Schemas\Components\Section;
  */
 final class ResponsiveImageFields
 {
+    public static function allowAllImages(FileUpload $field): FileUpload
+    {
+        return $field
+            ->rules(['file', 'extensions:jpg,jpeg,png,webp,avif,gif,bmp,svg,jfif,heic,heif,ico,tif,tiff'])
+            ->extraAttributes(['accept' => 'image/*,.heic,.heif,.avif,.webp,.jfif,.svg,.bmp,.gif,.ico,.tif,.tiff']);
+    }
+
     public static function section(
         string $directory,
         string $desktopField = 'hero_image_url',
@@ -19,12 +26,11 @@ final class ResponsiveImageFields
         string $title = 'Responsive Images (Desktop & Mobile — Upload, Crop & Edit)',
     ): Section {
         $fields = [
-            FileUpload::make($desktopField)
+            self::allowAllImages(FileUpload::make($desktopField))
                 ->label('Desktop Image (16:9 Widescreen — Shown on Desktop & Tablet)')
                 ->disk('uploads')
                 ->directory($directory.'/desktop')
                 ->visibility('public')
-                ->image()
                 ->imageEditor()
                 ->imageEditorAspectRatios(['16:9', '3:2', '4:3', null])
                 ->imageEditorViewportWidth('1440')
@@ -34,12 +40,11 @@ final class ResponsiveImageFields
                 ->downloadable()
                 ->helperText('Upload and click the pencil icon to crop, zoom, or rotate for Desktop screens (≥768px).'),
 
-            FileUpload::make($mobileField)
+            self::allowAllImages(FileUpload::make($mobileField))
                 ->label('Mobile Image (4:5 Portrait — Shown on Phones)')
                 ->disk('uploads')
                 ->directory($directory.'/mobile')
                 ->visibility('public')
-                ->image()
                 ->imageEditor()
                 ->imageEditorAspectRatios(['4:5', '3:4', '1:1', null])
                 ->imageEditorViewportWidth('720')
@@ -51,14 +56,13 @@ final class ResponsiveImageFields
         ];
 
         if ($includeGallery) {
-            $fields[] = FileUpload::make('gallery')
+            $fields[] = self::allowAllImages(FileUpload::make('gallery'))
                 ->label('Photo Gallery (Upload, Reorder & Crop Multiple Photos)')
                 ->disk('uploads')
                 ->directory($directory.'/gallery')
                 ->visibility('public')
                 ->multiple()
                 ->reorderable()
-                ->image()
                 ->imageEditor()
                 ->imageEditorAspectRatios(['16:9', '4:3', '4:5', '1:1', null])
                 ->maxFiles(12)

@@ -6,10 +6,13 @@ use App\Models\User;
 use App\Modules\Cms\Support\HtmlSanitizerService;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Destinations\Services\DestinationHierarchyService;
+use App\Modules\Hotels\Models\Hotel;
+use App\Modules\Hotels\Models\HotelRoomType;
 use App\Modules\Media\Services\ResponsiveImageService;
 use App\Modules\Rbac\Services\AuditLogger;
 use App\Modules\Tours\Models\Tour;
 use App\Modules\Tours\Models\TourDeparture;
+use App\Modules\Tours\Models\TourPackageTier;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -120,6 +123,10 @@ final class TourCatalogService
             ? $this->validateDepartures((array) $data['departures'], $minGuests)
             : null;
 
+        $packageTiers = array_key_exists('package_tiers', $data)
+            ? $this->validatePackageTiers((array) $data['package_tiers'])
+            : null;
+
         $code = trim((string) ($data['code'] ?? $existing?->code ?? ''));
         if ($code === '') {
             $code = 'PP-'.strtoupper(Str::random(6));
@@ -149,6 +156,7 @@ final class TourCatalogService
             $itineraryDays,
             $stays,
             $departures,
+            $packageTiers,
         ): Tour {
             $oldSlug = $existing?->slug;
             $wasPublished = $existing?->isPublished() ?? false;
@@ -170,6 +178,7 @@ final class TourCatalogService
                 'languages' => $this->sanitizeStringList($data['languages'] ?? $existing?->languages ?? ['English', 'Urdu']),
                 'pickup_location' => $this->sanitizer->sanitizePlainText($data['pickup_location'] ?? null, 'tour.pickup_location', 180) ?: null,
                 'dropoff_location' => $this->sanitizer->sanitizePlainText($data['dropoff_location'] ?? null, 'tour.dropoff_location', 180) ?: null,
+                'departure_cities' => $this->sanitizeStringList($data['departure_cities'] ?? $existing?->departure_cities ?? []),
                 'summary' => $this->sanitizer->sanitizePlainText($data['summary'] ?? null, 'tour.summary', 1000) ?: null,
                 'description_html' => $descriptionHtml,
                 'highlights' => $this->sanitizeStringList($data['highlights'] ?? $existing?->highlights ?? []),
@@ -189,6 +198,7 @@ final class TourCatalogService
                 'requires_company_vehicle' => (bool) ($data['requires_company_vehicle'] ?? $existing?->requires_company_vehicle ?? true),
                 'supports_hotel_selection' => (bool) ($data['supports_hotel_selection'] ?? $existing?->supports_hotel_selection ?? true),
                 'supports_nomad_addon' => (bool) ($data['supports_nomad_addon'] ?? $existing?->supports_nomad_addon ?? false),
+                'supports_flight_option' => (bool) ($data['supports_flight_option'] ?? $existing?->supports_flight_option ?? false),
                 'is_featured' => (bool) ($data['is_featured'] ?? $existing?->is_featured ?? false),
                 'is_sample_content' => (bool) ($data['is_sample_content'] ?? $existing?->is_sample_content ?? true),
                 'seo_title' => $this->sanitizer->sanitizePlainText($data['seo_title'] ?? null, 'tour.seo_title', 180) ?: null,
@@ -214,7 +224,19 @@ final class TourCatalogService
             if ($itineraryDays !== null) {
                 $tour->itineraryDays()->delete();
                 foreach ($itineraryDays as $day) {
-                    $tour->itineraryDays()->create($day);
+                    $dayHotels = $day['day_hotels'] ?? [];
+                    unset($day['day_hotels']);
+                    $createdDay = $tour->itineraryDays()->create($day);
+                    foreach ($dayHotels as $dayHotel) {
+                        $createdDay->dayHotels()->create($dayHotel);
+                    }
+                }
+            }
+
+            if ($packageTiers !== null) {
+                $tour->packageTiers()->delete();
+                foreach ($packageTiers as $tier) {
+                    $tour->packageTiers()->create($tier);
                 }
             }
 
@@ -247,7 +269,7 @@ final class TourCatalogService
                 );
             }
 
-            return $tour->fresh(['destinations', 'itineraryDays', 'stays', 'departures']);
+            return $tour->fresh(['destinations', 'itineraryDays.dayHotels', 'stays', 'departures', 'packageTiers']);
         });
     }
 
@@ -445,6 +467,7 @@ final class TourCatalogService
                 'meals_included' => $this->sanitizer->sanitizePlainText($row['meals_included'] ?? null, 'itinerary.meals', 120) ?: null,
                 'altitude_meters' => filled($row['altitude_meters'] ?? null) ? max(0, (int) $row['altitude_meters']) : null,
                 'travel_distance_km' => filled($row['travel_distance_km'] ?? null) ? max(0, (int) $row['travel_distance_km']) : null,
+                'day_hotels' => $this->validateDayHotels((array) ($row['day_hotels'] ?? []), $dayNumber),
             ];
         }
 
@@ -654,5 +677,123 @@ final class TourCatalogService
         }
 
         return $out;
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function validatePackageTiers(array $rows): array
+    {
+        $seenTiers = [];
+        $sanitized = [];
+
+        foreach (array_values($rows) as $idx => $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $tierKey = strtolower(trim((string) ($row['tier_key'] ?? '')));
+            if (! array_key_exists($tierKey, TourPackageTier::TIERS)) {
+                throw new InvalidArgumentException("Unsupported package tier [{$tierKey}].");
+            }
+
+            if (in_array($tierKey, $seenTiers, true)) {
+                throw new InvalidArgumentException("Duplicate package tier [{$tierKey}] is not allowed.");
+            }
+            $seenTiers[] = $tierKey;
+
+            $label = $this->sanitizer->sanitizePlainText($row['label'] ?? TourPackageTier::TIERS[$tierKey], "tier.{$tierKey}.label", 64);
+            $pkr = $this->normalizePositiveMoney($row['price_per_person_pkr'] ?? null, "tier.{$tierKey}.price_per_person_pkr");
+            $usd = $this->normalizePositiveMoney($row['price_per_person_usd'] ?? null, "tier.{$tierKey}.price_per_person_usd");
+
+            if ($pkr === null && $usd === null) {
+                throw new InvalidArgumentException("Package tier [{$label}] must have a positive PKR or USD per-person price.");
+            }
+
+            $sanitized[] = [
+                'tier_key' => $tierKey,
+                'label' => $label ?: TourPackageTier::TIERS[$tierKey],
+                'tagline' => $this->sanitizer->sanitizePlainText($row['tagline'] ?? null, "tier.{$tierKey}.tagline", 180) ?: null,
+                'price_per_person_pkr' => $pkr,
+                'price_per_person_usd' => $usd,
+                'extra_room_supplement_pkr' => $this->normalizeNonNegativeMoney($row['extra_room_supplement_pkr'] ?? '0.00', "tier.{$tierKey}.extra_room_supplement_pkr"),
+                'extra_room_supplement_usd' => $this->normalizeNonNegativeMoney($row['extra_room_supplement_usd'] ?? '0.00', "tier.{$tierKey}.extra_room_supplement_usd"),
+                'flight_supplement_pkr' => $this->normalizeNonNegativeMoney($row['flight_supplement_pkr'] ?? '0.00', "tier.{$tierKey}.flight_supplement_pkr"),
+                'flight_supplement_usd' => $this->normalizeNonNegativeMoney($row['flight_supplement_usd'] ?? '0.00', "tier.{$tierKey}.flight_supplement_usd"),
+                'included_vehicle_label' => $this->sanitizer->sanitizePlainText($row['included_vehicle_label'] ?? null, "tier.{$tierKey}.included_vehicle_label", 140) ?: null,
+                'highlights' => $this->sanitizeStringList($row['highlights'] ?? []),
+                'is_active' => (bool) ($row['is_active'] ?? true),
+                'sort_order' => isset($row['sort_order']) ? (int) $row['sort_order'] : ($idx + 1),
+            ];
+        }
+
+        return $sanitized;
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function validateDayHotels(array $rows, int $dayNumber): array
+    {
+        $seen = [];
+        $sanitized = [];
+
+        foreach (array_values($rows) as $idx => $row) {
+            if (! is_array($row) || empty($row['hotel_id'])) {
+                continue;
+            }
+
+            $tierKey = strtolower(trim((string) ($row['tier_key'] ?? '')));
+            if (! array_key_exists($tierKey, TourPackageTier::TIERS)) {
+                throw new InvalidArgumentException("Day {$dayNumber} hotel assignment has invalid tier [{$tierKey}].");
+            }
+
+            $hotelId = (int) $row['hotel_id'];
+            if (! Hotel::query()->whereKey($hotelId)->exists()) {
+                throw new InvalidArgumentException("Day {$dayNumber} hotel assignment references an unknown hotel.");
+            }
+
+            $roomTypeId = filled($row['room_type_id'] ?? null) ? (int) $row['room_type_id'] : null;
+            if ($roomTypeId !== null && ! HotelRoomType::query()->where('id', $roomTypeId)->where('hotel_id', $hotelId)->exists()) {
+                throw new InvalidArgumentException("Day {$dayNumber} room type does not belong to the selected hotel.");
+            }
+
+            $dedupeKey = "{$tierKey}:{$hotelId}";
+            if (in_array($dedupeKey, $seen, true)) {
+                continue;
+            }
+            $seen[] = $dedupeKey;
+
+            $sanitized[] = [
+                'tier_key' => $tierKey,
+                'hotel_id' => $hotelId,
+                'room_type_id' => $roomTypeId,
+                'is_primary' => (bool) ($row['is_primary'] ?? true),
+                'sort_order' => isset($row['sort_order']) ? (int) $row['sort_order'] : $idx,
+                'notes' => $this->sanitizer->sanitizePlainText($row['notes'] ?? null, "day_{$dayNumber}.hotel_notes", 255) ?: null,
+            ];
+        }
+
+        return $sanitized;
+    }
+
+    private function normalizeNonNegativeMoney(mixed $value, string $field): string
+    {
+        if ($value === null || $value === '') {
+            return '0.00';
+        }
+
+        if (! is_numeric($value)) {
+            throw new InvalidArgumentException("Field [{$field}] must be a valid decimal amount.");
+        }
+
+        $formatted = number_format((float) $value, 2, '.', '');
+        if (bccomp($formatted, '0.00', 2) < 0) {
+            throw new InvalidArgumentException("Field [{$field}] cannot be negative.");
+        }
+
+        return $formatted;
     }
 }

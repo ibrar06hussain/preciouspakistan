@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\MediaAssetResource\Pages;
 use App\Modules\Media\Models\MediaAsset;
 use App\Modules\Media\Services\MediaLibraryService;
@@ -39,12 +40,11 @@ class MediaAssetResource extends Resource
                 ->description('Upload an image and click the pencil icon to crop, zoom, or rotate. Dedicated Desktop (1440×810 WebP) and Mobile (720×900 WebP) variants are generated automatically.')
                 ->visibleOn('create')
                 ->schema([
-                    FileUpload::make('uploaded_file')
+                    ResponsiveImageFields::allowAllImages(FileUpload::make('uploaded_file'))
                         ->label('Image File (Built-In Crop & Editor)')
                         ->disk('uploads')
                         ->directory('media/incoming')
                         ->visibility('public')
-                        ->image()
                         ->imageEditor()
                         ->imageEditorAspectRatios(['16:9', '4:3', '4:5', '1:1', null])
                         ->required()

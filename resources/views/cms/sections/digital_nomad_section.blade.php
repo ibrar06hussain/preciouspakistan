@@ -21,7 +21,20 @@
                 @endif
             </div>
 
-            <div class="lg:col-span-5">
+            <div class="lg:col-span-5 space-y-4">
+                @if (filled($config['image_url'] ?? null) || filled($config['mobile_image_url'] ?? null))
+                    <div class="overflow-hidden rounded-2xl border border-white/15 bg-slate-900 aspect-[16/10]">
+                        <x-ui.responsive-picture
+                            :desktop="$config['image_url'] ?? null"
+                            :mobile="$config['mobile_image_url'] ?? ($config['image_url'] ?? null)"
+                            :alt="$config['heading'] ?? 'Digital Nomad Workspaces'"
+                            fallback-desktop="/images/samples/desktop/nomad-hub.svg"
+                            fallback-mobile="/images/samples/mobile/nomad-hub.svg"
+                            img-class="w-full h-full object-cover"
+                        />
+                    </div>
+                @endif
+
                 @if (! empty($config['highlights']))
                     <ul class="space-y-3 rounded-2xl border border-white/15 bg-white/10 p-6 text-sm text-emerald-50">
                         @foreach ($config['highlights'] as $item)

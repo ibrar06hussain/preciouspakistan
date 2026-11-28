@@ -87,9 +87,24 @@ class EditTour extends EditRecord
     {
         /** @var Tour $tour */
         $tour = $this->getRecord();
-        $tour->load(['destinations', 'itineraryDays', 'stays', 'departures']);
+        $tour->load(['destinations', 'itineraryDays.dayHotels', 'stays', 'departures', 'packageTiers']);
 
         $data['destination_ids'] = $tour->destinations->pluck('id')->all();
+        $data['package_tiers'] = $tour->packageTiers->map(fn ($t): array => [
+            'tier_key' => $t->tier_key,
+            'label' => $t->label,
+            'tagline' => $t->tagline,
+            'price_per_person_pkr' => $t->price_per_person_pkr,
+            'price_per_person_usd' => $t->price_per_person_usd,
+            'extra_room_supplement_pkr' => $t->extra_room_supplement_pkr,
+            'extra_room_supplement_usd' => $t->extra_room_supplement_usd,
+            'flight_supplement_pkr' => $t->flight_supplement_pkr,
+            'flight_supplement_usd' => $t->flight_supplement_usd,
+            'included_vehicle_label' => $t->included_vehicle_label,
+            'highlights' => $t->highlights ?? [],
+            'is_active' => (bool) $t->is_active,
+            'sort_order' => $t->sort_order,
+        ])->all();
         $data['itinerary_days'] = $tour->itineraryDays->map(fn ($d): array => [
             'day_number' => $d->day_number,
             'title' => $d->title,
@@ -98,6 +113,13 @@ class EditTour extends EditRecord
             'altitude_meters' => $d->altitude_meters,
             'travel_distance_km' => $d->travel_distance_km,
             'description_html' => $d->description_html,
+            'day_hotels' => $d->dayHotels->map(fn ($dh): array => [
+                'tier_key' => $dh->tier_key,
+                'hotel_id' => $dh->hotel_id,
+                'room_type_id' => $dh->room_type_id,
+                'is_primary' => (bool) $dh->is_primary,
+                'notes' => $dh->notes,
+            ])->all(),
         ])->all();
         $data['stays'] = $tour->stays->map(fn ($s): array => [
             'destination_id' => $s->destination_id,

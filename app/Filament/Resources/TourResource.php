@@ -6,8 +6,11 @@ use App\Filament\Forms\Components\JoditEditor;
 use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Filament\Resources\TourResource\Pages;
 use App\Modules\Destinations\Models\Destination;
+use App\Modules\Hotels\Models\Hotel;
+use App\Modules\Hotels\Models\HotelRoomType;
 use App\Modules\Tours\Models\Tour;
 use App\Modules\Tours\Models\TourDeparture;
+use App\Modules\Tours\Models\TourPackageTier;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -19,6 +22,8 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -90,8 +95,40 @@ class TourResource extends Resource
                     Toggle::make('requires_company_vehicle')->label('Requires Company Vehicle')->default(true),
                     Toggle::make('supports_hotel_selection')->label('Allow Tour-Only Hotel Choice')->default(true),
                     Toggle::make('supports_nomad_addon')->label('Digital Nomad Add-On Eligible'),
+                    Toggle::make('supports_flight_option')->label('Enable By-Air (Flight) Option'),
                     Toggle::make('is_featured')->label('Featured Tour'),
                     Toggle::make('is_sample_content')->label('Sample / Demo Content')->default(true),
+                    TagsInput::make('departure_cities')
+                        ->label('Departure Cities (e.g. Islamabad, Lahore, Karachi)')
+                        ->placeholder('Add departure city')
+                        ->columnSpanFull(),
+                ]),
+
+            Section::make('Package Offers / Tiers (Deluxe, Luxury, Premium)')
+                ->description('Configure fixed per-person pricing for Deluxe, Luxury, and Premium tiers, plus twin-sharing extra-room and By-Air flight supplements.')
+                ->schema([
+                    Repeater::make('package_tiers')
+                        ->label('Package Tiers')
+                        ->collapsible()
+                        ->itemLabel(fn (array $state): string => ($state['label'] ?? TourPackageTier::TIERS[$state['tier_key'] ?? ''] ?? 'New Tier').(filled($state['price_per_person_pkr'] ?? null) ? ' — PKR '.number_format((float) $state['price_per_person_pkr']) : ''))
+                        ->schema([
+                            Select::make('tier_key')
+                                ->label('Tier')
+                                ->options(TourPackageTier::TIERS)
+                                ->required(),
+                            TextInput::make('label')->label('Display Label')->required()->maxLength(64)->placeholder('Deluxe'),
+                            TextInput::make('tagline')->label('Short Tagline')->maxLength(180)->placeholder('3–4★ Comfort Stays & Private Sedan'),
+                            TextInput::make('price_per_person_pkr')->label('Per-Person Price (PKR)')->numeric()->minValue(1)->required(),
+                            TextInput::make('price_per_person_usd')->label('Per-Person Price (USD)')->numeric()->minValue(1),
+                            TextInput::make('included_vehicle_label')->label('Included Vehicle Class')->maxLength(140)->placeholder('Private 4x4 / Sedan (Driver Included)'),
+                            TextInput::make('extra_room_supplement_pkr')->label('Extra Room Supplement (PKR)')->numeric()->minValue(0)->default(0),
+                            TextInput::make('extra_room_supplement_usd')->label('Extra Room Supplement (USD)')->numeric()->minValue(0)->default(0),
+                            TextInput::make('flight_supplement_pkr')->label('By-Air Flight Supplement / Person (PKR)')->numeric()->minValue(0)->default(0),
+                            TextInput::make('flight_supplement_usd')->label('By-Air Flight Supplement / Person (USD)')->numeric()->minValue(0)->default(0),
+                            Toggle::make('is_active')->label('Active')->default(true),
+                            TagsInput::make('highlights')->label('Tier Highlights')->columnSpanFull(),
+                        ])
+                        ->columns(3),
                 ]),
 
             Section::make('Day-by-Day Chronological Itinerary')
@@ -116,6 +153,46 @@ class TourResource extends Resource
                             JoditEditor::make('description_html')
                                 ->label('Day Details (Jodit WYSIWYG)')
                                 ->minHeight(180)
+                                ->columnSpanFull(),
+                            Repeater::make('day_hotels')
+                                ->label('Day / Night Hotel Assignments by Tier (Different hotels allowed each day)')
+                                ->collapsible()
+                                ->defaultItems(0)
+                                ->schema([
+                                    Select::make('tier_key')
+                                        ->label('Package Tier')
+                                        ->options(TourPackageTier::TIERS)
+                                        ->required(),
+                                    Select::make('hotel_id')
+                                        ->label('Hotel')
+                                        ->options(fn (): array => Hotel::query()->where('status', 'active')->orderBy('name')->pluck('name', 'id')->all())
+                                        ->searchable()
+                                        ->reactive()
+                                        ->afterStateUpdated(fn (Set $set) => $set('room_type_id', null))
+                                        ->required(),
+                                    Select::make('room_type_id')
+                                        ->label('Room Type (Optional)')
+                                        ->options(function (Get $get): array {
+                                            $hotelId = $get('hotel_id');
+                                            if (! $hotelId) {
+                                                return [];
+                                            }
+
+                                            return HotelRoomType::query()
+                                                ->where('hotel_id', (int) $hotelId)
+                                                ->where('is_active', true)
+                                                ->orderBy('name')
+                                                ->pluck('name', 'id')
+                                                ->all();
+                                        })
+                                        ->disabled(fn (Get $get): bool => blank($get('hotel_id')))
+                                        ->placeholder('Select a hotel first (optional)')
+                                        ->searchable()
+                                        ->nullable(),
+                                    Toggle::make('is_primary')->label('Primary Hotel for Tier')->default(true),
+                                    TextInput::make('notes')->label('Stay Note')->maxLength(255)->columnSpan(2),
+                                ])
+                                ->columns(3)
                                 ->columnSpanFull(),
                         ])
                         ->columns(3),

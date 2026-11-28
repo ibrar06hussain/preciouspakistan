@@ -62,6 +62,7 @@ class Tour extends Model
         'languages',
         'pickup_location',
         'dropoff_location',
+        'departure_cities',
         'summary',
         'description_html',
         'highlights',
@@ -79,6 +80,7 @@ class Tour extends Model
         'requires_company_vehicle',
         'supports_hotel_selection',
         'supports_nomad_addon',
+        'supports_flight_option',
         'is_featured',
         'is_sample_content',
         'seo_title',
@@ -101,6 +103,7 @@ class Tour extends Model
             'booking_lead_days' => 'integer',
             'booking_window_days' => 'integer',
             'languages' => 'array',
+            'departure_cities' => 'array',
             'highlights' => 'array',
             'inclusions' => 'array',
             'exclusions' => 'array',
@@ -112,6 +115,7 @@ class Tour extends Model
             'requires_company_vehicle' => 'boolean',
             'supports_hotel_selection' => 'boolean',
             'supports_nomad_addon' => 'boolean',
+            'supports_flight_option' => 'boolean',
             'is_featured' => 'boolean',
             'is_sample_content' => 'boolean',
             'noindex' => 'boolean',
@@ -133,6 +137,11 @@ class Tour extends Model
     public function stays(): HasMany
     {
         return $this->hasMany(TourStay::class, 'tour_id')->orderBy('stay_order')->orderBy('check_in_day');
+    }
+
+    public function packageTiers(): HasMany
+    {
+        return $this->hasMany(TourPackageTier::class, 'tour_id')->orderBy('sort_order');
     }
 
     public function departures(): HasMany

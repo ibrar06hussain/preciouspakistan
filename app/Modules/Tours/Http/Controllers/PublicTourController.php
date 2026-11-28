@@ -47,6 +47,8 @@ class PublicTourController extends Controller
             ->with([
                 'destinations.region',
                 'itineraryDays.destination',
+                'itineraryDays.dayHotels' => fn ($q) => $q->with(['hotel.destination', 'roomType']),
+                'packageTiers' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
                 'stays.destination',
                 'stays.stayHotels' => fn ($q) => $q->where('is_active', true)->with([
                     'hotel' => fn ($hq) => $hq->where('status', 'active')->with([
