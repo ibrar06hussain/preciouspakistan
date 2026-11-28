@@ -341,7 +341,7 @@ final class ComponentRegistry
                 continue;
             }
             $out[] = [
-                'url' => $this->sanitizer->sanitizeUrl($item['url'] ?? null, 'gallery.url'),
+                'url' => $this->sanitizer->sanitizeMediaPath($item['url'] ?? null, 'gallery.url'),
                 'alt' => $this->sanitizer->sanitizePlainText($item['alt'] ?? null, 'gallery.alt', 180),
                 'caption' => $this->sanitizer->sanitizePlainText($item['caption'] ?? null, 'gallery.caption', 220),
                 'is_sample' => (bool) ($item['is_sample'] ?? true),

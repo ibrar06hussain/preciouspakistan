@@ -21,13 +21,24 @@ class EditCmsMenu extends EditRecord
     {
         /** @var CmsMenu $menu */
         $menu = $this->getRecord();
-        $data['menu_items'] = $menu->items()->get()->map(fn ($item): array => [
-            'label' => $item->label,
-            'url' => $item->url,
-            'target' => $item->target,
-            'device_visibility' => $item->device_visibility,
-            'is_visible' => (bool) $item->is_visible,
-        ])->all();
+        $allItems = $menu->items()->orderBy('sort_order')->orderBy('id')->get();
+
+        $buildFormTree = function (?int $parentId) use (&$buildFormTree, $allItems): array {
+            return $allItems
+                ->filter(fn ($item): bool => $item->parent_id === $parentId)
+                ->values()
+                ->map(fn ($item): array => [
+                    'label' => $item->label,
+                    'url' => $item->url,
+                    'target' => $item->target,
+                    'device_visibility' => $item->device_visibility,
+                    'is_visible' => (bool) $item->is_visible,
+                    'children' => $buildFormTree($item->id),
+                ])
+                ->all();
+        };
+
+        $data['menu_items'] = $buildFormTree(null);
 
         return $data;
     }

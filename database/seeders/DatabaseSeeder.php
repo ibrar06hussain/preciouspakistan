@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             SampleToursSeeder::class,
             SampleHotelsSeeder::class,
             SampleTourTiersSeeder::class,
+            TreksCatalogAndMenuSeeder::class,
             SampleFleetSeeder::class,
             SampleNomadsSeeder::class,
             SampleSocialAccountsSeeder::class,

@@ -8,13 +8,14 @@ use App\Modules\Cms\Models\CmsMenuItem;
 use App\Modules\Cms\Support\HtmlSanitizerService;
 use App\Modules\Rbac\Services\AuditLogger;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 final class MenuService
 {
-    public const CACHE_PREFIX = 'precious.cms.menu.';
+    public const CACHE_PREFIX = 'precious.cms.menu.v2.';
 
     public function __construct(
         private readonly HtmlSanitizerService $sanitizer,
@@ -22,7 +23,7 @@ final class MenuService
     ) {}
 
     /**
-     * @return list<array{label: string, url: string, target: string, device_visibility: string}>
+     * @return list<array{label: string, url: string, target: string, device_visibility: string, children: list<array<string, mixed>>}>
      */
     public function getItemsForLocation(string $location): array
     {
@@ -41,12 +42,7 @@ final class MenuService
                 return [];
             }
 
-            return $menu->items->map(fn (CmsMenuItem $item): array => [
-                'label' => $item->label,
-                'url' => $item->url,
-                'target' => in_array($item->target, ['_self', '_blank'], true) ? $item->target : '_self',
-                'device_visibility' => $item->device_visibility,
-            ])->values()->all();
+            return $this->buildTree($menu->items);
         });
     }
 
@@ -63,30 +59,9 @@ final class MenuService
 
         $cleanName = $this->sanitizer->sanitizePlainText($name, 'menu.name', 120);
         $cleanLocation = trim($location);
+        $sanitizedTree = $this->sanitizeItemsRecursive($items);
 
-        $sanitizedItems = [];
-        foreach (array_values($items) as $index => $item) {
-            if (! is_array($item)) {
-                continue;
-            }
-            $label = $this->sanitizer->sanitizePlainText($item['label'] ?? null, 'menu_item.label', 120);
-            $url = $this->sanitizer->sanitizeUrl($item['url'] ?? null, 'menu_item.url');
-            if ($label === '' || $url === '') {
-                continue;
-            }
-            $sanitizedItems[] = [
-                'label' => $label,
-                'url' => $url,
-                'target' => in_array($item['target'] ?? '_self', ['_self', '_blank'], true) ? ($item['target'] ?? '_self') : '_self',
-                'sort_order' => $index,
-                'is_visible' => (bool) ($item['is_visible'] ?? true),
-                'device_visibility' => in_array($item['device_visibility'] ?? 'all', ['all', 'desktop_only', 'mobile_only'], true)
-                    ? ($item['device_visibility'] ?? 'all')
-                    : 'all',
-            ];
-        }
-
-        $menu = DB::transaction(function () use ($actor, $existing, $cleanName, $cleanLocation, $isActive, $sanitizedItems): CmsMenu {
+        $menu = DB::transaction(function () use ($actor, $existing, $cleanName, $cleanLocation, $isActive, $sanitizedTree): CmsMenu {
             $menu = $existing ?? new CmsMenu;
             $oldLocation = $menu->exists ? $menu->location : null;
 
@@ -97,10 +72,7 @@ final class MenuService
             ])->save();
 
             $menu->items()->delete();
-
-            foreach ($sanitizedItems as $itemData) {
-                $menu->items()->create($itemData);
-            }
+            $totalSaved = $this->persistItemsRecursive($menu, $sanitizedTree, null);
 
             $this->audit->record(
                 actor: $actor,
@@ -109,7 +81,7 @@ final class MenuService
                 auditable: $menu,
                 targetUser: null,
                 beforeState: $oldLocation ? ['location' => $oldLocation] : null,
-                afterState: ['location' => $menu->location, 'items_count' => count($sanitizedItems)],
+                afterState: ['location' => $menu->location, 'items_count' => $totalSaved],
             );
 
             if ($oldLocation !== null && $oldLocation !== $menu->location) {
@@ -139,5 +111,94 @@ final class MenuService
         ] as $location) {
             $this->flushLocation($location);
         }
+    }
+
+    /**
+     * @param  Collection<int, CmsMenuItem>  $items
+     * @return list<array<string, mixed>>
+     */
+    private function buildTree(Collection $items, ?int $parentId = null, int $depth = 0): array
+    {
+        if ($depth > 4) {
+            return [];
+        }
+
+        return $items
+            ->filter(fn (CmsMenuItem $item): bool => $item->parent_id === $parentId)
+            ->values()
+            ->map(fn (CmsMenuItem $item): array => [
+                'id' => $item->id,
+                'label' => $item->label,
+                'url' => $item->url,
+                'target' => in_array($item->target, ['_self', '_blank'], true) ? $item->target : '_self',
+                'device_visibility' => $item->device_visibility,
+                'children' => $this->buildTree($items, $item->id, $depth + 1),
+            ])
+            ->all();
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $items
+     * @return list<array<string, mixed>>
+     */
+    private function sanitizeItemsRecursive(array $items, int $depth = 0): array
+    {
+        if ($depth > 3) {
+            return [];
+        }
+
+        $sanitized = [];
+        foreach (array_values($items) as $index => $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $label = $this->sanitizer->sanitizePlainText($item['label'] ?? null, 'menu_item.label', 120);
+            $url = $this->sanitizer->sanitizeUrl($item['url'] ?? '#', 'menu_item.url');
+            if ($label === '') {
+                continue;
+            }
+            if ($url === '') {
+                $url = '#';
+            }
+
+            $sanitized[] = [
+                'label' => $label,
+                'url' => $url,
+                'target' => in_array($item['target'] ?? '_self', ['_self', '_blank'], true) ? ($item['target'] ?? '_self') : '_self',
+                'sort_order' => $index,
+                'is_visible' => (bool) ($item['is_visible'] ?? true),
+                'device_visibility' => in_array($item['device_visibility'] ?? 'all', ['all', 'desktop_only', 'mobile_only'], true)
+                    ? ($item['device_visibility'] ?? 'all')
+                    : 'all',
+                'children' => $this->sanitizeItemsRecursive((array) ($item['children'] ?? []), $depth + 1),
+            ];
+        }
+
+        return $sanitized;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $items
+     */
+    private function persistItemsRecursive(CmsMenu $menu, array $items, ?int $parentId): int
+    {
+        $count = 0;
+
+        foreach ($items as $itemData) {
+            $children = $itemData['children'] ?? [];
+            unset($itemData['children']);
+            $itemData['parent_id'] = $parentId;
+
+            /** @var CmsMenuItem $created */
+            $created = $menu->items()->create($itemData);
+            $count++;
+
+            if ($children !== []) {
+                $count += $this->persistItemsRecursive($menu, $children, $created->id);
+            }
+        }
+
+        return $count;
     }
 }

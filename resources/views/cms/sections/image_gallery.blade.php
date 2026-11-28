@@ -10,7 +10,7 @@
             @foreach ($config['images'] ?? [] as $image)
                 <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     @if (filled($image['url'] ?? null))
-                        <img src="{{ $image['url'] }}" alt="{{ $image['alt'] ?? 'Precious Pakistan gallery image' }}" loading="lazy" class="h-56 w-full object-cover">
+                        <img src="{{ \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($image['url']) }}" alt="{{ $image['alt'] ?? 'Precious Pakistan gallery image' }}" loading="lazy" class="h-56 w-full object-cover">
                     @else
                         <div class="flex h-48 items-center justify-center bg-gradient-to-br from-emerald-900 to-slate-900 p-4 text-center text-xs font-semibold text-emerald-100">
                             {{ $image['alt'] ?? 'Sample Media Preview' }}

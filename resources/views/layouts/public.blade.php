@@ -72,14 +72,149 @@
 
             <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6">
                 @foreach ($headerMenu as $item)
-                    <a
-                        href="{{ $item['url'] ?? '#' }}"
-                        target="{{ $item['target'] ?? '_self' }}"
-                        @if (($item['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
-                        class="text-sm font-semibold text-slate-700 hover:text-emerald-800 transition-colors {{ \App\Modules\Cms\Support\ThemePresets::deviceVisibilityClass($item['device_visibility'] ?? 'all') }}"
-                    >
-                        {{ $item['label'] ?? '' }}
-                    </a>
+                    @php
+                        $children = is_array($item['children'] ?? null) ? $item['children'] : [];
+                        $visClass = \App\Modules\Cms\Support\ThemePresets::deviceVisibilityClass($item['device_visibility'] ?? 'all');
+                    @endphp
+                    @if ($children === [])
+                        <a
+                            href="{{ $item['url'] ?? '#' }}"
+                            target="{{ $item['target'] ?? '_self' }}"
+                            @if (($item['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+                            class="text-sm font-semibold text-slate-700 hover:text-emerald-800 transition-colors {{ $visClass }}"
+                        >
+                            {{ $item['label'] ?? '' }}
+                        </a>
+                    @else
+                        <div
+                            class="relative {{ $visClass }}"
+                            x-data="{ open: false }"
+                            @mouseenter="open = true"
+                            @mouseleave="open = false"
+                        >
+                            <div class="inline-flex items-center gap-1">
+                                <a
+                                    href="{{ $item['url'] ?? '#' }}"
+                                    target="{{ $item['target'] ?? '_self' }}"
+                                    @if (($item['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+                                    @click="if (($el.getAttribute('href') || '#') === '#') { $event.preventDefault(); open = !open; }"
+                                    class="text-sm font-semibold text-slate-700 hover:text-emerald-800 transition-colors py-2"
+                                >
+                                    {{ $item['label'] ?? '' }}
+                                </a>
+                                <button
+                                    type="button"
+                                    @click="open = !open"
+                                    aria-label="Toggle {{ $item['label'] ?? '' }} submenu"
+                                    class="text-slate-500 hover:text-emerald-800 p-0.5"
+                                >
+                                    <svg class="h-3.5 w-3.5 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            @php
+                                $hasGrandChildren = collect($children)->contains(fn ($c) => ! empty($c['children']));
+                            @endphp
+                            <div
+                                x-show="open"
+                                x-cloak
+                                x-transition:enter="transition ease-out duration-150"
+                                x-transition:enter-start="opacity-0 translate-y-1"
+                                x-transition:enter-end="opacity-100 translate-y-0"
+                                x-transition:leave="transition ease-in duration-100"
+                                x-transition:leave-start="opacity-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 translate-y-1"
+                                @if ($hasGrandChildren)
+                                    x-data="{ activeChild: 0 }"
+                                    class="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50 w-[680px] max-w-[calc(100vw-2rem)]"
+                                @else
+                                    class="absolute left-0 top-full pt-2 z-50 min-w-[230px]"
+                                @endif
+                            >
+                                @if ($hasGrandChildren)
+                                    <div class="grid grid-cols-12 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                                        {{-- Left Column: Level 2 Categories --}}
+                                        <div class="col-span-4 border-r border-slate-100 bg-slate-50/80 p-2 space-y-1">
+                                            @foreach ($children as $cIdx => $child)
+                                                <a
+                                                    href="{{ $child['url'] ?? '#' }}"
+                                                    target="{{ $child['target'] ?? '_self' }}"
+                                                    @if (($child['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+                                                    @mouseenter="activeChild = {{ $cIdx }}"
+                                                    @focus="activeChild = {{ $cIdx }}"
+                                                    @click="if (($el.getAttribute('href') || '#') === '#') { $event.preventDefault(); activeChild = {{ $cIdx }}; }"
+                                                    :class="activeChild === {{ $cIdx }}
+                                                        ? 'bg-emerald-800 text-white shadow-xs'
+                                                        : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-900'"
+                                                    class="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors"
+                                                >
+                                                    <span>{{ $child['label'] ?? '' }}</span>
+                                                    @if (! empty($child['children']))
+                                                        <svg class="h-4 w-4 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                                        </svg>
+                                                    @endif
+                                                </a>
+                                            @endforeach
+                                        </div>
+
+                                        {{-- Right Panel: Level 3 Links (Horizontal 2-Column Grid) --}}
+                                        <div class="col-span-8 p-4 bg-white">
+                                            @foreach ($children as $cIdx => $child)
+                                                @php
+                                                    $grandChildren = is_array($child['children'] ?? null) ? $child['children'] : [];
+                                                @endphp
+                                                <div x-show="activeChild === {{ $cIdx }}" class="space-y-3">
+                                                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                                                            {{ $child['label'] ?? '' }}
+                                                        </span>
+                                                        @if (($child['url'] ?? '#') !== '#')
+                                                            <a href="{{ $child['url'] }}" class="text-xs font-semibold text-emerald-700 hover:underline">
+                                                                View All &rarr;
+                                                            </a>
+                                                        @endif
+                                                    </div>
+
+                                                    @if ($grandChildren !== [])
+                                                        <div class="grid grid-cols-2 gap-1.5">
+                                                            @foreach ($grandChildren as $gc)
+                                                                <a
+                                                                    href="{{ $gc['url'] ?? '#' }}"
+                                                                    target="{{ $gc['target'] ?? '_self' }}"
+                                                                    @if (($gc['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+                                                                    class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 transition-colors"
+                                                                >
+                                                                    {{ $gc['label'] ?? '' }}
+                                                                </a>
+                                                            @endforeach
+                                                        </div>
+                                                    @else
+                                                        <p class="text-xs text-slate-500 py-4">Select to view {{ $child['label'] ?? '' }}.</p>
+                                                    @endif
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                                        @foreach ($children as $child)
+                                            <a
+                                                href="{{ $child['url'] ?? '#' }}"
+                                                target="{{ $child['target'] ?? '_self' }}"
+                                                @if (($child['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+                                                class="block px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-900"
+                                            >
+                                                {{ $child['label'] ?? '' }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </nav>
 
@@ -121,14 +256,77 @@
         >
             <div class="space-y-1">
                 @foreach ($mobileMenu as $item)
-                    <a
-                        href="{{ $item['url'] ?? '#' }}"
-                        target="{{ $item['target'] ?? '_self' }}"
-                        @if (($item['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
-                        class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-900"
-                    >
-                        {{ $item['label'] ?? '' }}
-                    </a>
+                    @php
+                        $children = is_array($item['children'] ?? null) ? $item['children'] : [];
+                    @endphp
+                    @if ($children === [])
+                        <a
+                            href="{{ $item['url'] ?? '#' }}"
+                            target="{{ $item['target'] ?? '_self' }}"
+                            @if (($item['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+                            class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-900"
+                        >
+                            {{ $item['label'] ?? '' }}
+                        </a>
+                    @else
+                        <div x-data="{ open: false }" class="rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <a
+                                    href="{{ $item['url'] ?? '#' }}"
+                                    target="{{ $item['target'] ?? '_self' }}"
+                                    @click="if (($el.getAttribute('href') || '#') === '#') { $event.preventDefault(); open = !open; }"
+                                    class="flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-900"
+                                >
+                                    {{ $item['label'] ?? '' }}
+                                </a>
+                                <button type="button" @click="open = !open" class="px-3 py-2 text-slate-500">
+                                    <span x-text="open ? '−' : '+'">+</span>
+                                </button>
+                            </div>
+                            <div x-show="open" x-cloak class="pl-4 space-y-1 border-l-2 border-emerald-100 ml-3 mb-2">
+                                @foreach ($children as $child)
+                                    @php
+                                        $grandChildren = is_array($child['children'] ?? null) ? $child['children'] : [];
+                                    @endphp
+                                    @if ($grandChildren === [])
+                                        <a
+                                            href="{{ $child['url'] ?? '#' }}"
+                                            target="{{ $child['target'] ?? '_self' }}"
+                                            class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50"
+                                        >
+                                            {{ $child['label'] ?? '' }}
+                                        </a>
+                                    @else
+                                        <div x-data="{ subOpen: false }">
+                                            <div class="flex items-center justify-between">
+                                                <a
+                                                    href="{{ $child['url'] ?? '#' }}"
+                                                    @click="if (($el.getAttribute('href') || '#') === '#') { $event.preventDefault(); subOpen = !subOpen; }"
+                                                    class="flex-1 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50"
+                                                >
+                                                    {{ $child['label'] ?? '' }}
+                                                </a>
+                                                <button type="button" @click="subOpen = !subOpen" class="px-3 py-1.5 text-slate-500 text-xs">
+                                                    <span x-text="subOpen ? '−' : '+'">+</span>
+                                                </button>
+                                            </div>
+                                            <div x-show="subOpen" x-cloak class="pl-4 space-y-1 border-l border-slate-200 ml-3">
+                                                @foreach ($grandChildren as $gc)
+                                                    <a
+                                                        href="{{ $gc['url'] ?? '#' }}"
+                                                        target="{{ $gc['target'] ?? '_self' }}"
+                                                        class="block rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-900"
+                                                    >
+                                                        {{ $gc['label'] ?? '' }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </div>
 
