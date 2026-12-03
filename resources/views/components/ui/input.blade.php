@@ -36,7 +36,7 @@
             'class' => 'block w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition '
                 .($hasError
                     ? 'border-red-500 bg-red-50/40 focus:border-red-600 focus:ring-2 focus:ring-red-200'
-                    : 'border-slate-300 bg-white focus:border-emerald-700 focus:ring-2 focus:ring-emerald-200'),
+                    : 'border-slate-300 bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20'),
         ]) }}
     >
 

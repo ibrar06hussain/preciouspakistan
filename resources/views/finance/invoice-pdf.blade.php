@@ -4,19 +4,19 @@
     <meta charset="utf-8">
     <title>{{ $invoice->invoice_number ?: 'DRAFT INVOICE' }} — Precious Pakistan</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #0f172a; margin: 0; padding: 24px; }
-        .header { width: 100%; border-bottom: 2px solid #047857; padding-bottom: 14px; margin-bottom: 18px; }
-        .brand { font-size: 20px; font-weight: bold; color: #065f46; }
-        .meta { font-size: 10px; color: #475569; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #16241b; margin: 0; padding: 24px; }
+        .header { width: 100%; border-bottom: 3px solid #d9860c; padding-bottom: 14px; margin-bottom: 18px; }
+        .brand { font-size: 20px; font-weight: bold; color: #284830; }
+        .meta { font-size: 10px; color: #46574b; }
         table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
-        table.items th { background: #f1f5f9; text-align: left; padding: 7px 8px; border-bottom: 1px solid #cbd5e1; font-size: 10px; text-transform: uppercase; }
-        table.items td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
+        table.items th { background: #f2f7f3; color: #284830; text-align: left; padding: 7px 8px; border-bottom: 1px solid #c0d9c6; font-size: 10px; text-transform: uppercase; }
+        table.items td { padding: 7px 8px; border-bottom: 1px solid #dfe6df; }
         .right { text-align: right; }
         .totals { width: 45%; margin-left: auto; margin-top: 14px; border-collapse: collapse; }
         .totals td { padding: 4px 6px; }
-        .totals tr.grand td { border-top: 2px solid #0f172a; font-weight: bold; font-size: 13px; padding-top: 8px; }
-        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; background: #ecfdf5; color: #065f46; }
-        .footer { margin-top: 24px; border-top: 1px solid #cbd5e1; padding-top: 12px; font-size: 10px; color: #475569; }
+        .totals tr.grand td { border-top: 2px solid #284830; color: #284830; font-weight: bold; font-size: 13px; padding-top: 8px; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; background: #fffaf0; color: #924e11; border: 1px solid #d9860c; }
+        .footer { margin-top: 24px; border-top: 1px solid #c5d1c7; padding-top: 12px; font-size: 10px; color: #46574b; }
     </style>
 </head>
 <body>
@@ -29,7 +29,7 @@
             </td>
             <td class="right">
                 <div style="font-size: 16px; font-weight: bold;">{{ strtoupper($invoice->invoice_type) }} INVOICE</div>
-                <div style="font-size: 12px; font-weight: bold; color: #047857;">{{ $invoice->invoice_number ?: 'DRAFT (UNISSUED)' }}</div>
+                <div style="font-size: 12px; font-weight: bold; color: #d9860c;">{{ $invoice->invoice_number ?: 'DRAFT (UNISSUED)' }}</div>
                 <div class="meta">Status: <span class="badge">{{ strtoupper($invoice->status) }}</span></div>
                 @if($invoice->issued_at)
                     <div class="meta">Issued: {{ \App\Shared\Support\DisplayTimezone::format($invoice->issued_at) }}</div>

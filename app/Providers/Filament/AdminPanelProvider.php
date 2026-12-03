@@ -43,8 +43,8 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->colors([
                 'primary' => Color::hex('#284830'),
-                'warning' => Color::hex('#F0A018'),
-                'gray' => Color::Slate,
+                'warning' => Color::hex('#d9860c'),
+                'gray' => Color::Stone,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

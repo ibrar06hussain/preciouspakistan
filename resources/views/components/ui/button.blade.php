@@ -6,15 +6,15 @@
 ])
 
 @php
-    $base = 'inline-flex items-center justify-center gap-2 font-semibold rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    $base = 'inline-flex items-center justify-center gap-2 font-semibold rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 
     $variants = [
         'primary' => 'bg-emerald-800 text-white hover:bg-emerald-900 shadow-sm',
         'accent' => 'bg-amber-600 text-white hover:bg-amber-700 shadow-sm',
-        'secondary' => 'bg-slate-900 text-white hover:bg-slate-800 shadow-sm',
-        'outline' => 'border border-slate-300 bg-white text-slate-900 hover:bg-slate-50',
-        'outline-light' => 'border border-white/40 bg-white/10 text-white hover:bg-white/20',
-        'ghost' => 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
+        'secondary' => 'bg-emerald-950 text-white hover:bg-emerald-900 shadow-sm',
+        'outline' => 'border border-emerald-800/25 bg-white text-emerald-950 hover:border-amber-600/60 hover:bg-amber-50/50',
+        'outline-light' => 'border border-amber-400/50 bg-white/10 text-white hover:bg-amber-600 hover:border-amber-600',
+        'ghost' => 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-900',
     ];
 
     $sizes = [

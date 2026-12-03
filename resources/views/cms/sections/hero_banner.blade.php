@@ -17,7 +17,7 @@
 @endphp
 
 <section
-    class="relative overflow-hidden {{ $slides === [] ? $heroClass : 'bg-slate-950' }} text-white"
+    class="relative overflow-hidden {{ $slides === [] ? $heroClass : 'bg-emerald-950' }} text-white"
     x-data="{
         slides: @js($slides),
         activeSlide: 0,
@@ -151,7 +151,7 @@
                     @endif
                 </div>
             @endforeach
-            <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/55 to-slate-950/85"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/75 via-emerald-950/55 to-emerald-950/85"></div>
         </div>
     @endif
 
@@ -318,7 +318,7 @@
                         <div class="lg:col-span-2 sm:col-span-2 lg:pl-2">
                             <button
                                 type="submit"
-                                class="w-full rounded-xl lg:rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm px-6 py-3.5 shadow-md transition cursor-pointer"
+                                class="w-full rounded-xl lg:rounded-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm px-6 py-3.5 shadow-md transition cursor-pointer"
                             >
                                 Search Tours
                             </button>
@@ -403,7 +403,7 @@
                 <dl class="grid grid-cols-2 gap-4 pt-6 border-t border-white/15 sm:grid-cols-3 {{ $showSearchBar ? 'text-center' : '' }}">
                     @foreach ($config['stats'] as $stat)
                         <div>
-                            <dt class="text-xs font-medium uppercase tracking-wider text-emerald-200">{{ $stat['label'] ?? '' }}</dt>
+                            <dt class="text-xs font-medium uppercase tracking-wider text-amber-300">{{ $stat['label'] ?? '' }}</dt>
                             <dd class="mt-1 text-lg font-bold text-white">{{ $stat['value'] ?? '' }}</dd>
                         </div>
                     @endforeach

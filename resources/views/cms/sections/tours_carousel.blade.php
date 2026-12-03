@@ -221,7 +221,7 @@
                         max="2500"
                         step="50"
                         x-model="maxBudgetUsd"
-                        class="mt-2 w-full accent-emerald-700 cursor-pointer"
+                        class="mt-2 w-full accent-amber-600 cursor-pointer"
                     >
                 </div>
 
@@ -247,7 +247,7 @@
                         <span>Digital Nomad Ready</span>
                     </label>
                 </div>
-                <button type="button" @click="resetFilters()" class="font-semibold text-emerald-700 hover:underline cursor-pointer">
+                <button type="button" @click="resetFilters()" class="font-semibold text-amber-600 hover:text-amber-700 hover:underline cursor-pointer">
                     Reset All Filters
                 </button>
             </div>
@@ -256,15 +256,15 @@
         {{-- Filtered Tour Cards Grid --}}
         <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             <template x-for="tour in filteredTours" :key="tour.id">
-                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-600/40 hover:shadow-md transition flex flex-col justify-between">
                     <div>
-                        <a :href="tour.detail_href" class="block aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-slate-900 relative">
+                        <a :href="tour.detail_href" class="block aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-emerald-950 relative">
                             <picture class="block w-full h-full">
                                 <source media="(max-width: 767px)" :srcset="tour.image_mobile">
                                 <source media="(min-width: 768px)" :srcset="tour.image_desktop">
                                 <img :src="tour.image_desktop" :alt="tour.title" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition duration-500">
                             </picture>
-                            <span class="absolute top-3 right-3 rounded-full bg-slate-950/75 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold text-white" x-text="tour.duration_label"></span>
+                            <span class="absolute top-3 right-3 rounded-full bg-emerald-950/80 border border-amber-400/30 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold text-amber-200" x-text="tour.duration_label"></span>
                         </a>
                         <div class="p-5 space-y-3">
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -284,7 +284,7 @@
                             <p class="text-sm leading-relaxed text-slate-600 line-clamp-3" x-text="tour.summary"></p>
 
                             <template x-if="tour.supports_nomad">
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded-full px-2.5 py-0.5">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-600/30 rounded-full px-2.5 py-0.5">
                                     Digital Nomad Add-On Available
                                 </span>
                             </template>
@@ -297,8 +297,8 @@
                             <span class="text-sm font-extrabold text-slate-900" x-text="currency === 'USD' ? tour.display_usd : tour.display_pkr"></span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <a :href="tour.detail_href" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Details</a>
-                            <a :href="tour.book_href" class="rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800 transition">Book / Quote</a>
+                            <a :href="tour.detail_href" class="rounded-lg border border-emerald-800/25 px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50 transition">Details</a>
+                            <a :href="tour.book_href" class="rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 transition">Book / Quote</a>
                         </div>
                     </div>
                 </div>

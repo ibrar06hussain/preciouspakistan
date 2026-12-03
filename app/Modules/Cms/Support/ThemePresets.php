@@ -11,32 +11,32 @@ final class ThemePresets
     {
         return [
             'karakoram_emerald' => [
-                'label' => 'Karakoram Emerald (Default)',
+                'label' => 'Precious Pakistan Brand (Forest Green & Amber)',
                 'primary_bg' => 'bg-emerald-800',
                 'accent_bg' => 'bg-amber-600',
                 'hero_class' => 'pp-hero-pattern',
-                'announcement_bg' => 'bg-emerald-950 text-emerald-50',
+                'announcement_bg' => 'bg-emerald-950 text-amber-100 border-b border-amber-600/30',
             ],
             'himalayan_slate' => [
-                'label' => 'Himalayan Slate & Gold',
-                'primary_bg' => 'bg-slate-900',
+                'label' => 'Deep Forest & Golden Amber',
+                'primary_bg' => 'bg-emerald-900',
                 'accent_bg' => 'bg-amber-600',
-                'hero_class' => 'bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950',
-                'announcement_bg' => 'bg-slate-950 text-slate-100',
+                'hero_class' => 'bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800',
+                'announcement_bg' => 'bg-emerald-900 text-amber-50 border-b border-amber-600/30',
             ],
             'indus_heritage' => [
-                'label' => 'Indus Terracotta & Forest',
-                'primary_bg' => 'bg-emerald-900',
-                'accent_bg' => 'bg-amber-700',
-                'hero_class' => 'bg-gradient-to-br from-stone-950 via-emerald-950 to-amber-950',
-                'announcement_bg' => 'bg-stone-900 text-amber-100',
+                'label' => 'Warm Amber & Heritage Forest',
+                'primary_bg' => 'bg-emerald-800',
+                'accent_bg' => 'bg-amber-600',
+                'hero_class' => 'bg-gradient-to-br from-emerald-950 via-emerald-900 to-amber-950',
+                'announcement_bg' => 'bg-amber-600 text-white',
             ],
             'glacier_minimal' => [
-                'label' => 'Glacier Crisp Slate',
-                'primary_bg' => 'bg-teal-800',
+                'label' => 'Botanical Ivory & Amber',
+                'primary_bg' => 'bg-emerald-800',
                 'accent_bg' => 'bg-amber-600',
-                'hero_class' => 'bg-gradient-to-br from-teal-950 via-slate-900 to-slate-950',
-                'announcement_bg' => 'bg-teal-950 text-teal-50',
+                'hero_class' => 'pp-hero-pattern',
+                'announcement_bg' => 'bg-emerald-950 text-emerald-50 border-b border-amber-600/25',
             ],
         ];
     }
@@ -101,9 +101,9 @@ final class ThemePresets
     {
         return match ($stylePreset) {
             'surface' => 'bg-white text-slate-900 border-y border-slate-200/80',
-            'emerald' => 'bg-emerald-50/70 text-slate-900 border-y border-emerald-100',
-            'dark' => 'bg-slate-950 text-white',
-            'accent' => 'bg-amber-50/70 text-slate-900 border-y border-amber-200/70',
+            'emerald' => 'bg-emerald-50/80 text-slate-900 border-y border-emerald-200/70',
+            'dark' => 'bg-emerald-950 text-white border-y border-amber-600/20',
+            'accent' => 'bg-amber-50/85 text-slate-900 border-y border-amber-600/20',
             default => 'bg-slate-50 text-slate-900',
         };
     }

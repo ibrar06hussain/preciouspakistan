@@ -11,7 +11,7 @@
 @endpush
 
 @section('content')
-    <section class="relative overflow-hidden bg-slate-950 text-white">
+    <section class="relative overflow-hidden bg-emerald-950 text-white">
         <div class="absolute inset-0 z-0 opacity-45" aria-hidden="true">
             <x-ui.responsive-picture
                 :desktop="$tour->hero_image_url"
@@ -22,7 +22,7 @@
                 :eager="true"
             />
         </div>
-        <div class="absolute inset-0 z-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/60" aria-hidden="true"></div>
+        <div class="absolute inset-0 z-0 bg-gradient-to-t from-emerald-950 via-emerald-950/65 to-emerald-950/60" aria-hidden="true"></div>
         <div class="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 space-y-4">
             <nav aria-label="Breadcrumb" class="text-xs font-medium text-emerald-200 flex flex-wrap items-center gap-2">
                 <a href="{{ route('home') }}" class="hover:text-white">Home</a>

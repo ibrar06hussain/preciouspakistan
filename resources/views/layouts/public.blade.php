@@ -54,7 +54,7 @@
         </div>
     @endif
 
-    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+    <header class="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
                 @if (filled($brandLogoUrl))
@@ -172,7 +172,7 @@
                                                             {{ $child['label'] ?? '' }}
                                                         </span>
                                                         @if (($child['url'] ?? '#') !== '#')
-                                                            <a href="{{ $child['url'] }}" class="text-xs font-semibold text-emerald-700 hover:underline">
+                                                            <a href="{{ $child['url'] }}" class="text-xs font-semibold text-amber-600 hover:text-amber-700 hover:underline">
                                                                 View All &rarr;
                                                             </a>
                                                         @endif
@@ -231,7 +231,7 @@
                     </form>
                 @else
                     <x-ui.button href="{{ route('login') }}" variant="ghost" size="sm">Sign In</x-ui.button>
-                    <x-ui.button href="{{ route('register') }}" variant="primary" size="sm">Plan Your Trip</x-ui.button>
+                    <x-ui.button href="{{ route('register') }}" variant="accent" size="sm">Plan Your Trip</x-ui.button>
                 @endauth
             </div>
 
@@ -343,7 +343,7 @@
                     </form>
                 @else
                     <x-ui.button href="{{ route('login') }}" variant="outline" class="w-full">Sign In</x-ui.button>
-                    <x-ui.button href="{{ route('register') }}" variant="primary" class="w-full">Create Traveler Account</x-ui.button>
+                    <x-ui.button href="{{ route('register') }}" variant="accent" class="w-full">Create Traveler Account</x-ui.button>
                 @endauth
             </div>
         </nav>
@@ -353,15 +353,21 @@
         @yield('content')
     </main>
 
-    <footer class="border-t border-slate-200 bg-slate-950 text-slate-300 mt-16">
+    <footer class="border-t-4 border-amber-600 bg-emerald-950 text-emerald-100/85 mt-16">
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 gap-10 md:grid-cols-4">
-                <div class="space-y-3 md:col-span-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-700 text-white font-bold text-sm" aria-hidden="true">PP</span>
-                        <span class="text-lg font-bold text-white">{{ $brandName }}</span>
+                <div class="space-y-4 md:col-span-2">
+                    <div class="flex items-center gap-3">
+                        @if (filled($brandLogoUrl))
+                            <span class="inline-flex items-center rounded-xl bg-white px-3 py-1.5 shadow-sm">
+                                <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }} logo" class="h-9 w-auto max-w-[165px] object-contain">
+                            </span>
+                        @else
+                            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-600 text-white font-bold text-sm" aria-hidden="true">PP</span>
+                            <span class="text-lg font-bold text-white">{{ $brandName }}</span>
+                        @endif
                     </div>
-                    <p class="max-w-md text-sm leading-relaxed text-slate-400">{{ $footerAbout }}</p>
+                    <p class="max-w-md text-sm leading-relaxed text-emerald-100/75">{{ $footerAbout }}</p>
 
                     @if (! empty($socialLinks))
                         <div class="flex flex-wrap items-center gap-2 pt-2">
@@ -370,7 +376,7 @@
                                     href="{{ $social['url'] ?? '#' }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex items-center rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-600 hover:text-white transition-colors"
+                                    class="inline-flex items-center rounded-lg border border-emerald-800 bg-emerald-900/80 px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:border-amber-500 hover:text-amber-300 transition-colors"
                                 >
                                     {{ $social['label'] ?? ucfirst((string) ($social['platform'] ?? 'Social')) }}
                                 </a>
@@ -380,25 +386,25 @@
                 </div>
 
                 <div class="space-y-3">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Explore</h2>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Explore</h2>
                     <ul class="space-y-2 text-sm">
                         @foreach ($footerPrimaryMenu as $item)
                             <li>
-                                <a href="{{ $item['url'] ?? '#' }}" class="hover:text-white transition-colors">{{ $item['label'] ?? '' }}</a>
+                                <a href="{{ $item['url'] ?? '#' }}" class="hover:text-amber-300 transition-colors">{{ $item['label'] ?? '' }}</a>
                             </li>
                         @endforeach
                     </ul>
                 </div>
 
                 <div class="space-y-3">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Operations &amp; Policies</h2>
-                    <p class="text-sm text-slate-300">Email: <a href="mailto:{{ $supportEmail }}" class="underline hover:text-white">{{ $supportEmail }}</a></p>
-                    <p class="text-xs text-slate-400">Hours: {{ $operatingHours }}</p>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Operations &amp; Policies</h2>
+                    <p class="text-sm text-emerald-100/90">Email: <a href="mailto:{{ $supportEmail }}" class="underline decoration-amber-500/60 hover:text-amber-300">{{ $supportEmail }}</a></p>
+                    <p class="text-xs text-emerald-200/70">Hours: {{ $operatingHours }}</p>
                     @if (! empty($footerLegalMenu))
                         <ul class="space-y-1.5 pt-2 text-sm">
                             @foreach ($footerLegalMenu as $item)
                                 <li>
-                                    <a href="{{ $item['url'] ?? '#' }}" class="hover:text-white transition-colors">{{ $item['label'] ?? '' }}</a>
+                                    <a href="{{ $item['url'] ?? '#' }}" class="hover:text-amber-300 transition-colors">{{ $item['label'] ?? '' }}</a>
                                 </li>
                             @endforeach
                         </ul>
@@ -406,7 +412,7 @@
                 </div>
             </div>
 
-            <div class="mt-10 border-t border-slate-800 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-400">
+            <div class="mt-10 border-t border-emerald-900 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-emerald-200/70">
                 <p>&copy; {{ now()->year }} {{ $footerCopyright }}</p>
                 <p>Display Timezone: {{ \App\Shared\Support\DisplayTimezone::timezone() }} &bull; PKR &amp; USD Transparent Quotations</p>
             </div>

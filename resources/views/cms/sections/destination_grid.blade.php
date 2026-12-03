@@ -12,7 +12,7 @@
                 :title="$config['heading'] ?? 'Explore Every Region of Pakistan'"
                 :subtitle="$config['subtitle'] ?? null"
             />
-            <a href="{{ route('destinations.index') }}" class="text-sm font-bold text-emerald-800 hover:text-emerald-950 whitespace-nowrap">
+            <a href="{{ route('destinations.index') }}" class="text-sm font-bold text-amber-600 hover:text-amber-700 whitespace-nowrap">
                 Interactive Destinations Map &rarr;
             </a>
         </div>
@@ -20,8 +20,8 @@
         @if ($liveRegions->isNotEmpty())
             <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($liveRegions as $region)
-                    <a href="{{ $region->publicUrl() }}" class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-emerald-400 hover:shadow-md transition flex flex-col">
-                        <div class="aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-slate-900 relative">
+                    <a href="{{ $region->publicUrl() }}" class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-600/50 hover:shadow-md transition flex flex-col">
+                        <div class="aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-emerald-950 relative">
                             <x-ui.responsive-picture
                                 :desktop="$region->hero_image_url"
                                 :mobile="$region->hero_image_mobile_url"
@@ -30,7 +30,7 @@
                                 fallback-mobile="/images/samples/mobile/dest-hunza.svg"
                                 img-class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                             />
-                            <span class="absolute bottom-2.5 left-2.5 rounded-full bg-slate-950/75 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
+                            <span class="absolute bottom-2.5 left-2.5 rounded-full bg-emerald-950/80 border border-amber-400/30 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
                                 {{ $region->destinations_count }} {{ \Illuminate\Support\Str::plural('Destination', $region->destinations_count) }}
                             </span>
                         </div>
