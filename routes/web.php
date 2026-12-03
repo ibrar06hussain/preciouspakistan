@@ -52,6 +52,24 @@ Route::post('/cms/contact', [PublicPageController::class, 'submitContact'])
 Route::get('/sitemap.xml', [SeoPublicController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/robots.txt', [SeoPublicController::class, 'robots'])->name('seo.robots');
 
+// Fallback static-file handler for /storage/* when public/storage symlink is missing or blocked on shared hosting (e.g. Hostinger).
+Route::get('/storage/{path}', function (string $path) {
+    if (str_contains($path, '..') || str_contains($path, '\\')) {
+        abort(404);
+    }
+
+    $baseDir = realpath(storage_path('app/public'));
+    $fullPath = $baseDir !== false ? realpath($baseDir.DIRECTORY_SEPARATOR.ltrim($path, '/')) : false;
+
+    if ($baseDir === false || $fullPath === false || ! str_starts_with($fullPath, $baseDir.DIRECTORY_SEPARATOR) || ! is_file($fullPath)) {
+        abort(404);
+    }
+
+    return response()->file($fullPath, [
+        'Cache-Control' => 'public, max-age=31536000',
+    ]);
+})->where('path', '.*')->name('storage.fallback');
+
 Route::middleware(['auth', 'active', 'can:cms.view'])
     ->get('/cms/preview/{page}', [PublicPageController::class, 'preview'])
     ->name('cms.pages.preview');
