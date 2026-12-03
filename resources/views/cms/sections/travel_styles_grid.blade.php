@@ -33,7 +33,7 @@
             [
                 'title' => 'Hiking & Trekking',
                 'tagline' => 'Base camp expeditions & high-altitude passes',
-                'href' => '/tours?category=trekking',
+                'href' => '/treks',
                 'image' => '/images/samples/desktop/tour-hunza.svg',
                 'featured' => false,
             ],

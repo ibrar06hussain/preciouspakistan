@@ -14,10 +14,11 @@ use InvalidArgumentException;
 
 class PublicTourController extends Controller
 {
-    public function index(Request $request, TourSearchService $search): View
+    public function index(Request $request, TourSearchService $search): View|RedirectResponse
     {
         $filters = [
             'q' => $request->string('q')->trim()->toString() ?: null,
+            'only_tours' => true,
             'category' => $request->string('category')->lower()->trim()->toString() ?: null,
             'region' => $request->string('region')->lower()->trim()->toString() ?: null,
             'destination' => $request->string('destination')->lower()->trim()->toString() ?: null,
@@ -26,6 +27,10 @@ class PublicTourController extends Controller
             'nomad' => $request->boolean('nomad'),
             'sort' => $request->string('sort')->trim()->toString() ?: 'featured',
         ];
+
+        if (($filters['category'] ?? null) === 'trekking') {
+            return redirect()->route('treks.index');
+        }
 
         $tours = $search->searchPublished($filters);
         $regions = Region::query()->where('is_active', true)->orderBy('sort_order')->get();
@@ -39,7 +44,7 @@ class PublicTourController extends Controller
         ]);
     }
 
-    public function show(string $slug): View
+    public function show(string $slug): View|RedirectResponse
     {
         $tour = Tour::query()
             ->where('slug', strtolower(trim($slug)))
@@ -59,6 +64,10 @@ class PublicTourController extends Controller
                 'openDepartures',
             ])
             ->firstOrFail();
+
+        if ($tour->isTrek()) {
+            return redirect()->route('treks.show', ['slug' => $tour->slug], 301);
+        }
 
         return view('tours.show', [
             'tour' => $tour,

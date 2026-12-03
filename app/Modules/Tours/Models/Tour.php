@@ -32,6 +32,20 @@ class Tour extends Model
         'custom' => 'Custom Private Tour',
     ];
 
+    public const TOUR_ONLY_CATEGORIES = [
+        'sightseeing' => 'Sightseeing',
+        'culture' => 'Culture & Heritage',
+        'honeymoon' => 'Honeymoon & Couples',
+        'group' => 'Group Expedition',
+        'custom' => 'Custom Private Tour',
+    ];
+
+    public const TREK_GRADES = [
+        'easy_to_moderate' => 'Easy to Moderate',
+        'moderate_to_hard' => 'Moderate to Hard',
+        'hard_to_technical' => 'Hard to Technical',
+    ];
+
     public const DIFFICULTIES = [
         'easy' => 'Easy',
         'moderate' => 'Moderate',
@@ -59,6 +73,9 @@ class Tour extends Model
         'booking_lead_days',
         'booking_window_days',
         'difficulty',
+        'trek_grade',
+        'max_altitude',
+        'best_season',
         'languages',
         'pickup_location',
         'dropoff_location',
@@ -171,8 +188,31 @@ class Tour extends Model
         return $this->status === self::STATUS_PUBLISHED;
     }
 
+    public function isTrek(): bool
+    {
+        return $this->category === 'trekking';
+    }
+
+    public function trekGradeLabel(): string
+    {
+        if (filled($this->trek_grade) && isset(self::TREK_GRADES[$this->trek_grade])) {
+            return self::TREK_GRADES[$this->trek_grade];
+        }
+
+        return match ($this->difficulty) {
+            'easy', 'moderate' => self::TREK_GRADES['easy_to_moderate'],
+            'challenging' => self::TREK_GRADES['moderate_to_hard'],
+            'expedition' => self::TREK_GRADES['hard_to_technical'],
+            default => self::DIFFICULTIES[$this->difficulty] ?? ucfirst((string) $this->difficulty),
+        };
+    }
+
     public function publicUrl(): string
     {
+        if ($this->isTrek() && \Illuminate\Support\Facades\Route::has('treks.show')) {
+            return route('treks.show', ['slug' => $this->slug]);
+        }
+
         return route('tours.show', ['slug' => $this->slug]);
     }
 

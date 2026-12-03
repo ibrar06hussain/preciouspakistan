@@ -231,15 +231,15 @@
                                 type="button"
                                 @click="selectedTier = '{{ $tier->tier_key }}'"
                                 :class="selectedTier === '{{ $tier->tier_key }}'
-                                    ? 'border-emerald-700 bg-emerald-50/70 ring-2 ring-emerald-700/20'
-                                    : 'border-slate-200 bg-white hover:border-emerald-300'"
-                                class="rounded-xl border p-4 text-left transition space-y-2"
+                                    ? 'border-amber-600 bg-amber-50/60 ring-2 ring-amber-600/20'
+                                    : 'border-slate-200 bg-white hover:border-amber-600/50'"
+                                class="rounded-xl border p-4 text-left transition space-y-2 cursor-pointer"
                             >
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-sm font-extrabold text-slate-900">{{ $tier->label }}</span>
+                                    <span class="text-sm font-extrabold text-emerald-950">{{ $tier->label }}</span>
                                     <span
                                         x-show="selectedTier === '{{ $tier->tier_key }}'"
-                                        class="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+                                        class="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
                                     >Selected</span>
                                 </div>
                                 <p class="text-lg font-extrabold text-emerald-800">

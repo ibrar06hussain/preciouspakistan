@@ -12,7 +12,7 @@
         : collect();
 
     $ctaLabel = $config['cta_label'] ?? 'View All Treks';
-    $ctaHref = $config['cta_href'] ?? '/easy-to-moderate';
+    $ctaHref = route('treks.index');
 @endphp
 
 <section id="popular-treks" class="{{ $styleClass }}">

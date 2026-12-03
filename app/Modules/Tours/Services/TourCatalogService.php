@@ -175,6 +175,11 @@ final class TourCatalogService
                 'booking_lead_days' => $leadDays,
                 'booking_window_days' => $windowDays,
                 'difficulty' => $difficulty,
+                'trek_grade' => array_key_exists((string) ($data['trek_grade'] ?? ''), Tour::TREK_GRADES)
+                    ? (string) $data['trek_grade']
+                    : ($existing?->trek_grade ?? null),
+                'max_altitude' => $this->sanitizer->sanitizePlainText($data['max_altitude'] ?? $existing?->max_altitude ?? null, 'tour.max_altitude', 80) ?: null,
+                'best_season' => $this->sanitizer->sanitizePlainText($data['best_season'] ?? $existing?->best_season ?? null, 'tour.best_season', 120) ?: null,
                 'languages' => $this->sanitizeStringList($data['languages'] ?? $existing?->languages ?? ['English', 'Urdu']),
                 'pickup_location' => $this->sanitizer->sanitizePlainText($data['pickup_location'] ?? null, 'tour.pickup_location', 180) ?: null,
                 'dropoff_location' => $this->sanitizer->sanitizePlainText($data['dropoff_location'] ?? null, 'tour.dropoff_location', 180) ?: null,

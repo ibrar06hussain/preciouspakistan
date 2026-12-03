@@ -11,6 +11,7 @@ use App\Modules\Media\Http\Controllers\JoditMediaController;
 use App\Modules\Nomads\Http\Controllers\PublicNomadController;
 use App\Modules\Seo\Http\Controllers\SeoPublicController;
 use App\Modules\Tours\Http\Controllers\PublicTourController;
+use App\Modules\Tours\Http\Controllers\PublicTrekController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicPageController::class, 'home'])->name('home');
@@ -24,6 +25,8 @@ Route::get('/api/geo/features', [PublicDestinationController::class, 'geoJson'])
 
 Route::get('/tours', [PublicTourController::class, 'index'])->name('tours.index');
 Route::get('/tours/{slug}', [PublicTourController::class, 'show'])->name('tours.show');
+Route::get('/treks', [PublicTrekController::class, 'index'])->name('treks.index');
+Route::get('/treks/{slug}', [PublicTrekController::class, 'show'])->name('treks.show');
 Route::get('/tours/{slug}/book', [PublicBookingController::class, 'create'])->name('bookings.create');
 Route::post('/tours/{slug}/book', [PublicBookingController::class, 'store'])
     ->middleware('throttle:cms-contact')
@@ -89,5 +92,5 @@ Route::middleware(['auth', 'active', 'verified', 'customer'])
 // Published dynamic CMS pages (e.g. /about, /contact, /terms, /privacy, /faqs).
 // Explicitly excludes reserved application prefixes so domain, auth, admin, and API routes are never shadowed.
 Route::get('/{slug}', [PublicPageController::class, 'show'])
-    ->where('slug', '^(?!(?:admin|api|dashboard|destinations|regions|tours|bookings|hotels|fleet|digital-nomads|verify|sitemap\.xml|robots\.txt|login|logout|register|forgot-password|reset-password|verify-email|email|cms|livewire|storage|up)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*$')
+    ->where('slug', '^(?!(?:admin|api|dashboard|destinations|regions|tours|treks|bookings|hotels|fleet|digital-nomads|verify|sitemap\.xml|robots\.txt|login|logout|register|forgot-password|reset-password|verify-email|email|cms|livewire|storage|up)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*$')
     ->name('cms.pages.show');

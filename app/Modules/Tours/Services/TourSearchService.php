@@ -24,6 +24,26 @@ final class TourSearchService
             ->with(['destinations.region'])
             ->withCount('itineraryDays');
 
+        if (! empty($filters['only_treks'])) {
+            $query->where('category', 'trekking');
+        } elseif (! empty($filters['only_tours'])) {
+            $query->where('category', '!=', 'trekking');
+        }
+
+        if (filled($filters['trek_grade'] ?? null)) {
+            $grade = strtolower(trim((string) $filters['trek_grade']));
+            $query->where(function (Builder $gq) use ($grade): void {
+                $gq->where('trek_grade', $grade);
+                if ($grade === 'easy_to_moderate') {
+                    $gq->orWhere(fn (Builder $q) => $q->whereNull('trek_grade')->whereIn('difficulty', ['easy', 'moderate']));
+                } elseif ($grade === 'moderate_to_hard') {
+                    $gq->orWhere(fn (Builder $q) => $q->whereNull('trek_grade')->where('difficulty', 'challenging'));
+                } elseif ($grade === 'hard_to_technical') {
+                    $gq->orWhere(fn (Builder $q) => $q->whereNull('trek_grade')->where('difficulty', 'expedition'));
+                }
+            });
+        }
+
         if (filled($filters['category'] ?? null)) {
             $query->where('category', strtolower(trim((string) $filters['category'])));
         }

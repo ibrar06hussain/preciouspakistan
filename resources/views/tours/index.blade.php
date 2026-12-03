@@ -15,7 +15,8 @@
                 Curated Pakistan Tour Packages
             </h1>
             <p class="max-w-3xl text-sm leading-relaxed text-emerald-50/90 sm:text-base">
-                Private, group, trekking, cultural, and Digital Nomad-ready itineraries operated directly by Precious Pakistan with included-driver company fleet and verified tour stays.
+                Private, group, scenic, cultural, honeymoon, and Digital Nomad-ready tour packages operated directly by Precious Pakistan with included-driver company fleet and verified tour hotels.
+                <a href="{{ route('treks.index') }}" class="font-bold text-amber-300 underline hover:text-amber-200 ml-1">Looking for Alpine Treks? &rarr;</a>
             </p>
         </div>
     </section>
@@ -29,7 +30,7 @@
             >
                 All Categories
             </a>
-            @foreach (\App\Modules\Tours\Models\Tour::CATEGORIES as $catKey => $catLabel)
+            @foreach (\App\Modules\Tours\Models\Tour::TOUR_ONLY_CATEGORIES as $catKey => $catLabel)
                 <a
                     href="{{ route('tours.index', array_filter(['category' => $catKey, 'region' => $filters['region'] ?? null])) }}"
                     class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition {{ ($filters['category'] ?? null) === $catKey ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-700' }}"
@@ -44,7 +45,7 @@
             <form method="GET" action="{{ route('tours.index') }}" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 items-end">
                 <div class="lg:col-span-3 space-y-1">
                     <label for="tour-q" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Search</label>
-                    <input id="tour-q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Hunza, Skardu, Trek..." class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900">
+                    <input id="tour-q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Hunza, Skardu, Swat..." class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900">
                 </div>
 
                 <div class="lg:col-span-2 space-y-1">
@@ -61,7 +62,7 @@
                     <label for="tour-category" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Category</label>
                     <select id="tour-category" name="category" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                         <option value="">Any Category</option>
-                        @foreach (\App\Modules\Tours\Models\Tour::CATEGORIES as $k => $v)
+                        @foreach (\App\Modules\Tours\Models\Tour::TOUR_ONLY_CATEGORIES as $k => $v)
                             <option value="{{ $k }}" @selected(($filters['category'] ?? null) === $k)>{{ $v }}</option>
                         @endforeach
                     </select>
