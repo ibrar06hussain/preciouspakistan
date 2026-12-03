@@ -1,7 +1,7 @@
 @php
     $site = $siteSettings ?? [];
     $brandName = $site['site_name'] ?? config('precious.fallback_brand.name');
-    $brandLogoUrl = $site['brand_logo_url'] ?? null;
+    $brandLogoUrl = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($site['brand_logo_url'] ?? null);
     $tagline = $site['site_tagline'] ?? config('precious.fallback_brand.tagline');
     $supportEmail = $site['support_email'] ?? config('precious.fallback_brand.support_email');
     $operatingHours = $site['operating_hours'] ?? config('precious.fallback_brand.operating_hours');
@@ -34,7 +34,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', $brandName.' — '.$tagline)</title>
     <meta name="description" content="@yield('meta_description', $tagline)">
-    <meta name="theme-color" content="#047857">
+    <meta name="theme-color" content="#284830">
     <link rel="manifest" href="/manifest.webmanifest">
     @stack('head_meta')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -56,18 +56,18 @@
 
     <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
                 @if (filled($brandLogoUrl))
-                    <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }} logo" class="h-10 w-auto max-w-[140px] object-contain">
+                    <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }} logo" class="h-11 sm:h-12 w-auto max-w-[195px] object-contain">
                 @else
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $colorPreset['primary_bg'] }} text-white font-bold tracking-tight shadow-xs" aria-hidden="true">
                         PP
                     </span>
+                    <span class="flex flex-col">
+                        <span class="text-base font-bold tracking-tight text-slate-900 leading-tight">{{ $brandName }}</span>
+                        <span class="hidden sm:block text-[11px] font-medium text-emerald-800 leading-tight">{{ $tagline ?: 'Discover Beyond Limits!' }}</span>
+                    </span>
                 @endif
-                <span class="flex flex-col">
-                    <span class="text-base font-bold tracking-tight text-slate-900 leading-tight">{{ $brandName }}</span>
-                    <span class="hidden sm:block text-[11px] font-medium text-emerald-800 leading-tight">Pakistan Tourism Platform</span>
-                </span>
             </a>
 
             <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6">

@@ -3,7 +3,9 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Modules\Cms\Services\SiteSettingsService;
 use App\Modules\Identity\Http\Middleware\EnsureActiveUser;
+use App\Modules\Media\Services\ResponsiveImageService;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,10 +30,20 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('Precious Pakistan Admin')
+            ->brandLogo(function (): ?string {
+                try {
+                    $raw = app(SiteSettingsService::class)->allPublic()['brand_logo_url'] ?? null;
+
+                    return ResponsiveImageService::resolveUrl(is_string($raw) ? $raw : null);
+                } catch (\Throwable) {
+                    return null;
+                }
+            })
+            ->brandLogoHeight('2.5rem')
             ->login()
             ->colors([
-                'primary' => Color::Emerald,
-                'warning' => Color::Amber,
+                'primary' => Color::hex('#284830'),
+                'warning' => Color::hex('#F0A018'),
                 'gray' => Color::Slate,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

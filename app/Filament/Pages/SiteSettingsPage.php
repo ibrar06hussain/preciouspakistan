@@ -2,12 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Forms\Support\ResponsiveImageFields;
 use App\Models\User;
 use App\Modules\Cms\Services\SiteSettingsService;
 use App\Modules\Cms\Support\HtmlSanitizerService;
 use App\Modules\Cms\Support\ThemePresets;
 use App\Modules\Rbac\Services\AuditLogger;
 use BackedEnum;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -50,10 +52,15 @@ class SiteSettingsPage extends Page
     {
         $all = $settings->allPublic();
 
+        $rawLogo = (string) ($all['brand_logo_url'] ?? '');
+        if (str_starts_with($rawLogo, '/storage/uploads/')) {
+            $rawLogo = substr($rawLogo, strlen('/storage/uploads/'));
+        }
+
         $this->form->fill([
             'site_name' => $all['site_name'] ?? 'Precious Pakistan',
             'site_tagline' => $all['site_tagline'] ?? '',
-            'brand_logo_url' => $all['brand_logo_url'] ?? '',
+            'brand_logo_url' => $rawLogo,
             'theme_color_preset' => $all['theme_color_preset'] ?? 'karakoram_emerald',
             'theme_typography_preset' => $all['theme_typography_preset'] ?? 'modern_editorial',
             'announcement_enabled' => (bool) ($all['announcement_enabled'] ?? false),
@@ -76,10 +83,16 @@ class SiteSettingsPage extends Page
                     ->schema([
                         TextInput::make('site_name')->required()->maxLength(120),
                         TextInput::make('site_tagline')->maxLength(220),
-                        TextInput::make('brand_logo_url')
-                            ->label('Brand Logo URL (Optional)')
-                            ->placeholder('/storage/uploads/logo.webp')
-                            ->maxLength(255),
+                        ResponsiveImageFields::allowAllImages(FileUpload::make('brand_logo_url'))
+                            ->label('Company Brand Logo (Upload & Replace Anytime)')
+                            ->disk('uploads')
+                            ->directory('brand')
+                            ->visibility('public')
+                            ->imageEditor()
+                            ->maxSize(4096)
+                            ->openable()
+                            ->helperText('Recommended: horizontal PNG/WebP/JPG logo. Shown in the public header, footer, and admin sidebar.')
+                            ->columnSpanFull(),
                         Select::make('theme_color_preset')
                             ->label('Color Preset')
                             ->options(collect(ThemePresets::colorPresets())->mapWithKeys(fn ($v, $k) => [$k => $v['label']])->all())
@@ -135,7 +148,7 @@ class SiteSettingsPage extends Page
 
             $settings->set('site_name', $sanitizer->sanitizePlainText($state['site_name'] ?? '', 'site_name', 120), 'general', 'string', true);
             $settings->set('site_tagline', $sanitizer->sanitizePlainText($state['site_tagline'] ?? '', 'site_tagline', 220), 'general', 'string', true);
-            $settings->set('brand_logo_url', $sanitizer->sanitizeUrl($state['brand_logo_url'] ?? '', 'brand_logo_url'), 'appearance', 'string', true);
+            $settings->set('brand_logo_url', $sanitizer->sanitizeMediaPath($state['brand_logo_url'] ?? '', 'brand_logo_url'), 'appearance', 'string', true);
             $settings->set('theme_color_preset', (string) ($state['theme_color_preset'] ?? 'karakoram_emerald'), 'appearance', 'string', true);
             $settings->set('theme_typography_preset', (string) ($state['theme_typography_preset'] ?? 'modern_editorial'), 'appearance', 'string', true);
             $settings->set('announcement_enabled', (bool) ($state['announcement_enabled'] ?? false), 'general', 'boolean', true);
