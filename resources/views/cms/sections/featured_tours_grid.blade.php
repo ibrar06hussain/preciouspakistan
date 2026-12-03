@@ -1,0 +1,104 @@
+@php
+    $limit = max(4, min(12, (int) ($config['limit'] ?? 8)));
+    $featuredTours = \Illuminate\Support\Facades\Schema::hasTable('tours')
+        ? \App\Modules\Tours\Models\Tour::query()
+            ->where('status', \App\Modules\Tours\Models\Tour::STATUS_PUBLISHED)
+            ->where('category', '!=', 'trekking')
+            ->with(['destinations.region'])
+            ->orderByDesc('is_featured')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get()
+        : collect();
+
+    if ($featuredTours->isEmpty() && \Illuminate\Support\Facades\Schema::hasTable('tours')) {
+        $featuredTours = \App\Modules\Tours\Models\Tour::query()
+            ->where('status', \App\Modules\Tours\Models\Tour::STATUS_PUBLISHED)
+            ->with(['destinations.region'])
+            ->orderByDesc('is_featured')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    $ctaLabel = $config['cta_label'] ?? 'View All Packages';
+    $ctaHref = $config['cta_href'] ?? route('tours.index');
+@endphp
+
+<section id="featured-tours" class="{{ $styleClass }}">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <x-ui.section-heading
+                :eyebrow="$config['eyebrow'] ?? 'Curated Pakistan Journeys'"
+                :title="$config['heading'] ?? 'Featured Tour Packages'"
+                :subtitle="$config['subtitle'] ?? null"
+            />
+            <a href="{{ $ctaHref }}" class="text-sm font-bold text-amber-600 hover:text-amber-700 whitespace-nowrap">
+                {{ $ctaLabel }} &rarr;
+            </a>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($featuredTours as $tour)
+                <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-600/50 hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <a href="{{ $tour->publicUrl() }}" class="block aspect-[4/3] w-full overflow-hidden bg-emerald-950 relative">
+                            <x-ui.responsive-picture
+                                :desktop="$tour->hero_image_url"
+                                :mobile="$tour->hero_image_mobile_url"
+                                :alt="$tour->title"
+                                fallback-desktop="/images/samples/desktop/tour-hunza.svg"
+                                fallback-mobile="/images/samples/mobile/tour-hunza.svg"
+                                img-class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            />
+                            <span class="absolute top-3 left-3 rounded-full bg-emerald-950/80 border border-amber-400/30 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                                {{ $tour->duration_days }}D / {{ $tour->duration_nights }}N
+                            </span>
+                            @if ($tour->is_featured)
+                                <span class="absolute top-3 right-3 rounded-full bg-amber-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
+                                    Featured
+                                </span>
+                            @endif
+                        </a>
+
+                        <div class="p-4 space-y-2">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">
+                                {{ $tour->destinations->first()?->name ?: ($tour->destinations->first()?->region?->name ?: 'Northern Pakistan') }}
+                            </p>
+                            <h3 class="text-base font-bold text-emerald-950 leading-snug line-clamp-2 group-hover:text-emerald-800 transition">
+                                <a href="{{ $tour->publicUrl() }}">{{ $tour->title }}</a>
+                            </h3>
+                            <p class="text-xs leading-relaxed text-slate-600 line-clamp-2">
+                                {{ $tour->summary }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">From</span>
+                            <span class="text-sm font-extrabold text-emerald-950">
+                                @if ($tour->base_price_usd > 0)
+                                    ${{ number_format((float) $tour->base_price_usd, 0) }}
+                                @elseif ($tour->base_price_pkr > 0)
+                                    PKR {{ number_format((float) $tour->base_price_pkr, 0) }}
+                                @else
+                                    Request Quote
+                                @endif
+                            </span>
+                        </div>
+                        <a href="{{ $tour->publicUrl() }}" class="rounded-lg bg-emerald-800 hover:bg-amber-600 px-3 py-1.5 text-xs font-bold text-white transition">
+                            Explore
+                        </a>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <div class="mt-9 flex justify-center">
+            <x-ui.button href="{{ $ctaHref }}" variant="accent" size="lg">
+                {{ $ctaLabel }}
+            </x-ui.button>
+        </div>
+    </div>
+</section>

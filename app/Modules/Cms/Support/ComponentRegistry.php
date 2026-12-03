@@ -21,8 +21,14 @@ final class ComponentRegistry
         'contact_form' => 'Contact / Inquiry Form',
         'map_embed' => 'Interactive Map Block',
         'tours_carousel' => 'Tours Showcase Carousel',
+        'featured_tours_grid' => 'Featured Tour Packages Grid',
+        'popular_treks_grid' => 'Popular Treks Grid',
         'destination_grid' => 'Pakistan Destinations Grid',
         'vehicles_carousel' => 'Company Fleet Carousel',
+        'stories_guides' => 'Stories & Travel Guides',
+        'awards_strip' => 'Awards & Recognitions Strip',
+        'travel_styles_grid' => 'Travel Styles Bento Grid',
+        'offers_newsletter' => 'Special Offers & Newsletter Banner',
         'digital_nomad_section' => 'Digital Nomad Section',
         'social_icons' => 'Social Links Block',
         'seo_block' => 'SEO Editorial Block',
@@ -148,6 +154,53 @@ final class ComponentRegistry
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
                 'items' => $this->sanitizeTourItems($config['items'] ?? []),
+            ],
+
+            'featured_tours_grid' => [
+                'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'limit' => max(4, min(12, (int) ($config['limit'] ?? 8))),
+                'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 80),
+                'cta_href' => $this->sanitizer->sanitizeUrl($config['cta_href'] ?? '/tours', 'cta_href'),
+            ],
+
+            'popular_treks_grid' => [
+                'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'limit' => max(4, min(8, (int) ($config['limit'] ?? 4))),
+                'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 80),
+                'cta_href' => $this->sanitizer->sanitizeUrl($config['cta_href'] ?? '/easy-to-moderate', 'cta_href'),
+            ],
+
+            'stories_guides' => [
+                'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'stories' => is_array($config['stories'] ?? null) ? array_values($config['stories']) : [],
+            ],
+
+            'awards_strip' => [
+                'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'items' => is_array($config['items'] ?? null) ? array_values($config['items']) : [],
+            ],
+
+            'travel_styles_grid' => [
+                'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'styles' => is_array($config['styles'] ?? null) ? array_values($config['styles']) : [],
+            ],
+
+            'offers_newsletter' => [
+                'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 60),
+                'image_url' => $this->sanitizer->sanitizeMediaPath($config['image_url'] ?? null, 'offers_newsletter.image_url'),
             ],
 
             'destination_grid' => [

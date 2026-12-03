@@ -19,9 +19,9 @@
 
         @if ($liveRegions->isNotEmpty())
             <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($liveRegions as $region)
-                    <a href="{{ $region->publicUrl() }}" class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-600/50 hover:shadow-md transition flex flex-col">
-                        <div class="aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-emerald-950 relative">
+                @foreach ($liveRegions->take(4) as $region)
+                    <a href="{{ $region->publicUrl() }}" class="group relative overflow-hidden rounded-2xl bg-emerald-950 shadow-sm hover:shadow-xl transition aspect-[4/5] sm:aspect-[3/4] flex flex-col justify-end">
+                        <div class="absolute inset-0">
                             <x-ui.responsive-picture
                                 :desktop="$region->hero_image_url"
                                 :mobile="$region->hero_image_mobile_url"
@@ -30,13 +30,13 @@
                                 fallback-mobile="/images/samples/mobile/dest-hunza.svg"
                                 img-class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                             />
-                            <span class="absolute bottom-2.5 left-2.5 rounded-full bg-emerald-950/80 border border-amber-400/30 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                            <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/35 to-transparent"></div>
+                        </div>
+                        <div class="relative z-10 p-5 text-center space-y-1.5">
+                            <h3 class="text-xl font-extrabold text-white tracking-tight group-hover:text-amber-300 transition">{{ $region->name }}</h3>
+                            <span class="inline-flex items-center rounded-full bg-amber-600/90 px-3 py-0.5 text-[11px] font-bold text-white">
                                 {{ $region->destinations_count }} {{ \Illuminate\Support\Str::plural('Destination', $region->destinations_count) }}
                             </span>
-                        </div>
-                        <div class="p-4 space-y-1.5 flex-1">
-                            <h3 class="text-base font-bold text-slate-900 group-hover:text-emerald-800 transition">{{ $region->name }}</h3>
-                            <p class="text-xs leading-relaxed text-slate-600 line-clamp-2">{{ $region->tagline ?: $region->summary }}</p>
                         </div>
                     </a>
                 @endforeach
