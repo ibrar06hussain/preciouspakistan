@@ -80,11 +80,5 @@
                 </article>
             @endforeach
         </div>
-
-        <div class="mt-9 flex justify-center">
-            <x-ui.button href="{{ $ctaHref }}" variant="primary" size="lg">
-                {{ $ctaLabel }}
-            </x-ui.button>
-        </div>
     </div>
 </section>
