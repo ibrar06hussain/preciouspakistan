@@ -11,21 +11,25 @@
             ->get()
         : collect();
 
-    $ctaLabel = $config['cta_label'] ?? 'View All Treks';
-    $ctaHref = route('treks.index');
+    $eyebrow = filled($config['eyebrow'] ?? null) ? $config['eyebrow'] : 'Karakoram & Himalayan Trails';
+    $heading = filled($config['heading'] ?? null) ? $config['heading'] : 'Popular Treks';
+    $subtitle = filled($config['subtitle'] ?? null) ? $config['subtitle'] : null;
+    $ctaLabel = filled($config['cta_label'] ?? null) ? $config['cta_label'] : 'View All Treks';
+    $ctaHref = filled($config['cta_href'] ?? null) ? $config['cta_href'] : route('treks.index');
 @endphp
 
 <section id="popular-treks" class="{{ $styleClass }}">
     <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <x-ui.section-heading
-                :eyebrow="$config['eyebrow'] ?? 'Karakoram & Himalayan Trails'"
-                :title="$config['heading'] ?? 'Popular Treks'"
-                :subtitle="$config['subtitle'] ?? null"
+                :eyebrow="$eyebrow"
+                :title="$heading"
+                :subtitle="$subtitle"
             />
-            <a href="{{ $ctaHref }}" class="text-sm font-bold text-amber-600 hover:text-amber-700 whitespace-nowrap">
-                {{ $ctaLabel }} &rarr;
-            </a>
+            <div class="flex items-center gap-3">
+                <x-ui.badge tone="amber">Guided Expeditions</x-ui.badge>
+                <a href="{{ $ctaHref }}" class="text-sm font-bold text-amber-600 hover:text-amber-700 whitespace-nowrap">{{ $ctaLabel }} &rarr;</a>
+            </div>
         </div>
 
         <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

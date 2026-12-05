@@ -2,19 +2,23 @@
     $liveRegions = \Illuminate\Support\Facades\Schema::hasTable('geo_regions')
         ? \App\Modules\Destinations\Models\Region::query()->where('is_active', true)->withCount('destinations')->orderBy('sort_order')->get()
         : collect();
+    $eyebrow = filled($config['eyebrow'] ?? null) ? $config['eyebrow'] : 'Explore Pakistan';
+    $heading = filled($config['heading'] ?? null) ? $config['heading'] : 'Destinations';
+    $subtitle = filled($config['subtitle'] ?? null) ? $config['subtitle'] : null;
 @endphp
 
 <section id="regions" class="{{ $styleClass }}">
     <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <x-ui.section-heading
-                :eyebrow="$config['eyebrow'] ?? 'All-Pakistan Destinations'"
-                :title="$config['heading'] ?? 'Explore Every Region of Pakistan'"
-                :subtitle="$config['subtitle'] ?? null"
+                :eyebrow="$eyebrow"
+                :title="$heading"
+                :subtitle="$subtitle"
             />
-            <a href="{{ route('destinations.index') }}" class="text-sm font-bold text-amber-600 hover:text-amber-700 whitespace-nowrap">
-                Interactive Destinations Map &rarr;
-            </a>
+            <div class="flex items-center gap-3">
+                <x-ui.badge tone="amber">All 7 Regions</x-ui.badge>
+                <a href="{{ route('destinations.index') }}" class="text-sm font-bold text-amber-600 hover:text-amber-700 whitespace-nowrap">View All Destinations &rarr;</a>
+            </div>
         </div>
 
         @if ($liveRegions->isNotEmpty())
