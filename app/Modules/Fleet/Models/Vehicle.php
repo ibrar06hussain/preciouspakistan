@@ -32,6 +32,18 @@ class Vehicle extends Model
         'coastal' => 'Makran Coastal Highway',
     ];
 
+    public const DRIVETRAINS = [
+        '4x4' => '4x4 / 4WD',
+        'awd' => 'AWD',
+        '2wd' => '2WD',
+    ];
+
+    public const FUEL_TYPES = [
+        'petrol' => 'Petrol',
+        'diesel' => 'Diesel',
+        'hybrid' => 'Hybrid',
+    ];
+
     protected $fillable = [
         'code',
         'name',
@@ -46,6 +58,8 @@ class Vehicle extends Model
         'passenger_capacity',
         'luggage_capacity',
         'transmission',
+        'drivetrain',
+        'fuel_type',
         'has_ac',
         'amenities',
         'routing_suitability',
@@ -110,6 +124,36 @@ class Vehicle extends Model
     public function reservations(): HasMany
     {
         return $this->hasMany(VehicleReservation::class, 'vehicle_id')->orderByDesc('start_date');
+    }
+
+    public function vehicleBookings(): HasMany
+    {
+        return $this->hasMany(VehicleBooking::class, 'vehicle_id')->orderByDesc('created_at');
+    }
+
+    public function drivetrainLabel(): string
+    {
+        $key = $this->drivetrain;
+        if (! filled($key)) {
+            $key = in_array($this->vehicle_type, ['suv_4x4', 'jeep_4x4', 'luxury_suv'], true) ? '4x4' : '2wd';
+        }
+
+        return self::DRIVETRAINS[$key] ?? strtoupper((string) $key);
+    }
+
+    public function fuelTypeLabel(): string
+    {
+        $key = $this->fuel_type;
+        if (! filled($key)) {
+            $key = in_array($this->vehicle_type, ['suv_4x4', 'jeep_4x4', 'luxury_suv', 'grand_cabin', 'coaster'], true) ? 'diesel' : 'petrol';
+        }
+
+        return self::FUEL_TYPES[$key] ?? ucfirst((string) $key);
+    }
+
+    public function bookUrl(): string
+    {
+        return route('fleet.book', ['slug' => $this->slug]);
     }
 
     public function creator(): BelongsTo

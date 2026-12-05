@@ -5,9 +5,11 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\InquiryResource\Pages;
 use App\Modules\Communications\Models\Inquiry;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -34,6 +36,18 @@ class InquiryResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            Section::make('Inquiry Details')
+                ->columns(3)
+                ->schema([
+                    TextInput::make('reference_code')->disabled(),
+                    TextInput::make('name')->disabled(),
+                    TextInput::make('email')->disabled(),
+                    TextInput::make('phone')->disabled(),
+                    TextInput::make('preferred_dates')->disabled(),
+                    TextInput::make('source_page')->disabled(),
+                    Textarea::make('message')->rows(4)->columnSpanFull()->disabled(),
+                ]),
+
             Section::make('Inquiry Follow-Up')
                 ->columns(2)
                 ->schema([
@@ -58,6 +72,11 @@ class InquiryResource extends Resource
                 SelectFilter::make('status')->options(Inquiry::STATUSES),
             ])
             ->recordActions([
+                Action::make('convert_to_booking')
+                    ->label('Convert to Booking')
+                    ->icon('heroicon-o-document-plus')
+                    ->color('warning')
+                    ->url(fn (Inquiry $record): string => BookingResource::getUrl('create', ['inquiry_id' => $record->id])),
                 EditAction::make(),
             ])
             ->defaultSort('id', 'desc');

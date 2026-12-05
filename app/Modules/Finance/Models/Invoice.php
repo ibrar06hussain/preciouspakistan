@@ -4,6 +4,7 @@ namespace App\Modules\Finance\Models;
 
 use App\Models\User;
 use App\Modules\Booking\Models\Booking;
+use App\Modules\Fleet\Models\VehicleBooking;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -63,6 +64,7 @@ class Invoice extends Model
     protected $fillable = [
         'invoice_number',
         'booking_id',
+        'vehicle_booking_id',
         'user_id',
         'invoice_type',
         'status',
@@ -142,6 +144,11 @@ class Invoice extends Model
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class, 'booking_id');
+    }
+
+    public function vehicleBooking(): BelongsTo
+    {
+        return $this->belongsTo(VehicleBooking::class, 'vehicle_booking_id');
     }
 
     public function user(): BelongsTo

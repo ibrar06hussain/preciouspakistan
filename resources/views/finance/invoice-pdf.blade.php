@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>{{ $invoice->invoice_number ?: 'DRAFT INVOICE' }} — Precious Pakistan</title>
+    <title>{{ $invoice->invoice_number ?: 'DRAFT INVOICE' }} — {{ $company['name'] ?? 'Precious Pakistan' }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #16241b; margin: 0; padding: 24px; }
         .header { width: 100%; border-bottom: 3px solid #d9860c; padding-bottom: 14px; margin-bottom: 18px; }
         .brand { font-size: 20px; font-weight: bold; color: #284830; }
-        .meta { font-size: 10px; color: #46574b; }
+        .meta { font-size: 10px; color: #46574b; line-height: 1.45; }
         table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
         table.items th { background: #f2f7f3; color: #284830; text-align: left; padding: 7px 8px; border-bottom: 1px solid #c0d9c6; font-size: 10px; text-transform: uppercase; }
         table.items td { padding: 7px 8px; border-bottom: 1px solid #dfe6df; }
@@ -16,23 +16,31 @@
         .totals td { padding: 4px 6px; }
         .totals tr.grand td { border-top: 2px solid #284830; color: #284830; font-weight: bold; font-size: 13px; padding-top: 8px; }
         .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; background: #fffaf0; color: #924e11; border: 1px solid #d9860c; }
-        .footer { margin-top: 24px; border-top: 1px solid #c5d1c7; padding-top: 12px; font-size: 10px; color: #46574b; }
+        .footer { margin-top: 24px; border-top: 2px solid #284830; padding-top: 12px; font-size: 10px; color: #46574b; }
     </style>
 </head>
 <body>
+    @php
+        $company = $company ?? \App\Modules\Finance\Services\InvoicePdfService::resolveCompanyProfile();
+    @endphp
     <table class="header">
         <tr>
-            <td>
-                <div class="brand">Precious Pakistan</div>
-                <div class="meta">Company-Operated Pakistan Tourism Platform · Asia/Karachi (PKT)</div>
-                <div class="meta">bookings@preciouspakistan.com · https://preciouspakistan.com</div>
+            <td style="vertical-align: top;">
+                @if (! empty($company['logo_data_uri']))
+                    <img src="{{ $company['logo_data_uri'] }}" alt="{{ $company['name'] }}" style="max-height: 46px; max-width: 170px; margin-bottom: 6px;">
+                @else
+                    <div class="brand">{{ $company['name'] }}</div>
+                @endif
+                <div class="meta">{{ $company['tagline'] }}</div>
+                <div class="meta">{{ $company['address'] }}</div>
+                <div class="meta">{{ $company['support_email'] }} &bull; {{ $company['phone'] }}</div>
             </td>
-            <td class="right">
-                <div style="font-size: 16px; font-weight: bold;">{{ strtoupper($invoice->invoice_type) }} INVOICE</div>
+            <td class="right" style="vertical-align: top;">
+                <div style="font-size: 16px; font-weight: bold; color: #284830;">{{ strtoupper($invoice->invoice_type) }} INVOICE</div>
                 <div style="font-size: 12px; font-weight: bold; color: #d9860c;">{{ $invoice->invoice_number ?: 'DRAFT (UNISSUED)' }}</div>
-                <div class="meta">Status: <span class="badge">{{ strtoupper($invoice->status) }}</span></div>
+                <div class="meta" style="margin-top: 4px;">Status: <span class="badge">{{ strtoupper($invoice->status) }}</span></div>
                 @if($invoice->issued_at)
-                    <div class="meta">Issued: {{ \App\Shared\Support\DisplayTimezone::format($invoice->issued_at) }}</div>
+                    <div class="meta" style="margin-top: 4px;">Issued: {{ \App\Shared\Support\DisplayTimezone::format($invoice->issued_at) }}</div>
                 @endif
                 @if($invoice->due_date)
                     <div class="meta">Due Date: {{ $invoice->due_date->format('d M Y') }}</div>
@@ -44,15 +52,23 @@
     <table style="width: 100%; margin-bottom: 14px;">
         <tr>
             <td style="width: 55%; vertical-align: top;">
-                <div style="font-weight: bold; margin-bottom: 4px;">Billed To</div>
-                <div>{{ $invoice->customer_name }}</div>
+                <div style="font-weight: bold; margin-bottom: 4px; color: #284830;">Billed To</div>
+                <div><strong>{{ $invoice->customer_name }}</strong></div>
                 <div class="meta">{{ $invoice->customer_email }}</div>
                 @if($invoice->customer_phone)<div class="meta">{{ $invoice->customer_phone }}</div>@endif
+                @if($invoice->customer_address)<div class="meta">{{ $invoice->customer_address }}</div>@endif
             </td>
             <td style="width: 45%; vertical-align: top;" class="right">
                 @if($invoice->booking)
                     <div><strong>Booking Ref:</strong> {{ $invoice->booking->booking_reference }}</div>
-                    <div class="meta">Tour: {{ $invoice->booking->tour?->title }}</div>
+                    <div class="meta">{{ $invoice->booking->tour?->isTrek() ? 'Trek' : 'Tour' }}: {{ $invoice->booking->tour?->title ?? 'Custom Booking' }}</div>
+                    @if($invoice->booking->start_date)
+                        <div class="meta">Dates: {{ $invoice->booking->start_date->format('d M Y') }} &rarr; {{ $invoice->booking->end_date?->format('d M Y') }}</div>
+                    @endif
+                @elseif($invoice->vehicleBooking)
+                    <div><strong>Booking Ref:</strong> {{ $invoice->vehicleBooking->booking_reference }}</div>
+                    <div class="meta">Vehicle: {{ $invoice->vehicleBooking->vehicle?->name }}</div>
+                    <div class="meta">Dates: {{ $invoice->vehicleBooking->pickup_date?->format('d M Y') }} &rarr; {{ $invoice->vehicleBooking->dropoff_date?->format('d M Y') }} ({{ $invoice->vehicleBooking->days_count }} Days)</div>
                 @endif
                 <div><strong>Currency:</strong> {{ $invoice->currency }}</div>
                 @if($invoice->fx_rate_used)
@@ -101,9 +117,10 @@
     <table class="footer" style="width: 100%;">
         <tr>
             <td style="width: 72%; vertical-align: top;">
-                <div><strong>Payment Instructions</strong></div>
+                <div><strong style="color: #284830;">Payment Instructions</strong></div>
                 <div>{{ $invoice->payment_instructions }}</div>
-                <div style="margin-top: 6px;">Issued invoices are immutable financial records. Adjustments are handled strictly via Credit Notes.</div>
+                <div style="margin-top: 8px; color: #284830; font-weight: bold;">{{ $company['name'] }}</div>
+                <div>{{ $company['address'] }} &bull; {{ $company['phone'] }} &bull; {{ $company['support_email'] }} &bull; {{ $company['website'] }}</div>
             </td>
             <td style="width: 28%; text-align: right; vertical-align: top;">
                 <img src="{{ $qrDataUri }}" alt="Invoice QR Verification" style="width: 84px; height: 84px;">

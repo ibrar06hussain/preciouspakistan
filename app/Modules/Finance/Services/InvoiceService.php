@@ -10,6 +10,7 @@ use App\Modules\Finance\Models\Invoice;
 use App\Modules\Finance\Models\InvoiceEvent;
 use App\Modules\Finance\Models\InvoiceItem;
 use App\Modules\Finance\Models\InvoicePayment;
+use App\Modules\Fleet\Models\VehicleBooking;
 use App\Modules\Rbac\Services\AuditLogger;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -515,5 +516,270 @@ final class InvoiceService
 
             return $locked->fresh();
         });
+    }
+
+    /**
+     * Create (or supersede & revise) and immediately issue an invoice for a Tour/Trek Booking.
+     */
+    public function syncAndIssueForBooking(User $officer, Booking $booking): Invoice
+    {
+        $booking->loadMissing(['tour', 'items']);
+
+        $priorInvoiceId = null;
+        $existingActive = Invoice::query()
+            ->where('booking_id', $booking->id)
+            ->where('status', '!=', Invoice::STATUS_VOID)
+            ->orderByDesc('id')
+            ->get();
+
+        foreach ($existingActive as $old) {
+            if ($priorInvoiceId === null) {
+                $priorInvoiceId = $old->id;
+            }
+            if ($old->isIssued()) {
+                $this->voidInvoice($officer, $old, 'Superseded by updated booking details.');
+            } else {
+                $old->forceFill([
+                    'status' => Invoice::STATUS_VOID,
+                    'voided_at' => now(),
+                    'voided_by' => $officer->id,
+                    'void_reason' => 'Superseded draft invoice.',
+                    'balance_due' => '0.00',
+                ])->save();
+            }
+        }
+
+        $currency = in_array(strtoupper((string) $booking->currency), ['PKR', 'USD'], true)
+            ? strtoupper((string) $booking->currency)
+            : 'PKR';
+
+        $itemRows = [];
+        $computedSubtotal = '0.00';
+
+        if ($booking->items->isNotEmpty()) {
+            foreach ($booking->items as $item) {
+                $unit = $item->is_included ? '0.00' : number_format((float) $item->unit_price, 2, '.', '');
+                $line = $item->is_included ? '0.00' : number_format((float) $item->line_total, 2, '.', '');
+                $computedSubtotal = bcadd($computedSubtotal, $line, 2);
+
+                $itemRows[] = [
+                    'item_type' => $item->item_type,
+                    'label' => $item->label,
+                    'charge_unit' => $item->charge_unit,
+                    'quantity' => max(1, (int) $item->quantity),
+                    'unit_price' => $unit,
+                    'line_total' => $line,
+                    'is_included' => (bool) $item->is_included,
+                ];
+            }
+        }
+
+        $bookingSubtotal = number_format((float) $booking->subtotal, 2, '.', '');
+        $bookingTotal = number_format((float) $booking->total_amount, 2, '.', '');
+
+        if ($itemRows === [] || bccomp($computedSubtotal, '0.00', 2) === 0) {
+            $subtotalToUse = bccomp($bookingSubtotal, '0.00', 2) > 0 ? $bookingSubtotal : $bookingTotal;
+            $guests = max(1, (int) $booking->guests_count);
+            $unitPrice = bcdiv($subtotalToUse, (string) $guests, 2);
+            $tourLabel = $booking->tour?->title ?? 'Custom Journey Package';
+            $tierSuffix = filled($booking->package_tier) ? ' — '.ucfirst((string) $booking->package_tier).' Tier' : '';
+
+            $itemRows = [[
+                'item_type' => $booking->tour?->isTrek() ? 'trek_package' : 'tour_package',
+                'label' => $tourLabel.$tierSuffix,
+                'charge_unit' => 'person',
+                'quantity' => $guests,
+                'unit_price' => $unitPrice,
+                'line_total' => $subtotalToUse,
+                'is_included' => false,
+            ]];
+            $subtotal = $subtotalToUse;
+        } else {
+            $subtotal = bccomp($bookingSubtotal, '0.00', 2) > 0 ? $bookingSubtotal : $computedSubtotal;
+        }
+
+        $discount = number_format(max(0, (float) $booking->discount_amount), 2, '.', '');
+        if (bccomp($discount, $subtotal, 2) > 0) {
+            $discount = $subtotal;
+        }
+
+        $taxable = bcsub($subtotal, $discount, 2);
+        $taxRate = number_format(max(0, (float) $booking->tax_rate_percent), 3, '.', '');
+        $taxTotal = bccomp($taxRate, '0.000', 3) > 0
+            ? bcdiv(bcmul($taxable, $taxRate, 4), '100', 2)
+            : number_format(max(0, (float) $booking->tax_amount), 2, '.', '');
+
+        $totalAmount = bccomp($bookingTotal, '0.00', 2) > 0 ? $bookingTotal : bcadd($taxable, $taxTotal, 2);
+        $invoiceType = $booking->booking_status === Booking::STATUS_CONFIRMED ? Invoice::TYPE_FINAL : Invoice::TYPE_PROFORMA;
+
+        $draft = DB::transaction(function () use (
+            $officer,
+            $booking,
+            $priorInvoiceId,
+            $invoiceType,
+            $currency,
+            $subtotal,
+            $discount,
+            $taxRate,
+            $taxTotal,
+            $totalAmount,
+            $itemRows,
+        ): Invoice {
+            $invoice = Invoice::query()->create([
+                'booking_id' => $booking->id,
+                'user_id' => $booking->user_id,
+                'invoice_type' => $invoiceType,
+                'status' => Invoice::STATUS_DRAFT,
+                'currency' => $currency,
+                'customer_name' => $booking->customer_name,
+                'customer_email' => $booking->customer_email,
+                'customer_phone' => $booking->customer_phone,
+                'subtotal' => $subtotal,
+                'discount_total' => $discount,
+                'tax_rate_percent' => $taxRate,
+                'tax_total' => $taxTotal,
+                'total_amount' => $totalAmount,
+                'credit_note_total' => '0.00',
+                'amount_paid' => '0.00',
+                'balance_due' => $totalAmount,
+                'due_date' => now()->addDays(7)->toDateString(),
+                'verification_token' => bin2hex(random_bytes(24)),
+                'revision_of_invoice_id' => $priorInvoiceId,
+                'payment_instructions' => 'Pay via official Precious Pakistan bank transfer. Include your invoice number as transfer reference.',
+                'is_sample_content' => (bool) $booking->is_sample_content,
+            ]);
+
+            foreach ($itemRows as $row) {
+                InvoiceItem::query()->create(array_merge(['invoice_id' => $invoice->id], $row));
+            }
+
+            InvoiceEvent::query()->create([
+                'invoice_id' => $invoice->id,
+                'actor_id' => $officer->id,
+                'event_type' => 'invoice.draft_created',
+                'summary' => "Draft {$invoiceType} invoice generated for booking {$booking->booking_reference} ({$currency} {$totalAmount})",
+            ]);
+
+            return $invoice;
+        });
+
+        return $this->issueInvoice($officer, $draft);
+    }
+
+    /**
+     * Create (or supersede & revise) and immediately issue an invoice for a Company Fleet Car Booking.
+     */
+    public function syncAndIssueForVehicleBooking(User $officer, VehicleBooking $vehicleBooking): Invoice
+    {
+        $vehicleBooking->loadMissing('vehicle');
+
+        $priorInvoiceId = null;
+        $existingActive = Invoice::query()
+            ->where('vehicle_booking_id', $vehicleBooking->id)
+            ->where('status', '!=', Invoice::STATUS_VOID)
+            ->orderByDesc('id')
+            ->get();
+
+        foreach ($existingActive as $old) {
+            if ($priorInvoiceId === null) {
+                $priorInvoiceId = $old->id;
+            }
+            if ($old->isIssued()) {
+                $this->voidInvoice($officer, $old, 'Superseded by updated vehicle booking details.');
+            } else {
+                $old->forceFill([
+                    'status' => Invoice::STATUS_VOID,
+                    'voided_at' => now(),
+                    'voided_by' => $officer->id,
+                    'void_reason' => 'Superseded draft invoice.',
+                    'balance_due' => '0.00',
+                ])->save();
+            }
+        }
+
+        $currency = in_array(strtoupper((string) $vehicleBooking->currency), ['PKR', 'USD'], true)
+            ? strtoupper((string) $vehicleBooking->currency)
+            : 'PKR';
+
+        $days = max(1, (int) $vehicleBooking->days_count);
+        $rawDaily = $currency === 'USD' ? $vehicleBooking->daily_rate_usd : $vehicleBooking->daily_rate_pkr;
+        $rawTotal = $currency === 'USD' ? $vehicleBooking->estimated_total_usd : $vehicleBooking->estimated_total_pkr;
+
+        if ($rawTotal === null && $rawDaily === null && $currency === 'USD') {
+            $currency = 'PKR';
+            $rawDaily = $vehicleBooking->daily_rate_pkr;
+            $rawTotal = $vehicleBooking->estimated_total_pkr;
+        }
+
+        $totalAmount = $rawTotal !== null
+            ? number_format((float) $rawTotal, 2, '.', '')
+            : ($rawDaily !== null ? bcmul(number_format((float) $rawDaily, 2, '.', ''), (string) $days, 2) : '0.00');
+
+        $dailyRate = $rawDaily !== null
+            ? number_format((float) $rawDaily, 2, '.', '')
+            : bcdiv($totalAmount, (string) $days, 2);
+
+        $fuelLabel = $vehicleBooking->fuel_mode === 'with_fuel' ? 'With Fuel' : 'Without Fuel';
+        $vehicleName = $vehicleBooking->vehicle?->name ?? 'Company Fleet Vehicle';
+        $invoiceType = $vehicleBooking->status === VehicleBooking::STATUS_CONFIRMED ? Invoice::TYPE_FINAL : Invoice::TYPE_PROFORMA;
+
+        $draft = DB::transaction(function () use (
+            $officer,
+            $vehicleBooking,
+            $priorInvoiceId,
+            $invoiceType,
+            $currency,
+            $days,
+            $dailyRate,
+            $totalAmount,
+            $vehicleName,
+            $fuelLabel,
+        ): Invoice {
+            $invoice = Invoice::query()->create([
+                'vehicle_booking_id' => $vehicleBooking->id,
+                'user_id' => $vehicleBooking->user_id,
+                'invoice_type' => $invoiceType,
+                'status' => Invoice::STATUS_DRAFT,
+                'currency' => $currency,
+                'customer_name' => $vehicleBooking->customer_name,
+                'customer_email' => $vehicleBooking->customer_email,
+                'customer_phone' => $vehicleBooking->customer_phone,
+                'subtotal' => $totalAmount,
+                'discount_total' => '0.00',
+                'tax_rate_percent' => '0.000',
+                'tax_total' => '0.00',
+                'total_amount' => $totalAmount,
+                'credit_note_total' => '0.00',
+                'amount_paid' => '0.00',
+                'balance_due' => $totalAmount,
+                'due_date' => now()->addDays(7)->toDateString(),
+                'verification_token' => bin2hex(random_bytes(24)),
+                'revision_of_invoice_id' => $priorInvoiceId,
+                'payment_instructions' => 'Pay via official Precious Pakistan bank transfer. Include your invoice number as transfer reference.',
+                'is_sample_content' => false,
+            ]);
+
+            InvoiceItem::query()->create([
+                'invoice_id' => $invoice->id,
+                'item_type' => 'vehicle_rental',
+                'label' => "{$vehicleName} ({$fuelLabel}, Driver Included — {$vehicleBooking->pickup_city})",
+                'charge_unit' => 'day',
+                'quantity' => $days,
+                'unit_price' => $dailyRate,
+                'line_total' => $totalAmount,
+                'is_included' => false,
+            ]);
+
+            InvoiceEvent::query()->create([
+                'invoice_id' => $invoice->id,
+                'actor_id' => $officer->id,
+                'event_type' => 'invoice.draft_created',
+                'summary' => "Draft {$invoiceType} invoice generated for car booking {$vehicleBooking->booking_reference} ({$currency} {$totalAmount})",
+            ]);
+
+            return $invoice;
+        });
+
+        return $this->issueInvoice($officer, $draft);
     }
 }

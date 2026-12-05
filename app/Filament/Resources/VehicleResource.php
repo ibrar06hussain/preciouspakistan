@@ -59,7 +59,9 @@ class VehicleResource extends Resource
                     TextInput::make('model_year')->numeric()->minValue(1995)->maxValue(2035),
                     TextInput::make('passenger_capacity')->numeric()->required()->minValue(1)->maxValue(60)->default(4),
                     TextInput::make('luggage_capacity')->numeric()->required()->minValue(0)->maxValue(60)->default(4),
-                    Select::make('transmission')->options(['automatic' => 'Automatic', 'manual' => 'Manual'])->default('automatic'),
+                    Select::make('transmission')->label('Transmission')->options(['automatic' => 'Automatic', 'manual' => 'Manual'])->default('automatic')->required(),
+                    Select::make('drivetrain')->label('Drivetrain / 4x4')->options(Vehicle::DRIVETRAINS)->default('4x4')->required(),
+                    Select::make('fuel_type')->label('Fuel Type')->options(Vehicle::FUEL_TYPES)->default('diesel')->required(),
                     Select::make('status')->options([
                         Vehicle::STATUS_ACTIVE => 'Active',
                         Vehicle::STATUS_MAINTENANCE => 'Maintenance',
@@ -177,6 +179,8 @@ class VehicleResource extends Resource
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('vehicle_type')->badge()->color('primary')->formatStateUsing(fn (string $state): string => Vehicle::TYPES[$state] ?? $state),
                 TextColumn::make('passenger_capacity')->label('Seats')->sortable(),
+                TextColumn::make('transmission')->badge()->color('gray')->formatStateUsing(fn (?string $state): string => ucfirst((string) $state)),
+                TextColumn::make('drivetrain')->label('Drive')->badge()->color('warning')->state(fn (Vehicle $record): string => $record->drivetrainLabel()),
                 TextColumn::make('registration_number')->label('Reg (Private)')->searchable()->toggleable(),
                 TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {
                     Vehicle::STATUS_ACTIVE => 'success',

@@ -41,6 +41,11 @@ Route::post('/tours/{slug}/booking-entry', [PublicTourController::class, 'submit
 Route::get('/hotels/{slug}', [PublicHotelInfoController::class, 'show'])->name('hotels.show');
 
 Route::get('/fleet', [PublicFleetController::class, 'index'])->name('fleet.index');
+Route::get('/fleet/bookings/{reference}/confirmation', [PublicFleetController::class, 'confirmation'])->name('fleet.book.confirmation');
+Route::get('/fleet/{slug}/book', [PublicFleetController::class, 'createBooking'])->name('fleet.book');
+Route::post('/fleet/{slug}/book', [PublicFleetController::class, 'storeBooking'])
+    ->middleware('throttle:cms-contact')
+    ->name('fleet.book.store');
 Route::get('/digital-nomads', [PublicNomadController::class, 'index'])->name('nomads.index');
 
 Route::get('/verify/invoice/{token}', [InvoicePublicController::class, 'verify'])->name('invoices.verify');

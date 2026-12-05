@@ -3,6 +3,7 @@
 namespace App\Modules\Booking\Models;
 
 use App\Models\User;
+use App\Modules\Finance\Models\Invoice;
 use App\Modules\Fleet\Models\VehicleReservation;
 use App\Modules\Hotels\Models\HotelAvailabilityVerification;
 use App\Modules\Tours\Models\Tour;
@@ -151,5 +152,10 @@ class Booking extends Model
     public function hotelVerifications(): HasMany
     {
         return $this->hasMany(HotelAvailabilityVerification::class, 'booking_id');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'booking_id')->orderByDesc('id');
     }
 }

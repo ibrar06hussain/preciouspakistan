@@ -49,9 +49,14 @@
                             <div class="p-4 space-y-2">
                                 <div class="flex items-center justify-between gap-2 text-xs text-slate-600">
                                     <span class="font-bold text-amber-600">{{ \App\Modules\Fleet\Models\Vehicle::TYPES[$vehicle->vehicle_type] ?? $vehicle->vehicle_type }}</span>
-                                    <span class="font-semibold">{{ $vehicle->passenger_capacity }} Seats</span>
+                                    <span class="font-semibold">{{ $vehicle->passenger_capacity }} Persons</span>
                                 </div>
                                 <h3 class="text-base font-bold text-emerald-950">{{ $vehicle->name }}</h3>
+                                <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                                    <span class="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-emerald-900">{{ ucfirst((string) $vehicle->transmission) }}</span>
+                                    <span class="rounded-md bg-amber-50 border border-amber-300 px-2 py-0.5 text-amber-900">{{ $vehicle->drivetrainLabel() }}</span>
+                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">{{ $vehicle->has_ac ? 'A/C' : 'Standard' }}</span>
+                                </div>
                                 <p class="text-xs text-slate-600 line-clamp-2">{{ $vehicle->summary }}</p>
                             </div>
                         </div>
@@ -59,7 +64,7 @@
                             <span class="font-extrabold text-emerald-950">
                                 {{ $rate?->with_fuel_rate_pkr ? 'PKR '.number_format((float) $rate->with_fuel_rate_pkr, 0).'/day' : 'Seasonal Rate' }}
                             </span>
-                            <a href="{{ route('fleet.index') }}" class="font-bold text-emerald-800 hover:text-amber-600 transition">Book &rarr;</a>
+                            <a href="{{ $vehicle->bookUrl() }}" class="rounded-lg bg-amber-600 hover:bg-amber-700 px-3 py-1.5 font-bold text-white transition">Book Now</a>
                         </div>
                     </div>
                 @endforeach

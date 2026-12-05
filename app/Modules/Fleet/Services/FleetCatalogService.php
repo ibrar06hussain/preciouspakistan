@@ -123,6 +123,12 @@ final class FleetCatalogService
                 'transmission' => in_array($data['transmission'] ?? $existing?->transmission ?? 'automatic', ['automatic', 'manual'], true)
                     ? ($data['transmission'] ?? $existing?->transmission ?? 'automatic')
                     : 'automatic',
+                'drivetrain' => array_key_exists((string) ($data['drivetrain'] ?? ''), Vehicle::DRIVETRAINS)
+                    ? (string) $data['drivetrain']
+                    : ($existing?->drivetrain ?? (in_array($type, ['suv_4x4', 'jeep_4x4', 'luxury_suv'], true) ? '4x4' : '2wd')),
+                'fuel_type' => array_key_exists((string) ($data['fuel_type'] ?? ''), Vehicle::FUEL_TYPES)
+                    ? (string) $data['fuel_type']
+                    : ($existing?->fuel_type ?? (in_array($type, ['suv_4x4', 'jeep_4x4', 'luxury_suv', 'grand_cabin', 'coaster'], true) ? 'diesel' : 'petrol')),
                 'has_ac' => (bool) ($data['has_ac'] ?? $existing?->has_ac ?? true),
                 'amenities' => is_array($data['amenities'] ?? null) ? array_values($data['amenities']) : ($existing?->amenities ?? []),
                 'routing_suitability' => is_array($data['routing_suitability'] ?? null) ? array_values($data['routing_suitability']) : ($existing?->routing_suitability ?? ['highway']),
