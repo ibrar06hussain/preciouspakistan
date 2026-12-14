@@ -1,3 +1,15 @@
+<IfModule mod_setenvif.c>
+    # Never gzip/deflate video streams so byte-range seeking and progressive playback work at full speed.
+    SetEnvIfNoCase Request_URI \.(?:mp4|m4v|webm|ogg|ogv|mov)$ no-gzip dont-vary
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(?:mp4|m4v|webm|ogg|ogv|mov)$">
+        Header set Accept-Ranges "bytes"
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

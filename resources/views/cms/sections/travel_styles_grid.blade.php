@@ -46,6 +46,9 @@
             :eyebrow="$config['eyebrow'] ?? 'Find Your Journey'"
             :title="$config['heading'] ?? 'Travel Style'"
             :subtitle="$config['subtitle'] ?? 'Choose how you want to experience Pakistan — from private scenic escapes to guided alpine treks.'"
+            :icon="$config['icon'] ?? null"
+            :icon-url="$config['icon_image_url'] ?? null"
+            :dark="$isDarkStyle"
             align="center"
         />
 
@@ -64,7 +67,18 @@
                     >
                     <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/40 to-transparent"></div>
                     <div class="relative z-10 flex h-full flex-col justify-end p-6">
-                        <span class="inline-block w-10 h-1 rounded-full bg-amber-600 mb-3 group-hover:w-16 transition-all"></span>
+                        @if (filled($item['icon'] ?? null) || filled($item['icon_image_url'] ?? null))
+                            <div class="mb-3">
+                                <x-ui.section-icon
+                                    :name="$item['icon'] ?? null"
+                                    :custom-url="$item['icon_image_url'] ?? null"
+                                    size="sm"
+                                    tone="dark"
+                                />
+                            </div>
+                        @else
+                            <span class="inline-block w-10 h-1 rounded-full bg-amber-600 mb-3 group-hover:w-16 transition-all"></span>
+                        @endif
                         <h3 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
                             {{ $item['title'] ?? '' }}
                         </h3>

@@ -84,14 +84,26 @@ final class ComponentRegistry
             'content_block' => [
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'content_block.icon_image_url'),
+                'media_type' => in_array($config['media_type'] ?? 'none', ['none', 'image', 'video'], true) ? ($config['media_type'] ?? 'none') : 'none',
+                'image_url' => $this->sanitizer->sanitizeMediaPath($config['image_url'] ?? null, 'content_block.image_url'),
+                'video_url' => $this->sanitizer->sanitizeVideoPath($config['video_url'] ?? null, 'content_block.video_url'),
+                'media_position' => in_array($config['media_position'] ?? 'right', ['right', 'left', 'top', 'background'], true) ? ($config['media_position'] ?? 'right') : 'right',
                 'body_html' => $this->sanitizer->sanitizeRichHtml((string) ($config['body_html'] ?? ''), 'body_html'),
                 'alignment' => in_array($config['alignment'] ?? 'left', ['left', 'center'], true) ? ($config['alignment'] ?? 'left') : 'left',
+                'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 80),
+                'cta_href' => $this->sanitizer->sanitizeUrl($config['cta_href'] ?? null, 'cta_href'),
+                'secondary_cta_label' => $this->sanitizer->sanitizePlainText($config['secondary_cta_label'] ?? null, 'secondary_cta_label', 80),
+                'secondary_cta_href' => $this->sanitizer->sanitizeUrl($config['secondary_cta_href'] ?? null, 'secondary_cta_href'),
             ],
 
             'cards_grid' => [
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'cards_grid.icon_image_url'),
                 'columns' => in_array((int) ($config['columns'] ?? 3), [2, 3, 4], true) ? (int) $config['columns'] : 3,
                 'cards' => $this->sanitizeCards($config['cards'] ?? []),
             ],
@@ -100,6 +112,8 @@ final class ComponentRegistry
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'image_gallery.icon_image_url'),
                 'images' => $this->sanitizeGalleryImages($config['images'] ?? []),
             ],
 
@@ -107,6 +121,9 @@ final class ComponentRegistry
                 'badge' => $this->sanitizer->sanitizePlainText($config['badge'] ?? null, 'badge', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'body' => $this->sanitizer->sanitizePlainText($config['body'] ?? null, 'body', 500),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'cta_banner.icon_image_url'),
+                'image_url' => $this->sanitizer->sanitizeMediaPath($config['image_url'] ?? null, 'cta_banner.image_url'),
                 'primary_cta_label' => $this->sanitizer->sanitizePlainText($config['primary_cta_label'] ?? null, 'primary_cta_label', 80),
                 'primary_cta_href' => $this->sanitizer->sanitizeUrl($config['primary_cta_href'] ?? null, 'primary_cta_href'),
                 'secondary_cta_label' => $this->sanitizer->sanitizePlainText($config['secondary_cta_label'] ?? null, 'secondary_cta_label', 80),
@@ -116,6 +133,8 @@ final class ComponentRegistry
             'testimonials' => [
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'testimonials.icon_image_url'),
                 'items' => $this->sanitizeTestimonials($config['items'] ?? []),
             ],
 
@@ -123,6 +142,8 @@ final class ComponentRegistry
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'accordion_faq.icon_image_url'),
                 'items' => $this->sanitizeFaqItems($config['items'] ?? []),
             ],
 
@@ -153,6 +174,8 @@ final class ComponentRegistry
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'tours_carousel.icon_image_url'),
                 'items' => $this->sanitizeTourItems($config['items'] ?? []),
             ],
 
@@ -160,6 +183,8 @@ final class ComponentRegistry
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'featured_tours_grid.icon_image_url'),
                 'limit' => max(4, min(12, (int) ($config['limit'] ?? 8))),
                 'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 80),
                 'cta_href' => $this->sanitizer->sanitizeUrl($config['cta_href'] ?? '/tours', 'cta_href'),
@@ -169,6 +194,8 @@ final class ComponentRegistry
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'popular_treks_grid.icon_image_url'),
                 'limit' => max(4, min(8, (int) ($config['limit'] ?? 4))),
                 'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 80),
                 'cta_href' => $this->sanitizer->sanitizeUrl($config['cta_href'] ?? '/easy-to-moderate', 'cta_href'),
@@ -178,28 +205,38 @@ final class ComponentRegistry
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
-                'stories' => is_array($config['stories'] ?? null) ? array_values($config['stories']) : [],
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'stories_guides.icon_image_url'),
+                'stories' => $this->sanitizeStories($config['stories'] ?? []),
             ],
 
             'awards_strip' => [
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
-                'items' => is_array($config['items'] ?? null) ? array_values($config['items']) : [],
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'awards_strip.icon_image_url'),
+                'items' => $this->sanitizeAwards($config['items'] ?? []),
             ],
 
             'travel_styles_grid' => [
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
-                'styles' => is_array($config['styles'] ?? null) ? array_values($config['styles']) : [],
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'travel_styles_grid.icon_image_url'),
+                'styles' => $this->sanitizeTravelStyles($config['styles'] ?? []),
             ],
 
             'offers_newsletter' => [
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'badge' => $this->sanitizer->sanitizePlainText($config['badge'] ?? null, 'badge', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'image_caption' => $this->sanitizer->sanitizePlainText($config['image_caption'] ?? null, 'image_caption', 180),
                 'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 60),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'offers_newsletter.icon_image_url'),
                 'image_url' => $this->sanitizer->sanitizeMediaPath($config['image_url'] ?? null, 'offers_newsletter.image_url'),
             ],
 
@@ -207,6 +244,8 @@ final class ComponentRegistry
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'destination_grid.icon_image_url'),
                 'regions' => $this->sanitizeRegions($config['regions'] ?? []),
             ],
 
@@ -214,6 +253,8 @@ final class ComponentRegistry
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'vehicles_carousel.icon_image_url'),
                 'driver_note' => $this->sanitizer->sanitizePlainText(
                     $config['driver_note'] ?? 'Professional company driver is always included in every vehicle rate.',
                     'driver_note',
@@ -241,12 +282,17 @@ final class ComponentRegistry
             'social_icons' => [
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 140),
                 'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 300),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'social_icons.icon_image_url'),
                 'links' => $this->sanitizeSocialLinks($config['links'] ?? []),
             ],
 
             'seo_block' => [
                 'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
                 'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'seo_block.icon_image_url'),
+                'image_url' => $this->sanitizer->sanitizeMediaPath($config['image_url'] ?? null, 'seo_block.image_url'),
                 'body_html' => $this->sanitizer->sanitizeRichHtml((string) ($config['body_html'] ?? ''), 'body_html'),
             ],
 
@@ -370,8 +416,11 @@ final class ComponentRegistry
                 'badge' => $this->sanitizer->sanitizePlainText($item['badge'] ?? null, 'card.badge', 60),
                 'title' => $this->sanitizer->sanitizePlainText($item['title'] ?? null, 'card.title', 140),
                 'body' => $this->sanitizer->sanitizePlainText($item['body'] ?? null, 'card.body', 400),
-                'cta_label' => $this->sanitizer->sanitizePlainText($item['cta_label'] ?? null, 'card.cta_label', 60),
-                'cta_href' => $this->sanitizer->sanitizeUrl($item['cta_href'] ?? null, 'card.cta_href'),
+                'icon' => $this->sanitizeIconName($item['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($item['icon_image_url'] ?? null, 'card.icon_image_url'),
+                'image_url' => $this->sanitizer->sanitizeMediaPath($item['image_url'] ?? null, 'card.image_url'),
+                'cta_label' => $this->sanitizer->sanitizePlainText($item['cta_label'] ?? $item['link_label'] ?? null, 'card.cta_label', 60),
+                'cta_href' => $this->sanitizer->sanitizeUrl($item['cta_href'] ?? $item['link_href'] ?? null, 'card.cta_href'),
                 'is_sample' => (bool) ($item['is_sample'] ?? false),
             ];
         }
@@ -393,8 +442,16 @@ final class ComponentRegistry
             if (!is_array($item)) {
                 continue;
             }
+            $videoUrl = $this->sanitizer->sanitizeVideoPath($item['video_url'] ?? null, 'gallery.video_url');
+            $imageUrl = $this->sanitizer->sanitizeMediaPath($item['url'] ?? null, 'gallery.url');
+            $mediaType = ($item['media_type'] ?? '') === 'video' || ($videoUrl !== '' && $imageUrl === '')
+                ? 'video'
+                : 'image';
+
             $out[] = [
-                'url' => $this->sanitizer->sanitizeMediaPath($item['url'] ?? null, 'gallery.url'),
+                'media_type' => $mediaType,
+                'url' => $imageUrl,
+                'video_url' => $mediaType === 'video' ? $videoUrl : '',
                 'alt' => $this->sanitizer->sanitizePlainText($item['alt'] ?? null, 'gallery.alt', 180),
                 'caption' => $this->sanitizer->sanitizePlainText($item['caption'] ?? null, 'gallery.caption', 220),
                 'is_sample' => (bool) ($item['is_sample'] ?? true),
@@ -423,6 +480,8 @@ final class ComponentRegistry
                 'author_name' => $this->sanitizer->sanitizePlainText($item['author_name'] ?? null, 'testimonial.author_name', 100),
                 'author_origin' => $this->sanitizer->sanitizePlainText($item['author_origin'] ?? null, 'testimonial.author_origin', 100),
                 'trip_context' => $this->sanitizer->sanitizePlainText($item['trip_context'] ?? null, 'testimonial.trip_context', 120),
+                'avatar_url' => $this->sanitizer->sanitizeMediaPath($item['avatar_url'] ?? null, 'testimonial.avatar_url'),
+                'rating' => max(1, min(5, (int) ($item['rating'] ?? 5))),
                 'is_sample' => (bool) ($item['is_sample'] ?? true),
             ];
         }
@@ -619,9 +678,110 @@ final class ComponentRegistry
                 'platform' => $platform,
                 'label' => $this->sanitizer->sanitizePlainText($item['label'] ?? ucfirst($platform), 'social.label', 60),
                 'url' => $url,
+                'icon' => $this->sanitizeIconName($item['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($item['icon_image_url'] ?? null, 'social.icon_image_url'),
             ];
         }
 
         return $out;
+    }
+
+    /**
+     * @return list<array<string, string>>
+     */
+    private function sanitizeAwards(mixed $items): array
+    {
+        if (!is_array($items)) {
+            return [];
+        }
+
+        $out = [];
+        foreach (array_slice(array_values($items), 0, 12) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $title = $this->sanitizer->sanitizePlainText($item['title'] ?? null, 'award.title', 120);
+            if ($title === '') {
+                continue;
+            }
+            $out[] = [
+                'title' => $title,
+                'subtitle' => $this->sanitizer->sanitizePlainText($item['subtitle'] ?? null, 'award.subtitle', 180),
+                'icon' => $this->sanitizeIconName($item['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($item['icon_image_url'] ?? null, 'award.icon_image_url'),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return list<array<string, string>>
+     */
+    private function sanitizeStories(mixed $items): array
+    {
+        if (!is_array($items)) {
+            return [];
+        }
+
+        $out = [];
+        foreach (array_slice(array_values($items), 0, 12) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $title = $this->sanitizer->sanitizePlainText($item['title'] ?? null, 'story.title', 180);
+            if ($title === '') {
+                continue;
+            }
+            $out[] = [
+                'category' => $this->sanitizer->sanitizePlainText($item['category'] ?? null, 'story.category', 60),
+                'title' => $title,
+                'excerpt' => $this->sanitizer->sanitizePlainText($item['excerpt'] ?? null, 'story.excerpt', 320),
+                'image' => $this->sanitizer->sanitizeMediaPath($item['image'] ?? null, 'story.image'),
+                'href' => $this->sanitizer->sanitizeUrl($item['href'] ?? '/tours', 'story.href'),
+                'icon' => $this->sanitizeIconName($item['icon'] ?? null),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function sanitizeTravelStyles(mixed $items): array
+    {
+        if (!is_array($items)) {
+            return [];
+        }
+
+        $out = [];
+        foreach (array_slice(array_values($items), 0, 12) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $title = $this->sanitizer->sanitizePlainText($item['title'] ?? null, 'style.title', 120);
+            if ($title === '') {
+                continue;
+            }
+            $out[] = [
+                'title' => $title,
+                'tagline' => $this->sanitizer->sanitizePlainText($item['tagline'] ?? null, 'style.tagline', 220),
+                'href' => $this->sanitizer->sanitizeUrl($item['href'] ?? '/tours', 'style.href'),
+                'image' => $this->sanitizer->sanitizeMediaPath($item['image'] ?? null, 'style.image'),
+                'icon' => $this->sanitizeIconName($item['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($item['icon_image_url'] ?? null, 'style.icon_image_url'),
+                'featured' => (bool) ($item['featured'] ?? false),
+            ];
+        }
+
+        return $out;
+    }
+
+    private function sanitizeIconName(mixed $value): string
+    {
+        $key = is_string($value) ? trim($value) : '';
+
+        return SectionIconRegistry::isValid($key) ? $key : '';
     }
 }

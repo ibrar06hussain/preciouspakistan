@@ -4,6 +4,9 @@
             :eyebrow="$config['eyebrow'] ?? null"
             :title="$config['heading'] ?? 'Frequently Asked Questions'"
             :subtitle="$config['subtitle'] ?? null"
+            :icon="$config['icon'] ?? null"
+            :icon-url="$config['icon_image_url'] ?? null"
+            :dark="$isDarkStyle"
         />
 
         <div class="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">

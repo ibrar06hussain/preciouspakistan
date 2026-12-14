@@ -25,6 +25,7 @@
     $mobileMenu = ! empty($cmsMenus['mobile']) ? $cmsMenus['mobile'] : $headerMenu;
     $footerPrimaryMenu = ! empty($cmsMenus['footer_primary']) ? $cmsMenus['footer_primary'] : $headerMenu;
     $footerLegalMenu = ! empty($cmsMenus['footer_legal']) ? $cmsMenus['footer_legal'] : [];
+    $isTransparentHeader = trim($__env->yieldContent('transparent_header')) === '1';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -37,6 +38,9 @@
     <meta name="theme-color" content="#284830">
     <link rel="manifest" href="/manifest.webmanifest">
     @stack('head_meta')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
@@ -46,6 +50,15 @@
         Skip to main content
     </a>
 
+    @if ($isTransparentHeader)
+        <div
+            x-data="{ scrolled: false }"
+            x-init="scrolled = window.scrollY > 40"
+            @scroll.window="scrolled = window.scrollY > 40"
+            class="fixed inset-x-0 top-0 z-40"
+        >
+    @endif
+
     @if ($announcementEnabled && filled($announcementText))
         <div class="{{ $colorPreset['announcement_bg'] }} text-xs sm:text-sm">
             <div class="mx-auto max-w-7xl px-4 py-2 text-center sm:px-6 lg:px-8">
@@ -54,18 +67,32 @@
         </div>
     @endif
 
-    <header class="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
-        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header
+        @if ($isTransparentHeader)
+            :class="scrolled ? 'bg-emerald-950/92 backdrop-blur-md border-b border-white/10 shadow-lg' : 'bg-gradient-to-b from-black/55 via-black/25 to-transparent border-b border-transparent'"
+            class="transition-all duration-300"
+        @else
+            class="sticky top-0 z-40 bg-emerald-950/95 backdrop-blur-md border-b border-amber-600/25 shadow-sm transition-all duration-300"
+        @endif
+    >
+        <div
+            @if ($isTransparentHeader)
+                :class="scrolled ? 'h-16' : 'h-20'"
+                class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 transition-all duration-300"
+            @else
+                class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+            @endif
+        >
             <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
                 @if (filled($brandLogoUrl))
-                    <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }} logo" class="h-11 sm:h-12 w-auto max-w-[195px] object-contain">
+                    <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }} logo" class="h-11 sm:h-12 w-auto max-w-[205px] object-contain drop-shadow-[0_1px_4px_rgba(255,255,255,0.28)]">
                 @else
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $colorPreset['primary_bg'] }} text-white font-bold tracking-tight shadow-xs" aria-hidden="true">
                         PP
                     </span>
                     <span class="flex flex-col">
-                        <span class="text-base font-bold tracking-tight text-slate-900 leading-tight">{{ $brandName }}</span>
-                        <span class="hidden sm:block text-[11px] font-medium text-emerald-800 leading-tight">{{ $tagline ?: 'Discover Beyond Limits!' }}</span>
+                        <span class="text-base font-bold tracking-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] leading-tight">{{ $brandName }}</span>
+                        <span class="hidden sm:block text-[11px] font-medium text-amber-300 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] leading-tight">{{ $tagline ?: 'Discover Beyond Limits!' }}</span>
                     </span>
                 @endif
             </a>
@@ -81,7 +108,7 @@
                             href="{{ $item['url'] ?? '#' }}"
                             target="{{ $item['target'] ?? '_self' }}"
                             @if (($item['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
-                            class="text-sm font-semibold text-slate-700 hover:text-emerald-800 transition-colors {{ $visClass }}"
+                            class="font-nav text-[13px] font-semibold uppercase tracking-[0.08em] text-white hover:text-amber-400 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200 {{ $visClass }}"
                         >
                             {{ $item['label'] ?? '' }}
                         </a>
@@ -98,7 +125,7 @@
                                     target="{{ $item['target'] ?? '_self' }}"
                                     @if (($item['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
                                     @click="if (($el.getAttribute('href') || '#') === '#') { $event.preventDefault(); open = !open; }"
-                                    class="text-sm font-semibold text-slate-700 hover:text-emerald-800 transition-colors py-2"
+                                    class="font-nav text-[13px] font-semibold uppercase tracking-[0.08em] text-white hover:text-amber-400 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200 py-2"
                                 >
                                     {{ $item['label'] ?? '' }}
                                 </a>
@@ -106,7 +133,7 @@
                                     type="button"
                                     @click="open = !open"
                                     aria-label="Toggle {{ $item['label'] ?? '' }} submenu"
-                                    class="text-slate-500 hover:text-emerald-800 p-0.5"
+                                    class="text-white/85 hover:text-amber-400 p-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors"
                                 >
                                     <svg class="h-3.5 w-3.5 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -221,17 +248,27 @@
             <div class="hidden md:flex items-center gap-3">
                 @auth
                     @if (auth()->user()->isStaff() && auth()->user()->hasVerifiedEmail() && auth()->user()->hasStaffRole())
-                        <x-ui.button href="/admin" variant="secondary" size="sm">Admin Portal</x-ui.button>
+                        <a href="/admin" class="font-nav inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-emerald-800 hover:border-emerald-800 px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200">
+                            Admin Portal
+                        </a>
                     @elseif (auth()->user()->isCustomer())
-                        <x-ui.button href="{{ route('customer.dashboard') }}" variant="outline" size="sm">My Dashboard</x-ui.button>
+                        <a href="{{ route('customer.dashboard') }}" class="font-nav inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-emerald-800 hover:border-emerald-800 px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200">
+                            My Dashboard
+                        </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <x-ui.button type="submit" variant="ghost" size="sm">Sign Out</x-ui.button>
+                        <button type="submit" class="font-nav inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:text-amber-400 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors cursor-pointer">
+                            Sign Out
+                        </button>
                     </form>
                 @else
-                    <x-ui.button href="{{ route('login') }}" variant="ghost" size="sm">Sign In</x-ui.button>
-                    <x-ui.button href="{{ route('register') }}" variant="accent" size="sm">Plan Your Trip</x-ui.button>
+                    <a href="{{ route('login') }}" class="font-nav inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:text-amber-400 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors cursor-pointer">
+                        Sign In
+                    </a>
+                    <a href="{{ route('register') }}" class="font-nav inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-amber-600 hover:border-amber-600 px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200">
+                        Plan Your Trip
+                    </a>
                 @endauth
             </div>
 
@@ -241,7 +278,7 @@
                 aria-expanded="false"
                 aria-controls="mobile-navigation-drawer"
                 aria-label="Toggle navigation menu"
-                class="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 text-slate-800 hover:bg-slate-100"
+                class="md:hidden inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-emerald-800 hover:border-emerald-800 p-2 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors"
             >
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -252,7 +289,7 @@
         <nav
             id="mobile-navigation-drawer"
             aria-label="Mobile navigation"
-            class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg"
+            class="hidden md:hidden border-t border-white/10 bg-emerald-950/95 backdrop-blur-lg px-4 py-4 space-y-3 shadow-2xl text-white"
         >
             <div class="space-y-1">
                 @foreach ($mobileMenu as $item)
@@ -264,7 +301,7 @@
                             href="{{ $item['url'] ?? '#' }}"
                             target="{{ $item['target'] ?? '_self' }}"
                             @if (($item['target'] ?? '_self') === '_blank') rel="noopener noreferrer" @endif
-                            class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-900"
+                            class="font-nav block rounded-lg px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-emerald-800/70 hover:text-amber-300 transition-colors"
                         >
                             {{ $item['label'] ?? '' }}
                         </a>
@@ -275,15 +312,15 @@
                                     href="{{ $item['url'] ?? '#' }}"
                                     target="{{ $item['target'] ?? '_self' }}"
                                     @click="if (($el.getAttribute('href') || '#') === '#') { $event.preventDefault(); open = !open; }"
-                                    class="flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-900"
+                                    class="font-nav flex-1 rounded-lg px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-emerald-800/70 hover:text-amber-300 transition-colors"
                                 >
                                     {{ $item['label'] ?? '' }}
                                 </a>
-                                <button type="button" @click="open = !open" class="px-3 py-2 text-slate-500">
+                                <button type="button" @click="open = !open" class="px-3 py-2 text-emerald-200 hover:text-amber-300">
                                     <span x-text="open ? '−' : '+'">+</span>
                                 </button>
                             </div>
-                            <div x-show="open" x-cloak class="pl-4 space-y-1 border-l-2 border-emerald-100 ml-3 mb-2">
+                            <div x-show="open" x-cloak class="pl-4 space-y-1 border-l-2 border-emerald-800 ml-3 mb-2">
                                 @foreach ($children as $child)
                                     @php
                                         $grandChildren = is_array($child['children'] ?? null) ? $child['children'] : [];
@@ -292,7 +329,7 @@
                                         <a
                                             href="{{ $child['url'] ?? '#' }}"
                                             target="{{ $child['target'] ?? '_self' }}"
-                                            class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50"
+                                            class="block rounded-lg px-3 py-2 text-sm font-medium text-emerald-100/90 hover:bg-emerald-800/60 hover:text-white transition-colors"
                                         >
                                             {{ $child['label'] ?? '' }}
                                         </a>
@@ -302,20 +339,20 @@
                                                 <a
                                                     href="{{ $child['url'] ?? '#' }}"
                                                     @click="if (($el.getAttribute('href') || '#') === '#') { $event.preventDefault(); subOpen = !subOpen; }"
-                                                    class="flex-1 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50"
+                                                    class="flex-1 rounded-lg px-3 py-2 text-sm font-medium text-emerald-100/90 hover:bg-emerald-800/60 hover:text-white transition-colors"
                                                 >
                                                     {{ $child['label'] ?? '' }}
                                                 </a>
-                                                <button type="button" @click="subOpen = !subOpen" class="px-3 py-1.5 text-slate-500 text-xs">
+                                                <button type="button" @click="subOpen = !subOpen" class="px-3 py-1.5 text-emerald-200 hover:text-amber-300 text-xs">
                                                     <span x-text="subOpen ? '−' : '+'">+</span>
                                                 </button>
                                             </div>
-                                            <div x-show="subOpen" x-cloak class="pl-4 space-y-1 border-l border-slate-200 ml-3">
+                                            <div x-show="subOpen" x-cloak class="pl-4 space-y-1 border-l border-emerald-800 ml-3">
                                                 @foreach ($grandChildren as $gc)
                                                     <a
                                                         href="{{ $gc['url'] ?? '#' }}"
                                                         target="{{ $gc['target'] ?? '_self' }}"
-                                                        class="block rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-900"
+                                                        class="block rounded-lg px-3 py-1.5 text-xs font-medium text-emerald-100/80 hover:bg-emerald-800/60 hover:text-white transition-colors"
                                                     >
                                                         {{ $gc['label'] ?? '' }}
                                                     </a>
@@ -330,24 +367,37 @@
                 @endforeach
             </div>
 
-            <div class="border-t border-slate-200 pt-3 flex flex-col gap-2">
+            <div class="border-t border-emerald-800 pt-3 flex flex-col gap-2">
                 @auth
                     @if (auth()->user()->isStaff() && auth()->user()->hasVerifiedEmail() && auth()->user()->hasStaffRole())
-                        <x-ui.button href="/admin" variant="secondary" class="w-full">Admin Portal</x-ui.button>
+                        <a href="/admin" class="font-nav w-full inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-emerald-800 hover:border-emerald-800 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors">
+                            Admin Portal
+                        </a>
                     @elseif (auth()->user()->isCustomer())
-                        <x-ui.button href="{{ route('customer.dashboard') }}" variant="outline" class="w-full">My Dashboard</x-ui.button>
+                        <a href="{{ route('customer.dashboard') }}" class="font-nav w-full inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-emerald-800 hover:border-emerald-800 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors">
+                            My Dashboard
+                        </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <x-ui.button type="submit" variant="ghost" class="w-full">Sign Out</x-ui.button>
+                        <button type="submit" class="font-nav w-full inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-emerald-800/60 hover:text-amber-300 transition-colors cursor-pointer">
+                            Sign Out
+                        </button>
                     </form>
                 @else
-                    <x-ui.button href="{{ route('login') }}" variant="outline" class="w-full">Sign In</x-ui.button>
-                    <x-ui.button href="{{ route('register') }}" variant="accent" class="w-full">Create Traveler Account</x-ui.button>
+                    <a href="{{ route('login') }}" class="font-nav w-full inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-emerald-800 hover:border-emerald-800 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors">
+                        Sign In
+                    </a>
+                    <a href="{{ route('register') }}" class="font-nav w-full inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-amber-600 hover:border-amber-600 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors">
+                        Create Traveler Account
+                    </a>
                 @endauth
             </div>
         </nav>
     </header>
+    @if ($isTransparentHeader)
+        </div>
+    @endif
 
     <main id="main-content" class="flex-1">
         @yield('content')
@@ -359,9 +409,7 @@
                 <div class="space-y-4 md:col-span-2">
                     <div class="flex items-center gap-3">
                         @if (filled($brandLogoUrl))
-                            <span class="inline-flex items-center rounded-xl bg-white px-3 py-1.5 shadow-sm">
-                                <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }} logo" class="h-9 w-auto max-w-[165px] object-contain">
-                            </span>
+                            <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }} logo" class="h-11 w-auto max-w-[190px] object-contain drop-shadow-[0_1px_4px_rgba(255,255,255,0.22)]">
                         @else
                             <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-600 text-white font-bold text-sm" aria-hidden="true">PP</span>
                             <span class="text-lg font-bold text-white">{{ $brandName }}</span>

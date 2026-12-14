@@ -16,6 +16,9 @@
                 :eyebrow="$config['eyebrow'] ?? 'Company-Managed Fleet'"
                 :title="$config['heading'] ?? 'Tour Vehicles with Included Drivers'"
                 :subtitle="$config['subtitle'] ?? null"
+                :icon="$config['icon'] ?? null"
+                :icon-url="$config['icon_image_url'] ?? null"
+                :dark="$isDarkStyle"
             />
             <div class="flex items-center gap-3">
                 <x-ui.badge tone="amber">Driver Always Included</x-ui.badge>

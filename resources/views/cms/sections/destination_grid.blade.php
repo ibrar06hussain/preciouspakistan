@@ -14,6 +14,9 @@
                 :eyebrow="$eyebrow"
                 :title="$heading"
                 :subtitle="$subtitle"
+                :icon="$config['icon'] ?? null"
+                :icon-url="$config['icon_image_url'] ?? null"
+                :dark="$isDarkStyle"
             />
             <div class="flex items-center gap-3">
                 <x-ui.badge tone="amber">All 7 Regions</x-ui.badge>

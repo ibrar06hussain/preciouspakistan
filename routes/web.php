@@ -73,9 +73,25 @@ Route::get('/storage/{path}', function (string $path) {
         abort(404);
     }
 
-    return response()->file($fullPath, [
-        'Cache-Control' => 'public, max-age=31536000',
-    ]);
+    $headers = [
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+        'Accept-Ranges' => 'bytes',
+    ];
+
+    $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+    $explicitMime = match ($ext) {
+        'mp4', 'm4v' => 'video/mp4',
+        'webm' => 'video/webm',
+        'mov' => 'video/quicktime',
+        'ogg', 'ogv' => 'video/ogg',
+        default => null,
+    };
+
+    if ($explicitMime !== null) {
+        $headers['Content-Type'] = $explicitMime;
+    }
+
+    return response()->file($fullPath, $headers);
 })->where('path', '.*')->name('storage.fallback');
 
 Route::middleware(['auth', 'active', 'can:cms.view'])

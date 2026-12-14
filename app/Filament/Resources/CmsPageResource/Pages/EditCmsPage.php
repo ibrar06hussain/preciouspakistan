@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CmsPageResource\Pages;
 
+use App\Filament\Forms\Support\CmsSectionSchema;
 use App\Filament\Resources\CmsPageResource;
 use App\Models\User;
 use App\Modules\Cms\Models\CmsPage;
@@ -159,7 +160,7 @@ class EditCmsPage extends EditRecord
             'is_visible' => (bool) $section->is_visible,
             'device_visibility' => $section->device_visibility,
             'style_preset' => $section->style_preset,
-            'config' => $section->config ?? [],
+            'config' => CmsSectionSchema::normalizeConfigForForm($section->config ?? []),
             'config_json' => json_encode($section->config ?? [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
         ])->all() ?? [];
 

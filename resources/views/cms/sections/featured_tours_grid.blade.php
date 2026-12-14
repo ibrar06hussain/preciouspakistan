@@ -35,6 +35,9 @@
                 :eyebrow="$eyebrow"
                 :title="$heading"
                 :subtitle="$subtitle"
+                :icon="$config['icon'] ?? null"
+                :icon-url="$config['icon_image_url'] ?? null"
+                :dark="$isDarkStyle"
             />
             <div class="flex items-center gap-3">
                 <x-ui.badge tone="amber">Deluxe &bull; Luxury &bull; Premium</x-ui.badge>

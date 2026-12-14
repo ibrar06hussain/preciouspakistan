@@ -13,11 +13,35 @@
             ->get();
     }
 
-    $tourCategories = \App\Modules\Tours\Models\Tour::CATEGORIES;
+    $tourCategories = \App\Modules\Tours\Models\Tour::TOUR_ONLY_CATEGORIES;
+    $trekGrades = \App\Modules\Tours\Models\Tour::TREK_GRADES;
+    $vehicleDrivetrains = \App\Modules\Fleet\Models\Vehicle::DRIVETRAINS;
+
+    $firstSlide = $slides[0] ?? null;
+    $firstMediaType = is_array($firstSlide) && ($firstSlide['media_type'] ?? 'image') === 'video' && filled($firstSlide['video_url'] ?? null)
+        ? 'video'
+        : 'image';
+    $firstDesktopUrl = is_array($firstSlide)
+        ? \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($firstSlide['image_url'] ?? null, '/images/hero/hunza-karakoram.svg')
+        : null;
+    $firstVideoUrl = $firstMediaType === 'video' && is_array($firstSlide)
+        ? \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($firstSlide['video_url'] ?? null)
+        : null;
 @endphp
 
+@if ($firstDesktopUrl || $firstVideoUrl)
+    @push('head_meta')
+        @if ($firstDesktopUrl)
+            <link rel="preload" as="image" href="{{ $firstDesktopUrl }}" fetchpriority="high">
+        @endif
+        @if ($firstVideoUrl)
+            <link rel="preload" as="video" href="{{ $firstVideoUrl }}" type="video/mp4">
+        @endif
+    @endpush
+@endif
+
 <section
-    class="relative overflow-hidden {{ $slides === [] ? $heroClass : 'bg-emerald-950' }} text-white"
+    class="relative overflow-visible {{ $slides === [] ? $heroClass : 'bg-emerald-950' }} text-white min-h-[100svh] w-full flex flex-col justify-between"
     x-data="{
         slides: @js($slides),
         activeSlide: 0,
@@ -29,9 +53,6 @@
         selectedRegion: '',
         selectedDestination: '',
         selectedLabel: '',
-        fleetLocationOpen: false,
-        fleetLocationLabel: '',
-        fleetDestination: '',
         init() {
             if (this.slides.length > 1) {
                 this.timer = setInterval(() => {
@@ -75,372 +96,467 @@
     @mouseenter="paused = true"
     @mouseleave="paused = false"
 >
-    {{-- Background Crossfade Slideshow (Device-Aware Desktop 16:9 vs Mobile 4:5) --}}
-    @if ($slides !== [])
-        <div class="absolute inset-0 z-0" aria-hidden="true">
-            @foreach ($slides as $idx => $slide)
-                @php
-                    $mediaType = ($slide['media_type'] ?? 'image') === 'video' && filled($slide['video_url'] ?? null) ? 'video' : 'image';
-                    $slideDesktop = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['image_url'] ?? null, '/images/hero/hunza-karakoram.svg');
-                    $slideMobile = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['mobile_image_url'] ?? null, $slideDesktop);
-                    $slideVideo = $mediaType === 'video' ? \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['video_url'] ?? null) : null;
-                    $trimStart = max(0.0, (float) ($slide['trim_start'] ?? 0));
-                    $trimEnd = isset($slide['trim_end']) && (float) $slide['trim_end'] > $trimStart ? (float) $slide['trim_end'] : null;
-                    $muteAudio = array_key_exists('mute_audio', $slide) ? (bool) $slide['mute_audio'] : true;
-                    $volumePct = $muteAudio ? 0 : max(0, min(100, (int) ($slide['volume'] ?? 70)));
-                    $videoFrag = ($trimStart > 0 || $trimEnd !== null)
-                        ? '#t=' . $trimStart . ($trimEnd !== null ? ',' . $trimEnd : '')
-                        : '';
-                @endphp
-                <div
-                    x-show="activeSlide === {{ $idx }}"
-                    x-transition:enter="transition-opacity ease-out duration-700"
-                    x-transition:enter-start="opacity-0"
-                    x-transition:enter-end="opacity-100"
-                    x-transition:leave="transition-opacity ease-in duration-700"
-                    x-transition:leave-start="opacity-100"
-                    x-transition:leave-end="opacity-0"
-                    class="absolute inset-0"
-                >
-                    @if ($mediaType === 'video' && $slideVideo)
-                        <video
-                            src="{{ $slideVideo }}{{ $videoFrag }}"
-                            poster="{{ $slideDesktop }}"
-                            autoplay
-                            playsinline
-                            preload="{{ $idx === 0 ? 'metadata' : 'none' }}"
-                            @if ($muteAudio) muted @endif
-                            @if ($trimEnd === null && $trimStart <= 0) loop @endif
-                            x-init="
-                                const vid = $el;
-                                const tStart = {{ $trimStart }};
-                                const tEnd = {{ $trimEnd !== null ? $trimEnd : 'null' }};
-                                const isMuted = {{ $muteAudio ? 'true' : 'false' }};
-                                const vol = {{ number_format($volumePct / 100, 2, '.', '') }};
-                                vid.muted = isMuted;
-                                vid.volume = isMuted ? 0 : vol;
-                                vid.addEventListener('loadedmetadata', () => {
-                                    if (tStart > 0 && vid.currentTime < tStart) vid.currentTime = tStart;
-                                });
-                                vid.addEventListener('timeupdate', () => {
-                                    if (tEnd !== null && vid.currentTime >= tEnd) {
-                                        vid.currentTime = tStart;
-                                        vid.play().catch(() => {});
-                                    }
-                                });
-                                vid.addEventListener('ended', () => {
-                                    vid.currentTime = tStart;
-                                    vid.play().catch(() => {});
-                                });
-                                $watch('activeSlide', (val) => {
-                                    if (val === {{ $idx }}) {
-                                        vid.play().catch(() => {});
-                                    } else {
-                                        vid.pause();
-                                    }
-                                });
-                            "
-                            class="w-full h-full object-cover"
-                        ></video>
-                    @else
-                        <picture class="block w-full h-full">
-                            <source media="(max-width: 767px)" srcset="{{ $slideMobile }}">
-                            <source media="(min-width: 768px)" srcset="{{ $slideDesktop }}">
-                            <img src="{{ $slideDesktop }}" alt="{{ $slide['location_badge'] ?? 'Precious Pakistan' }}" class="w-full h-full object-cover" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}">
-                        </picture>
-                    @endif
-                </div>
-            @endforeach
-            <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/75 via-emerald-950/55 to-emerald-950/85"></div>
-        </div>
-    @endif
-
-    <div class="relative z-10 mx-auto max-w-7xl px-4 {{ $showSearchBar ? 'pt-14 pb-20 sm:pt-20 sm:pb-24' : 'py-16 sm:py-24' }} sm:px-6 lg:px-8">
-        <div class="{{ $showSearchBar ? 'mx-auto max-w-4xl text-center' : 'max-w-3xl' }} space-y-5">
-            @if (filled($config['badge'] ?? null))
-                <div class="{{ $showSearchBar ? 'flex justify-center' : '' }}">
-                    <x-ui.badge tone="dark">{{ $config['badge'] }}</x-ui.badge>
-                </div>
-            @endif
-
-            <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08] drop-shadow-sm">
-                {{ $config['heading'] ?? 'Precious Pakistan' }}
-            </h1>
-
-            @if (filled($config['subheading'] ?? null))
-                <p class="text-base leading-relaxed text-emerald-50/95 sm:text-xl {{ $showSearchBar ? 'mx-auto max-w-2xl' : '' }}">
-                    {{ $config['subheading'] }}
-                </p>
-            @endif
-
-            {{-- Active Slide Location Caption Pill --}}
-            @if ($slides !== [])
-                <div class="{{ $showSearchBar ? 'flex justify-center' : '' }} pt-1">
-                    <template x-if="slides[activeSlide] && slides[activeSlide].location_badge">
-                        <span class="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3.5 py-1 text-xs font-medium text-emerald-100">
-                            <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-                            <span x-text="slides[activeSlide].location_badge"></span>
-                            <span x-show="slides[activeSlide].caption" class="hidden sm:inline text-white/75" x-text="'— ' + slides[activeSlide].caption"></span>
-                        </span>
-                    </template>
-                </div>
-            @endif
-
-            {{-- Floating Multi-Service Search Bar (Tours + Company Fleet Cars Rental) --}}
-            @if ($showSearchBar)
-                <div class="pt-4 text-left">
-                    {{-- Service Tabs (Tours | Cars Rental — NO standalone hotels per business rules) --}}
-                    <div class="flex items-center justify-center gap-2 mb-3" role="tablist" aria-label="Search service type">
-                        <button
-                            type="button"
-                            role="tab"
-                            :aria-selected="searchTab === 'tours'"
-                            @click="searchTab = 'tours'"
-                            :class="searchTab === 'tours' ? 'bg-white text-emerald-900 shadow-md' : 'bg-white/15 text-white hover:bg-white/25 backdrop-blur-sm'"
-                            class="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition cursor-pointer"
-                        >
-                            <span>Tours &amp; Treks</span>
-                        </button>
-                        <button
-                            type="button"
-                            role="tab"
-                            :aria-selected="searchTab === 'fleet'"
-                            @click="searchTab = 'fleet'"
-                            :class="searchTab === 'fleet' ? 'bg-white text-emerald-900 shadow-md' : 'bg-white/15 text-white hover:bg-white/25 backdrop-blur-sm'"
-                            class="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition cursor-pointer"
-                        >
-                            <span>Cars Rental</span>
-                            <span class="hidden sm:inline text-[11px] font-semibold opacity-75">(Driver Included)</span>
-                        </button>
-                    </div>
-
-                    {{-- TOURS SEARCH FORM --}}
-                    <form
-                        x-show="searchTab === 'tours'"
-                        method="GET"
-                        action="{{ route('tours.index') }}"
-                        class="rounded-2xl lg:rounded-full bg-white text-slate-900 shadow-2xl border border-slate-200/80 p-3 lg:p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 lg:gap-0 items-center"
+        {{-- Background Crossfade Slideshow (Device-Aware Desktop 16:9 vs Mobile 4:5) --}}
+        @if ($slides !== [])
+            <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+                @foreach ($slides as $idx => $slide)
+                    @php
+                        $mediaType = ($slide['media_type'] ?? 'image') === 'video' && filled($slide['video_url'] ?? null) ? 'video' : 'image';
+                        $slideDesktop = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['image_url'] ?? null, '/images/hero/hunza-karakoram.svg');
+                        $slideMobile = \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['mobile_image_url'] ?? null, $slideDesktop);
+                        $slideVideo = $mediaType === 'video' ? \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($slide['video_url'] ?? null) : null;
+                        $trimStart = max(0.0, (float) ($slide['trim_start'] ?? 0));
+                        $trimEnd = isset($slide['trim_end']) && (float) $slide['trim_end'] > $trimStart ? (float) $slide['trim_end'] : null;
+                        $muteAudio = array_key_exists('mute_audio', $slide) ? (bool) $slide['mute_audio'] : true;
+                        $volumePct = $muteAudio ? 0 : max(0, min(100, (int) ($slide['volume'] ?? 70)));
+                        $videoFrag = ($trimStart > 0 || $trimEnd !== null)
+                            ? '#t=' . $trimStart . ($trimEnd !== null ? ',' . $trimEnd : '')
+                            : '';
+                    @endphp
+                    <div
+                        x-show="activeSlide === {{ $idx }}"
+                        x-transition:enter="transition-opacity ease-out duration-700"
+                        x-transition:enter-start="opacity-0"
+                        x-transition:enter-end="opacity-100"
+                        x-transition:leave="transition-opacity ease-in duration-700"
+                        x-transition:leave-start="opacity-100"
+                        x-transition:leave-end="opacity-0"
+                        class="absolute inset-0"
                     >
-                        <input type="hidden" name="region" :value="selectedRegion">
-                        <input type="hidden" name="destination" :value="selectedDestination">
-
-                        {{-- Location Dropdown --}}
-                        <div class="relative lg:col-span-4 px-3 py-1.5 lg:border-r lg:border-slate-200" @click.outside="locationOpen = false">
-                            <label for="hero-tour-location" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800">Location</label>
-                            <div class="flex items-center gap-1">
-                                <input
-                                    id="hero-tour-location"
-                                    type="text"
-                                    name="q"
-                                    autocomplete="off"
-                                    x-model="locationQuery"
-                                    @focus="locationOpen = true"
-                                    @input="selectedRegion = ''; selectedDestination = ''; locationOpen = true"
-                                    placeholder="Where are you going? (Hunza, Skardu, Swat...)"
-                                    class="w-full border-0 bg-transparent p-0 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:ring-0 focus:outline-none"
-                                >
-                                <button type="button" x-show="locationQuery.length > 0" @click="clearLocation()" class="text-xs text-slate-400 hover:text-slate-700 px-1" aria-label="Clear location">&times;</button>
+                        @if ($mediaType === 'video' && $slideVideo)
+                            <div x-data="{ videoReady: false }" class="relative w-full h-full">
+                                <picture class="block w-full h-full">
+                                    <source media="(max-width: 767px)" srcset="{{ $slideMobile }}">
+                                    <source media="(min-width: 768px)" srcset="{{ $slideDesktop }}">
+                                    <img
+                                        src="{{ $slideDesktop }}"
+                                        alt="{{ $slide['location_badge'] ?? 'Precious Pakistan' }}"
+                                        class="w-full h-full object-cover object-center"
+                                        loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
+                                        fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}"
+                                    >
+                                </picture>
+                                <video
+                                    src="{{ $slideVideo }}{{ $videoFrag }}"
+                                    poster="{{ $slideDesktop }}"
+                                    autoplay
+                                    playsinline
+                                    webkit-playsinline
+                                    preload="{{ $idx === 0 ? 'auto' : 'none' }}"
+                                    @if ($muteAudio) muted @endif
+                                    @if ($trimEnd === null && $trimStart <= 0) loop @endif
+                                    @loadeddata="videoReady = true"
+                                    @playing="videoReady = true"
+                                    :class="videoReady ? 'opacity-100' : 'opacity-0'"
+                                    x-init="
+                                        const vid = $el;
+                                        const tStart = {{ $trimStart }};
+                                        const tEnd = {{ $trimEnd !== null ? $trimEnd : 'null' }};
+                                        const isMuted = {{ $muteAudio ? 'true' : 'false' }};
+                                        const vol = {{ number_format($volumePct / 100, 2, '.', '') }};
+                                        vid.muted = isMuted;
+                                        vid.volume = isMuted ? 0 : vol;
+                                        if (vid.readyState >= 2) { videoReady = true; }
+                                        vid.addEventListener('loadedmetadata', () => {
+                                            if (tStart > 0 && vid.currentTime < tStart) vid.currentTime = tStart;
+                                        });
+                                        vid.addEventListener('timeupdate', () => {
+                                            if (tEnd !== null && vid.currentTime >= tEnd) {
+                                                vid.currentTime = tStart;
+                                                vid.play().catch(() => {});
+                                            }
+                                        });
+                                        vid.addEventListener('ended', () => {
+                                            vid.currentTime = tStart;
+                                            vid.play().catch(() => {});
+                                        });
+                                        if ({{ $idx }} === 0 && vid.paused) {
+                                            vid.play().catch(() => {});
+                                        }
+                                        $watch('activeSlide', (val) => {
+                                            if (val === {{ $idx }}) {
+                                                vid.play().catch(() => {});
+                                            } else {
+                                                vid.pause();
+                                            }
+                                        });
+                                    "
+                                    class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300"
+                                ></video>
                             </div>
+                        @else
+                            <picture class="block w-full h-full">
+                                <source media="(max-width: 767px)" srcset="{{ $slideMobile }}">
+                                <source media="(min-width: 768px)" srcset="{{ $slideDesktop }}">
+                                <img
+                                    src="{{ $slideDesktop }}"
+                                    alt="{{ $slide['location_badge'] ?? 'Precious Pakistan' }}"
+                                    class="w-full h-full object-cover object-center"
+                                    loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
+                                    fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}"
+                                >
+                            </picture>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
 
-                            {{-- Hierarchical Pakistan Region > Destination Picker --}}
-                            <div
-                                x-show="locationOpen"
-                                x-transition
-                                class="absolute left-0 top-full mt-3 z-50 w-full sm:w-80 max-h-72 overflow-y-auto rounded-2xl bg-white shadow-xl border border-slate-200 p-2 text-sm"
-                                style="display: none;"
+        {{-- Clean Minimalist Center Hero Block --}}
+        <div class="relative z-10 flex-1 flex items-center mx-auto w-full max-w-7xl px-4 {{ $showSearchBar ? 'pt-28 pb-8 sm:pt-36 sm:pb-12' : 'pt-28 pb-20 sm:pt-36 sm:pb-28' }} sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-4xl text-center space-y-5">
+                <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.1] drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">
+                    {{ $config['heading'] ?? 'Precious Pakistan' }}
+                </h1>
+
+                @if (filled($config['subheading'] ?? null))
+                    <p class="text-base leading-relaxed text-white sm:text-xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] mx-auto max-w-2xl">
+                        {{ $config['subheading'] }}
+                    </p>
+                @endif
+
+                @if (! $showSearchBar && (filled($config['primary_cta_label'] ?? null) || filled($config['secondary_cta_label'] ?? null)))
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                        @if (filled($config['primary_cta_label'] ?? null) && filled($config['primary_cta_href'] ?? null))
+                            <a href="{{ $config['primary_cta_href'] }}" class="inline-flex items-center justify-center gap-2 rounded-md border-2 border-[oklch(0.73_0.16_88.41)] bg-transparent hover:bg-amber-600 hover:border-amber-600 px-6 py-3 text-base font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200">
+                                {{ $config['primary_cta_label'] }}
+                            </a>
+                        @endif
+                        @if (filled($config['secondary_cta_label'] ?? null) && filled($config['secondary_cta_href'] ?? null))
+                            <a href="{{ $config['secondary_cta_href'] }}" class="inline-flex items-center justify-center gap-2 rounded-md border-2 border-[oklch(0.73_0.16_88.41)] bg-transparent hover:bg-emerald-800 hover:border-emerald-800 px-6 py-3 text-base font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200">
+                                {{ $config['secondary_cta_label'] }}
+                            </a>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- Slider Prev / Next Arrows --}}
+        @if (count($slides) > 1)
+            <button
+                type="button"
+                @click="prevSlide()"
+                aria-label="Previous hero slide"
+                class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-md bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-emerald-800 hover:border-emerald-800 transition-colors duration-200 cursor-pointer"
+            >
+                &larr;
+            </button>
+            <button
+                type="button"
+                @click="nextSlide()"
+                aria-label="Next hero slide"
+                class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-md bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-emerald-800 hover:border-emerald-800 transition-colors duration-200 cursor-pointer"
+            >
+                &rarr;
+            </button>
+        @endif
+
+        {{-- Bottom-Anchored Transparent 3-Tab Search Bar --}}
+        @if ($showSearchBar)
+            <div class="relative z-20 mx-auto w-full max-w-5xl px-4 pb-8 pt-2 sm:px-6 lg:px-8 sm:pb-10 space-y-3">
+                {{-- 3 Service Tabs: Tours | Treks | Car Rentals --}}
+                <div class="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Search service type">
+                    <button
+                        type="button"
+                        role="tab"
+                        :aria-selected="searchTab === 'tours'"
+                        @click="searchTab = 'tours'"
+                        :class="searchTab === 'tours' ? 'bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-amber-600 hover:border-amber-600 ring-1 ring-amber-500/70' : 'bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-emerald-800 hover:border-emerald-800'"
+                        class="inline-flex items-center gap-2 rounded-md px-5 py-2 text-sm font-bold drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200 cursor-pointer"
+                    >
+                        <span x-show="searchTab === 'tours'" class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                        <span>Tours</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        :aria-selected="searchTab === 'treks'"
+                        @click="searchTab = 'treks'"
+                        :class="searchTab === 'treks' ? 'bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-amber-600 hover:border-amber-600 ring-1 ring-amber-500/70' : 'bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-emerald-800 hover:border-emerald-800'"
+                        class="inline-flex items-center gap-2 rounded-md px-5 py-2 text-sm font-bold drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200 cursor-pointer"
+                    >
+                        <span x-show="searchTab === 'treks'" class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                        <span>Treks</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        :aria-selected="searchTab === 'fleet'"
+                        @click="searchTab = 'fleet'"
+                        :class="searchTab === 'fleet' ? 'bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-amber-600 hover:border-amber-600 ring-1 ring-amber-500/70' : 'bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-emerald-800 hover:border-emerald-800'"
+                        class="inline-flex items-center gap-2 rounded-md px-5 py-2 text-sm font-bold drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200 cursor-pointer"
+                    >
+                        <span x-show="searchTab === 'fleet'" class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                        <span>Car Rentals</span>
+                    </button>
+                </div>
+
+                {{-- FORM 1: TOURS SEARCH --}}
+                <form
+                    x-show="searchTab === 'tours'"
+                    method="GET"
+                    action="{{ route('tours.index') }}"
+                    class="rounded-md bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white p-3 lg:p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 lg:gap-0 items-center text-left"
+                >
+                    <input type="hidden" name="region" :value="selectedRegion">
+                    <input type="hidden" name="destination" :value="selectedDestination">
+
+                    {{-- Location Dropdown --}}
+                    <div class="relative lg:col-span-4 px-3 py-1.5 lg:border-r lg:border-[oklch(0.73_0.16_88.41)]" @click.outside="locationOpen = false">
+                        <label for="hero-tour-location" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Location</label>
+                        <div class="flex items-center gap-1">
+                            <input
+                                id="hero-tour-location"
+                                type="text"
+                                name="q"
+                                autocomplete="off"
+                                x-model="locationQuery"
+                                @focus="locationOpen = true"
+                                @input="selectedRegion = ''; selectedDestination = ''; locationOpen = true"
+                                placeholder="Where are you going? (Hunza, Skardu...)"
+                                class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none"
                             >
-                                @foreach ($searchRegions as $region)
+                            <button type="button" x-show="locationQuery.length > 0" @click="clearLocation()" class="text-xs text-white hover:text-amber-400 px-1 cursor-pointer drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]" aria-label="Clear location">&times;</button>
+                        </div>
+
+                        {{-- Hierarchical Pakistan Region > Destination Picker --}}
+                        <div
+                            x-show="locationOpen"
+                            x-transition
+                            class="absolute left-0 top-full mt-3 z-50 w-full sm:w-80 max-h-72 overflow-y-auto rounded-md bg-zinc-900/95 backdrop-blur-md text-white shadow-2xl border border-[oklch(0.73_0.16_88.41)] p-2 text-sm"
+                            style="display: none;"
+                        >
+                            @foreach ($searchRegions as $region)
+                                <button
+                                    type="button"
+                                    @click="selectRegion('{{ $region->slug }}', '{{ addslashes($region->name) }}')"
+                                    class="w-full text-left px-3 py-1.5 rounded font-bold text-white hover:bg-emerald-800 flex items-center justify-between cursor-pointer"
+                                >
+                                    <span>{{ $region->name }}</span>
+                                    <span class="text-[10px] uppercase tracking-wider text-amber-400">Region</span>
+                                </button>
+                                @foreach ($region->destinations as $dest)
                                     <button
                                         type="button"
-                                        @click="selectRegion('{{ $region->slug }}', '{{ addslashes($region->name) }}')"
-                                        class="w-full text-left px-3 py-1.5 rounded-lg font-bold text-emerald-900 hover:bg-emerald-50 flex items-center justify-between"
+                                        @click="selectDestination('{{ $dest->slug }}', '{{ addslashes($dest->name) }}')"
+                                        class="w-full text-left pl-6 pr-3 py-1.5 rounded text-white/95 hover:bg-amber-600/80 flex items-center gap-2 cursor-pointer"
                                     >
-                                        <span>{{ $region->name }}</span>
-                                        <span class="text-[10px] uppercase tracking-wider text-emerald-700">Region</span>
+                                        <span class="text-amber-400">&bull;</span>
+                                        <span>{{ $dest->name }}</span>
                                     </button>
-                                    @foreach ($region->destinations as $dest)
-                                        <button
-                                            type="button"
-                                            @click="selectDestination('{{ $dest->slug }}', '{{ addslashes($dest->name) }}')"
-                                            class="w-full text-left pl-6 pr-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 flex items-center gap-2"
-                                        >
-                                            <span class="text-emerald-600">&bull;</span>
-                                            <span>{{ $dest->name }}</span>
-                                        </button>
-                                    @endforeach
                                 @endforeach
-                            </div>
+                            @endforeach
                         </div>
+                    </div>
 
-                        {{-- Travel Date --}}
-                        <div class="lg:col-span-2 px-3 py-1.5 lg:border-r lg:border-slate-200">
-                            <label for="hero-tour-date" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800">Date</label>
-                            <input
-                                id="hero-tour-date"
-                                type="date"
-                                name="start_date"
-                                min="{{ now()->toDateString() }}"
-                                class="w-full border-0 bg-transparent p-0 text-sm font-medium text-slate-800 focus:ring-0 focus:outline-none"
-                            >
-                        </div>
+                    {{-- Travel Date --}}
+                    <div class="lg:col-span-2 px-3 py-1.5 lg:border-r lg:border-[oklch(0.73_0.16_88.41)]">
+                        <label for="hero-tour-date" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Date</label>
+                        <input
+                            id="hero-tour-date"
+                            type="date"
+                            name="start_date"
+                            min="{{ now()->toDateString() }}"
+                            class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none"
+                        >
+                    </div>
 
-                        {{-- Travel Style / Category --}}
-                        <div class="lg:col-span-2 px-3 py-1.5 lg:border-r lg:border-slate-200">
-                            <label for="hero-tour-category" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800">Travel Style</label>
-                            <select
-                                id="hero-tour-category"
-                                name="category"
-                                class="w-full border-0 bg-transparent p-0 text-sm font-medium text-slate-800 focus:ring-0 focus:outline-none"
-                            >
-                                <option value="">All Styles</option>
-                                @foreach ($tourCategories as $catKey => $catLabel)
-                                    <option value="{{ $catKey }}">{{ $catLabel }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                    {{-- Travel Style / Category --}}
+                    <div class="lg:col-span-2 px-3 py-1.5 lg:border-r lg:border-[oklch(0.73_0.16_88.41)]">
+                        <label for="hero-tour-category" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Travel Style</label>
+                        <select
+                            id="hero-tour-category"
+                            name="category"
+                            class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none"
+                        >
+                            <option value="" class="bg-zinc-900 text-white">All Tours</option>
+                            @foreach ($tourCategories as $catKey => $catLabel)
+                                <option value="{{ $catKey }}" class="bg-zinc-900 text-white">{{ $catLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                        {{-- Guests --}}
-                        <div class="lg:col-span-2 px-3 py-1.5">
-                            <label for="hero-tour-guests" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800">Guests</label>
-                            <select
-                                id="hero-tour-guests"
-                                name="guests"
-                                class="w-full border-0 bg-transparent p-0 text-sm font-medium text-slate-800 focus:ring-0 focus:outline-none"
-                            >
-                                <option value="">Any Group Size</option>
-                                @foreach ([1, 2, 3, 4, 6, 8, 10, 14] as $g)
-                                    <option value="{{ $g }}">{{ $g }} {{ $g === 1 ? 'Traveler' : 'Travelers' }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                    {{-- Guests --}}
+                    <div class="lg:col-span-2 px-3 py-1.5">
+                        <label for="hero-tour-guests" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Guests</label>
+                        <select
+                            id="hero-tour-guests"
+                            name="guests"
+                            class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none"
+                        >
+                            <option value="" class="bg-zinc-900 text-white">Any Group Size</option>
+                            @foreach ([1, 2, 3, 4, 6, 8, 10, 14] as $g)
+                                <option value="{{ $g }}" class="bg-zinc-900 text-white">{{ $g }} {{ $g === 1 ? 'Traveler' : 'Travelers' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                        {{-- Search CTA --}}
-                        <div class="lg:col-span-2 sm:col-span-2 lg:pl-2">
-                            <button
-                                type="submit"
-                                class="w-full rounded-xl lg:rounded-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm px-6 py-3.5 shadow-md transition cursor-pointer"
-                            >
-                                Search Tours
-                            </button>
-                        </div>
-                    </form>
+                    {{-- Search Tours CTA --}}
+                    <div class="lg:col-span-2 sm:col-span-2 lg:pl-2">
+                        <button
+                            type="submit"
+                            class="w-full rounded-md bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-amber-600 hover:border-amber-600 hover:text-white font-bold text-sm px-6 py-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200 cursor-pointer"
+                        >
+                            Search Tours
+                        </button>
+                    </div>
+                </form>
 
-                    {{-- CARS RENTAL (COMPANY FLEET) SEARCH FORM --}}
-                    <form
-                        x-show="searchTab === 'fleet'"
-                        style="display: none;"
-                        method="GET"
-                        action="{{ route('fleet.index') }}"
-                        class="rounded-2xl lg:rounded-full bg-white text-slate-900 shadow-2xl border border-slate-200/80 p-3 lg:p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 lg:gap-0 items-center"
-                    >
-                        {{-- Route / Destination --}}
-                        <div class="lg:col-span-3 px-3 py-1.5 lg:border-r lg:border-slate-200">
-                            <label for="hero-fleet-dest" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800">Route / Region</label>
-                            <select id="hero-fleet-dest" name="route" class="w-full border-0 bg-transparent p-0 text-sm font-medium text-slate-800 focus:ring-0 focus:outline-none">
-                                <option value="">All Pakistan Routes</option>
-                                <option value="northern_highways">Karakoram / Hunza / Skardu</option>
-                                <option value="high_altitude_4x4">Deosai / Fairy Meadows / Chitral 4x4</option>
-                                <option value="city_intercity">Islamabad / Lahore / Swat Highway</option>
-                            </select>
-                        </div>
+                {{-- FORM 2: TREKS SEARCH --}}
+                <form
+                    x-show="searchTab === 'treks'"
+                    style="display: none;"
+                    method="GET"
+                    action="{{ route('treks.index') }}"
+                    class="rounded-md bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white p-3 lg:p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 lg:gap-0 items-center text-left"
+                >
+                    {{-- Trek Keyword --}}
+                    <div class="lg:col-span-4 px-3 py-1.5 lg:border-r lg:border-[oklch(0.73_0.16_88.41)]">
+                        <label for="hero-trek-q" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Trek / Peak</label>
+                        <input
+                            id="hero-trek-q"
+                            type="text"
+                            name="q"
+                            autocomplete="off"
+                            placeholder="K2, Rakaposhi, Patundas, Karomber..."
+                            class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none"
+                        >
+                    </div>
 
-                        {{-- Pickup Date --}}
-                        <div class="lg:col-span-2 px-3 py-1.5 lg:border-r lg:border-slate-200">
-                            <label for="hero-fleet-start" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800">Pick-up Date</label>
-                            <input id="hero-fleet-start" type="date" name="start_date" min="{{ now()->toDateString() }}" class="w-full border-0 bg-transparent p-0 text-sm font-medium text-slate-800 focus:ring-0 focus:outline-none">
-                        </div>
+                    {{-- Region --}}
+                    <div class="lg:col-span-3 px-3 py-1.5 lg:border-r lg:border-[oklch(0.73_0.16_88.41)]">
+                        <label for="hero-trek-region" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Region</label>
+                        <select
+                            id="hero-trek-region"
+                            name="region"
+                            class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none"
+                        >
+                            <option value="" class="bg-zinc-900 text-white">All Mountain Regions</option>
+                            @foreach ($searchRegions as $region)
+                                <option value="{{ $region->slug }}" class="bg-zinc-900 text-white">{{ $region->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                        {{-- Fuel Plan --}}
-                        <div class="lg:col-span-3 px-3 py-1.5 lg:border-r lg:border-slate-200">
-                            <label for="hero-fleet-fuel" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800">Fuel Option (Driver Included)</label>
-                            <select id="hero-fleet-fuel" name="fuel_mode" class="w-full border-0 bg-transparent p-0 text-sm font-medium text-slate-800 focus:ring-0 focus:outline-none">
-                                <option value="with_fuel">With Fuel + Driver Included</option>
-                                <option value="without_fuel">Without Fuel + Driver Included</option>
-                            </select>
-                        </div>
+                    {{-- Trek Grade --}}
+                    <div class="lg:col-span-3 px-3 py-1.5">
+                        <label for="hero-trek-grade" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Trek Grade</label>
+                        <select
+                            id="hero-trek-grade"
+                            name="grade"
+                            class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none"
+                        >
+                            <option value="" class="bg-zinc-900 text-white">All Trek Grades</option>
+                            @foreach ($trekGrades as $gKey => $gLabel)
+                                <option value="{{ $gKey }}" class="bg-zinc-900 text-white">{{ $gLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                        {{-- Passengers --}}
-                        <div class="lg:col-span-2 px-3 py-1.5">
-                            <label for="hero-fleet-passengers" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800">Passengers</label>
-                            <select id="hero-fleet-passengers" name="passengers" class="w-full border-0 bg-transparent p-0 text-sm font-medium text-slate-800 focus:ring-0 focus:outline-none">
-                                <option value="">Any Capacity</option>
-                                @foreach ([2, 4, 6, 10, 14] as $p)
-                                    <option value="{{ $p }}">{{ $p }}+ Seats</option>
-                                @endforeach
-                            </select>
-                        </div>
+                    {{-- Search Treks CTA --}}
+                    <div class="lg:col-span-2 sm:col-span-2 lg:pl-2">
+                        <button
+                            type="submit"
+                            class="w-full rounded-md bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-amber-600 hover:border-amber-600 hover:text-white font-bold text-sm px-6 py-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200 cursor-pointer"
+                        >
+                            Search Treks
+                        </button>
+                    </div>
+                </form>
 
-                        {{-- Search Fleet CTA --}}
-                        <div class="lg:col-span-2 sm:col-span-2 lg:pl-2">
-                            <button
-                                type="submit"
-                                class="w-full rounded-xl lg:rounded-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm px-6 py-3.5 shadow-md transition cursor-pointer"
-                            >
-                                Search Cars
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            @endif
+                {{-- FORM 3: CAR RENTALS (COMPANY FLEET) SEARCH --}}
+                <form
+                    x-show="searchTab === 'fleet'"
+                    style="display: none;"
+                    method="GET"
+                    action="{{ route('fleet.index') }}"
+                    class="rounded-md bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white p-3 lg:p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 lg:gap-0 items-center text-left"
+                >
+                    {{-- Route / Destination --}}
+                    <div class="lg:col-span-3 px-3 py-1.5 lg:border-r lg:border-[oklch(0.73_0.16_88.41)]">
+                        <label for="hero-fleet-dest" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Route / Region</label>
+                        <select id="hero-fleet-dest" name="route" class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none">
+                            <option value="" class="bg-zinc-900 text-white">All Pakistan Routes</option>
+                            <option value="karakoram" class="bg-zinc-900 text-white">Karakoram / Hunza / Skardu</option>
+                            <option value="high_altitude_4x4" class="bg-zinc-900 text-white">Deosai / Fairy Meadows / 4x4</option>
+                            <option value="highway" class="bg-zinc-900 text-white">Islamabad / Lahore / Swat</option>
+                        </select>
+                    </div>
 
-            {{-- Secondary / Action CTAs --}}
-            @if (! $showSearchBar || filled($config['primary_cta_label'] ?? null))
-                <div class="flex flex-wrap items-center {{ $showSearchBar ? 'justify-center' : '' }} gap-3 pt-2">
-                    @if (filled($config['primary_cta_label'] ?? null) && filled($config['primary_cta_href'] ?? null))
-                        <x-ui.button href="{{ $config['primary_cta_href'] }}" variant="accent" size="lg">
-                            {{ $config['primary_cta_label'] }}
-                        </x-ui.button>
-                    @endif
-                    @if (filled($config['secondary_cta_label'] ?? null) && filled($config['secondary_cta_href'] ?? null))
-                        <x-ui.button href="{{ $config['secondary_cta_href'] }}" variant="outline-light" size="lg">
-                            {{ $config['secondary_cta_label'] }}
-                        </x-ui.button>
-                    @endif
-                </div>
-            @endif
+                    {{-- Transmission --}}
+                    <div class="lg:col-span-2 px-3 py-1.5 lg:border-r lg:border-[oklch(0.73_0.16_88.41)]">
+                        <label for="hero-fleet-transmission" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Transmission</label>
+                        <select id="hero-fleet-transmission" name="transmission" class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none">
+                            <option value="" class="bg-zinc-900 text-white">Auto &amp; Manual</option>
+                            <option value="automatic" class="bg-zinc-900 text-white">Automatic</option>
+                            <option value="manual" class="bg-zinc-900 text-white">Manual</option>
+                        </select>
+                    </div>
 
-            @if (! empty($config['stats']))
-                <dl class="grid grid-cols-2 gap-4 pt-6 border-t border-white/15 sm:grid-cols-3 {{ $showSearchBar ? 'text-center' : '' }}">
-                    @foreach ($config['stats'] as $stat)
-                        <div>
-                            <dt class="text-xs font-medium uppercase tracking-wider text-amber-300">{{ $stat['label'] ?? '' }}</dt>
-                            <dd class="mt-1 text-lg font-bold text-white">{{ $stat['value'] ?? '' }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-            @endif
-        </div>
-    </div>
+                    {{-- Drive / 4x4 --}}
+                    <div class="lg:col-span-3 px-3 py-1.5 lg:border-r lg:border-[oklch(0.73_0.16_88.41)]">
+                        <label for="hero-fleet-drivetrain" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Drive / 4x4</label>
+                        <select id="hero-fleet-drivetrain" name="drivetrain" class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none">
+                            <option value="" class="bg-zinc-900 text-white">All Drivetrains</option>
+                            @foreach ($vehicleDrivetrains as $dKey => $dLabel)
+                                <option value="{{ $dKey }}" class="bg-zinc-900 text-white">{{ $dLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-    {{-- Slider Prev / Next Arrows & Pagination Dots --}}
-    @if (count($slides) > 1)
-        <button
-            type="button"
-            @click="prevSlide()"
-            aria-label="Previous hero slide"
-            class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full bg-black/35 hover:bg-black/60 text-white backdrop-blur-sm border border-white/20 transition cursor-pointer"
-        >
-            &larr;
-        </button>
-        <button
-            type="button"
-            @click="nextSlide()"
-            aria-label="Next hero slide"
-            class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full bg-black/35 hover:bg-black/60 text-white backdrop-blur-sm border border-white/20 transition cursor-pointer"
-        >
-            &rarr;
-        </button>
+                    {{-- Passengers --}}
+                    <div class="lg:col-span-2 px-3 py-1.5">
+                        <label for="hero-fleet-passengers" class="block text-[11px] font-bold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">Passengers</label>
+                        <select id="hero-fleet-passengers" name="passengers" class="w-full border-0 bg-transparent p-0 text-sm font-semibold text-white placeholder:text-white/90 [color-scheme:dark] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] focus:ring-0 focus:outline-none">
+                            <option value="" class="bg-zinc-900 text-white">Any Capacity</option>
+                            @foreach ([2, 4, 6, 8, 12, 20] as $p)
+                                <option value="{{ $p }}" class="bg-zinc-900 text-white">{{ $p }}+ Persons</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-        <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2" role="tablist" aria-label="Hero slides">
-            @foreach ($slides as $idx => $slide)
-                <button
-                    type="button"
-                    @click="activeSlide = {{ $idx }}"
-                    :class="activeSlide === {{ $idx }} ? 'w-8 bg-amber-400' : 'w-2.5 bg-white/50 hover:bg-white/80'"
-                    class="h-2.5 rounded-full transition-all duration-300 cursor-pointer"
-                    aria-label="Go to slide {{ $idx + 1 }}"
-                ></button>
-            @endforeach
-        </div>
-    @endif
+                    {{-- Search Cars CTA --}}
+                    <div class="lg:col-span-2 sm:col-span-2 lg:pl-2">
+                        <button
+                            type="submit"
+                            class="w-full rounded-md bg-transparent border-2 border-[oklch(0.73_0.16_88.41)] text-white hover:bg-amber-600 hover:border-amber-600 hover:text-white font-bold text-sm px-6 py-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200 cursor-pointer"
+                        >
+                            Search Cars
+                        </button>
+                    </div>
+                </form>
+
+                {{-- Action CTAs centered below the search bar --}}
+                @if (filled($config['primary_cta_label'] ?? null) || filled($config['secondary_cta_label'] ?? null))
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                        @if (filled($config['primary_cta_label'] ?? null) && filled($config['primary_cta_href'] ?? null))
+                            <a href="{{ $config['primary_cta_href'] }}" class="inline-flex items-center justify-center gap-2 rounded-md border-2 border-[oklch(0.73_0.16_88.41)] bg-transparent hover:bg-amber-600 hover:border-amber-600 px-6 py-3 text-base font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200">
+                                {{ $config['primary_cta_label'] }}
+                            </a>
+                        @endif
+                        @if (filled($config['secondary_cta_label'] ?? null) && filled($config['secondary_cta_href'] ?? null))
+                            <a href="{{ $config['secondary_cta_href'] }}" class="inline-flex items-center justify-center gap-2 rounded-md border-2 border-[oklch(0.73_0.16_88.41)] bg-transparent hover:bg-emerald-800 hover:border-emerald-800 px-6 py-3 text-base font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200">
+                                {{ $config['secondary_cta_label'] }}
+                            </a>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        {{-- Slider Pagination Dots --}}
+        @if (count($slides) > 1)
+            <div class="{{ $showSearchBar ? 'relative z-20 flex items-center justify-center gap-2 pb-4' : 'absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2' }}" role="tablist" aria-label="Hero slides">
+                @foreach ($slides as $idx => $slide)
+                    <button
+                        type="button"
+                        @click="activeSlide = {{ $idx }}"
+                        :class="activeSlide === {{ $idx }} ? 'w-8 bg-amber-400' : 'w-2.5 bg-white/50 hover:bg-white/80'"
+                        class="h-2.5 rounded-full transition-all duration-300 cursor-pointer"
+                        aria-label="Go to slide {{ $idx + 1 }}"
+                    ></button>
+                @endforeach
+            </div>
+        @endif
 </section>

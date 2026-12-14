@@ -13,13 +13,22 @@
                 >
                 <div class="absolute inset-0 bg-gradient-to-tr from-emerald-950/85 via-emerald-950/35 to-amber-600/20"></div>
                 <div class="relative z-10 flex h-full flex-col justify-end p-8">
-                    <x-ui.badge tone="dark">Exclusive Traveler Perks</x-ui.badge>
-                    <p class="mt-3 text-lg font-bold text-white">Seasonal Blossom, Summer &amp; Autumn Departures</p>
+                    <x-ui.badge tone="dark">{{ filled($config['badge'] ?? null) ? $config['badge'] : 'Exclusive Traveler Perks' }}</x-ui.badge>
+                    <p class="mt-3 text-lg font-bold text-white">{{ filled($config['image_caption'] ?? null) ? $config['image_caption'] : 'Seasonal Blossom, Summer & Autumn Departures' }}</p>
                 </div>
             </div>
 
             <div class="lg:col-span-7 p-8 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5">
                 <div class="space-y-2">
+                    @if (filled($config['icon'] ?? null) || filled($config['icon_image_url'] ?? null))
+                        <div class="pb-1">
+                            <x-ui.section-icon
+                                :name="$config['icon'] ?? null"
+                                :custom-url="$config['icon_image_url'] ?? null"
+                                tone="dark"
+                            />
+                        </div>
+                    @endif
                     <p class="text-xs font-bold uppercase tracking-[0.18em] text-amber-400">
                         {{ $config['eyebrow'] ?? 'Special Offers & Updates' }}
                     </p>

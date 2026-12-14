@@ -6,10 +6,15 @@
     $seoDescription = $page->seo_description ?: ($meta['seo_description'] ?? ($siteSettings['site_tagline'] ?? ''));
     $canonicalUrl = $page->canonical_url ?: url()->current();
     $shouldNoindex = $isPreview || $page->noindex;
+    $firstVisibleSection = $version->sections->firstWhere('is_visible', true);
+    $hasHeroTop = ! $isPreview && $firstVisibleSection && $firstVisibleSection->component_type === 'hero_banner';
 @endphp
 
 @section('title', $seoTitle)
 @section('meta_description', $seoDescription)
+@if ($hasHeroTop)
+    @section('transparent_header', '1')
+@endif
 
 @push('head_meta')
     <link rel="canonical" href="{{ $canonicalUrl }}">

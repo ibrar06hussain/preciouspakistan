@@ -12,6 +12,9 @@ use Symfony\Component\Process\Process;
  */
 final class HeroVideoOptimizerService
 {
+    public function __construct(
+        private readonly ?Mp4FaststartService $faststart = null,
+    ) {}
     public function isFfmpegAvailable(): bool
     {
         return $this->resolveFfmpegBinary() !== null;
@@ -56,11 +59,15 @@ final class HeroVideoOptimizerService
         }
 
         if ($quality === 'original' && $trimStart <= 0.0 && $trimEnd === null && ! $muteAudio && $volume === 100) {
+            $this->applyFaststartFallback($disk->path($relativePath));
+
             return $relativePath;
         }
 
         $ffmpeg = $this->resolveFfmpegBinary();
         if ($ffmpeg === null) {
+            $this->applyFaststartFallback($disk->path($relativePath));
+
             return $relativePath;
         }
 
@@ -131,7 +138,18 @@ final class HeroVideoOptimizerService
         }
 
         @unlink($outputAbsolute);
+        $this->applyFaststartFallback($inputAbsolute);
 
         return $relativePath;
+    }
+
+    private function applyFaststartFallback(string $absolutePath): void
+    {
+        $ext = strtolower(pathinfo($absolutePath, PATHINFO_EXTENSION));
+        if (! in_array($ext, ['mp4', 'm4v', 'mov'], true)) {
+            return;
+        }
+
+        ($this->faststart ?? new Mp4FaststartService)->optimizeInPlace($absolutePath);
     }
 }

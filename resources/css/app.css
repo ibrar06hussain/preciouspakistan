@@ -7,6 +7,7 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-display: 'Fraunces', 'Georgia', ui-serif, serif;
+    --font-nav: 'Montserrat', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
     /* Precious Pakistan Brand Primary: Logo Forest Green (#284830) */
     --color-emerald-50: #f2f7f3;

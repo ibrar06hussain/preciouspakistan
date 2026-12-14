@@ -40,6 +40,9 @@
                 :eyebrow="$config['eyebrow'] ?? 'Journal & Field Notes'"
                 :title="$config['heading'] ?? 'Stories and Guides'"
                 :subtitle="$config['subtitle'] ?? 'Local insights, seasonal itineraries, and practical travel tips from our expedition leaders.'"
+                :icon="$config['icon'] ?? null"
+                :icon-url="$config['icon_image_url'] ?? null"
+                :dark="$isDarkStyle"
             />
         </div>
 
@@ -61,9 +64,14 @@
                             @endif
                         </a>
                         <div class="p-5 space-y-2">
-                            <h3 class="text-base font-bold text-emerald-950 leading-snug group-hover:text-amber-600 transition">
-                                <a href="{{ $story['href'] ?? '/tours' }}">{{ $story['title'] ?? '' }}</a>
-                            </h3>
+                            <div class="flex items-start gap-2.5">
+                                @if (filled($story['icon'] ?? null))
+                                    <x-ui.section-icon :name="$story['icon']" size="sm" tone="emerald" />
+                                @endif
+                                <h3 class="text-base font-bold text-emerald-950 leading-snug group-hover:text-amber-600 transition">
+                                    <a href="{{ $story['href'] ?? '/tours' }}">{{ $story['title'] ?? '' }}</a>
+                                </h3>
+                            </div>
                             <p class="text-xs leading-relaxed text-slate-600 line-clamp-3">
                                 {{ $story['excerpt'] ?? '' }}
                             </p>

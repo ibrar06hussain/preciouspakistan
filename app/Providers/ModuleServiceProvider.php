@@ -7,8 +7,10 @@ use App\Modules\Booking\Models\Booking;
 use App\Modules\Booking\Policies\BookingPolicy;
 use App\Modules\Cms\Models\CmsMenu;
 use App\Modules\Cms\Models\CmsPage;
+use App\Modules\Cms\Models\CmsPageSection;
 use App\Modules\Cms\Policies\CmsMenuPolicy;
 use App\Modules\Cms\Policies\CmsPagePolicy;
+use App\Modules\Cms\Policies\CmsPageSectionPolicy;
 use App\Modules\Cms\Services\MenuService;
 use App\Modules\Cms\Services\SiteSettingsService;
 use App\Modules\Cms\Support\ThemePresets;
@@ -92,6 +94,7 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(AdminInvitation::class, AdminInvitationPolicy::class);
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(CmsPage::class, CmsPagePolicy::class);
+        Gate::policy(CmsPageSection::class, CmsPageSectionPolicy::class);
         Gate::policy(CmsMenu::class, CmsMenuPolicy::class);
         Gate::policy(Region::class, DestinationModulePolicy::class);
         Gate::policy(District::class, DestinationModulePolicy::class);
