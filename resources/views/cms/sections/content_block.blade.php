@@ -19,16 +19,17 @@
         <div class="absolute inset-0 z-0" aria-hidden="true">
             @if ($mediaType === 'video' && $videoUrl)
                 <video
-                    src="{{ $videoUrl }}"
+                    data-lazy-video="{{ $videoUrl }}"
                     @if ($imageUrl) poster="{{ $imageUrl }}" @endif
                     autoplay
                     muted
                     loop
                     playsinline
+                    preload="none"
                     class="h-full w-full object-cover"
                 ></video>
             @elseif ($imageUrl)
-                <img src="{{ $imageUrl }}" alt="{{ $config['heading'] ?? '' }}" loading="lazy" class="h-full w-full object-cover">
+                <img src="{{ $imageUrl }}" alt="{{ $config['heading'] ?? '' }}" loading="lazy" decoding="async" fetchpriority="low" class="h-full w-full object-cover">
             @endif
             <div class="absolute inset-0 bg-emerald-950/75"></div>
         </div>
@@ -38,9 +39,9 @@
         @if ($hasMedia && $mediaPosition === 'top')
             <div class="mb-8 overflow-hidden rounded-2xl border border-slate-200/80 shadow-md bg-emerald-950">
                 @if ($mediaType === 'video' && $videoUrl)
-                    <video src="{{ $videoUrl }}" @if ($imageUrl) poster="{{ $imageUrl }}" @endif controls playsinline preload="metadata" class="w-full max-h-[460px] object-cover"></video>
+                    <video data-lazy-video="{{ $videoUrl }}" @if ($imageUrl) poster="{{ $imageUrl }}" @endif controls playsinline preload="none" class="w-full max-h-[460px] object-cover"></video>
                 @elseif ($imageUrl)
-                    <img src="{{ $imageUrl }}" alt="{{ $config['heading'] ?? '' }}" loading="lazy" class="w-full max-h-[460px] object-cover">
+                    <img src="{{ $imageUrl }}" alt="{{ $config['heading'] ?? '' }}" loading="lazy" decoding="async" fetchpriority="low" class="w-full max-h-[460px] object-cover">
                 @endif
             </div>
         @endif
@@ -89,9 +90,9 @@
                 <div class="lg:col-span-5 {{ $mediaPosition === 'left' ? 'lg:order-first' : '' }}">
                     <div class="overflow-hidden rounded-2xl border border-emerald-900/15 bg-emerald-950 shadow-lg">
                         @if ($mediaType === 'video' && $videoUrl)
-                            <video src="{{ $videoUrl }}" @if ($imageUrl) poster="{{ $imageUrl }}" @endif controls playsinline preload="metadata" class="w-full aspect-[16/10] object-cover"></video>
+                            <video data-lazy-video="{{ $videoUrl }}" @if ($imageUrl) poster="{{ $imageUrl }}" @endif controls playsinline preload="none" class="w-full aspect-[16/10] object-cover"></video>
                         @elseif ($imageUrl)
-                            <img src="{{ $imageUrl }}" alt="{{ $config['heading'] ?? '' }}" loading="lazy" class="w-full aspect-[16/10] object-cover">
+                            <img src="{{ $imageUrl }}" alt="{{ $config['heading'] ?? '' }}" loading="lazy" decoding="async" fetchpriority="low" class="w-full aspect-[16/10] object-cover">
                         @endif
                     </div>
                 </div>

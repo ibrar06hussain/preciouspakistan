@@ -23,9 +23,9 @@
             align="center"
         />
 
-        <div class="mt-9 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            @foreach ($awards as $award)
-                <div class="flex flex-col items-center justify-center rounded-2xl border border-emerald-900/10 bg-white p-5 text-center shadow-xs hover:border-amber-600/50 hover:shadow-md transition">
+        <x-ui.horizontal-slider label="Awards and Recognitions" :interval="3400" gap-class="gap-4">
+            @foreach (array_slice($awards, 0, 10) as $award)
+                <div class="w-[47%] sm:w-[31%] md:w-[23.5%] lg:w-[15.5%] shrink-0 snap-start flex flex-col items-center justify-center rounded-2xl border border-emerald-900/10 bg-white p-5 text-center shadow-xs hover:border-amber-600/50 hover:shadow-md transition">
                     <x-ui.section-icon
                         :name="$award['icon'] ?? 'badge-check'"
                         :custom-url="$award['icon_image_url'] ?? null"
@@ -39,6 +39,6 @@
                     @endif
                 </div>
             @endforeach
-        </div>
+        </x-ui.horizontal-slider>
     </div>
 </section>

@@ -99,3 +99,12 @@
         radial-gradient(circle at 82% 28%, rgba(40, 72, 48, 0.55), transparent 56%),
         linear-gradient(135deg, #112115 0%, #284830 55%, #16241b 100%);
 }
+
+.pp-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.pp-no-scrollbar::-webkit-scrollbar {
+    display: none;
+}

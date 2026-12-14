@@ -32,7 +32,7 @@
                     class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:border-emerald-700 hover:text-emerald-900 shadow-xs transition"
                 >
                     @if (filled($linkIconUrl))
-                        <img src="{{ $linkIconUrl }}" alt="" class="h-4 w-4 rounded object-contain" loading="lazy">
+                        <img src="{{ $linkIconUrl }}" alt="" class="h-4 w-4 rounded object-contain" loading="lazy" decoding="async" fetchpriority="low">
                     @elseif (filled($linkSvg))
                         <svg class="h-4 w-4 text-emerald-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             {!! $linkSvg !!}

@@ -29,7 +29,7 @@
                     <div class="space-y-3">
                         @if (filled($cardImage))
                             <div class="-mx-6 -mt-6 mb-4 overflow-hidden bg-emerald-950 aspect-[16/10]">
-                                <img src="{{ $cardImage }}" alt="{{ $card['title'] ?? '' }}" loading="lazy" class="h-full w-full object-cover">
+                                <img src="{{ $cardImage }}" alt="{{ $card['title'] ?? '' }}" loading="lazy" decoding="async" fetchpriority="low" class="h-full w-full object-cover">
                             </div>
                         @endif
 

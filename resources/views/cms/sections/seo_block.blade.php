@@ -32,7 +32,7 @@
             @if (filled($seoImage))
                 <div class="lg:col-span-5">
                     <div class="overflow-hidden rounded-2xl border border-emerald-900/15 bg-emerald-950 shadow-md">
-                        <img src="{{ $seoImage }}" alt="{{ $config['heading'] ?? '' }}" loading="lazy" class="w-full aspect-[16/10] object-cover">
+                        <img src="{{ $seoImage }}" alt="{{ $config['heading'] ?? '' }}" loading="lazy" decoding="async" fetchpriority="low" class="w-full aspect-[16/10] object-cover">
                     </div>
                 </div>
             @endif

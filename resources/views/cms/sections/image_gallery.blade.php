@@ -23,15 +23,15 @@
                 <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     @if ($isVideo && $videoUrl)
                         <video
-                            src="{{ $videoUrl }}"
+                            data-lazy-video="{{ $videoUrl }}"
                             @if ($posterUrl) poster="{{ $posterUrl }}" @endif
                             controls
                             playsinline
-                            preload="metadata"
+                            preload="none"
                             class="h-56 w-full object-cover bg-emerald-950"
                         ></video>
                     @elseif (filled($posterUrl))
-                        <img src="{{ $posterUrl }}" alt="{{ $image['alt'] ?? 'Precious Pakistan gallery image' }}" loading="lazy" class="h-56 w-full object-cover">
+                        <img src="{{ $posterUrl }}" alt="{{ $image['alt'] ?? 'Precious Pakistan gallery image' }}" loading="lazy" decoding="async" fetchpriority="low" class="h-56 w-full object-cover">
                     @else
                         <div class="flex h-48 items-center justify-center bg-gradient-to-br from-emerald-900 to-emerald-950 p-4 text-center text-xs font-semibold text-amber-100">
                             {{ $image['alt'] ?? 'Sample Media Preview' }}

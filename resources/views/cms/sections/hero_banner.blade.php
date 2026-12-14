@@ -133,13 +133,18 @@
                                         alt="{{ $slide['location_badge'] ?? 'Precious Pakistan' }}"
                                         class="w-full h-full object-cover object-center"
                                         loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
-                                        fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}"
+                                        fetchpriority="{{ $idx === 0 ? 'high' : 'low' }}"
+                                        decoding="async"
                                     >
                                 </picture>
                                 <video
-                                    src="{{ $slideVideo }}{{ $videoFrag }}"
+                                    @if ($idx === 0)
+                                        src="{{ $slideVideo }}{{ $videoFrag }}"
+                                        autoplay
+                                    @else
+                                        data-src="{{ $slideVideo }}{{ $videoFrag }}"
+                                    @endif
                                     poster="{{ $slideDesktop }}"
-                                    autoplay
                                     playsinline
                                     webkit-playsinline
                                     preload="{{ $idx === 0 ? 'auto' : 'none' }}"
@@ -175,6 +180,10 @@
                                         }
                                         $watch('activeSlide', (val) => {
                                             if (val === {{ $idx }}) {
+                                                if (!vid.getAttribute('src') && vid.dataset.src) {
+                                                    vid.src = vid.dataset.src;
+                                                    vid.load();
+                                                }
                                                 vid.play().catch(() => {});
                                             } else {
                                                 vid.pause();
@@ -193,7 +202,8 @@
                                     alt="{{ $slide['location_badge'] ?? 'Precious Pakistan' }}"
                                     class="w-full h-full object-cover object-center"
                                     loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
-                                    fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}"
+                                    fetchpriority="{{ $idx === 0 ? 'high' : 'low' }}"
+                                    decoding="async"
                                 >
                             </picture>
                         @endif

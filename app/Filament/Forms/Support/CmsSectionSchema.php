@@ -158,7 +158,7 @@ final class CmsSectionSchema
                 ->numeric()
                 ->minValue(4)
                 ->maxValue(12)
-                ->default(8)
+                ->default(10)
                 ->visible(fn (Get $get): bool => in_array($get('component_type'), ['featured_tours_grid', 'popular_treks_grid'], true)),
 
             Textarea::make('config.subheading')

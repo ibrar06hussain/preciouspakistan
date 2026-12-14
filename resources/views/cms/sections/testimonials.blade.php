@@ -34,7 +34,7 @@
                     </div>
                     <div class="flex items-center gap-3 border-t border-slate-100 pt-3">
                         @if (filled($avatarUrl))
-                            <img src="{{ $avatarUrl }}" alt="{{ $item['author_name'] ?? '' }}" loading="lazy" class="h-10 w-10 rounded-full object-cover border border-emerald-200 shrink-0">
+                            <img src="{{ $avatarUrl }}" alt="{{ $item['author_name'] ?? '' }}" loading="lazy" decoding="async" fetchpriority="low" class="h-10 w-10 rounded-full object-cover border border-emerald-200 shrink-0">
                         @endif
                         <div class="min-w-0">
                             <p class="truncate text-sm font-bold text-slate-900">{{ $item['author_name'] ?? '' }}</p>

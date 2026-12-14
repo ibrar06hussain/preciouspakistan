@@ -9,6 +9,8 @@
                     src="{{ \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($config['image_url'] ?? null, '/images/samples/desktop/dest-hunza.svg') }}"
                     alt="Precious Pakistan Special Offers"
                     loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
                     class="absolute inset-0 h-full w-full object-cover opacity-75"
                 >
                 <div class="absolute inset-0 bg-gradient-to-tr from-emerald-950/85 via-emerald-950/35 to-amber-600/20"></div>

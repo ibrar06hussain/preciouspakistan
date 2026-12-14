@@ -1,5 +1,5 @@
 @php
-    $limit = max(4, min(8, (int) ($config['limit'] ?? 4)));
+    $limit = max(10, min(12, (int) ($config['limit'] ?? 10)));
     $popularTreks = \Illuminate\Support\Facades\Schema::hasTable('tours')
         ? \App\Modules\Tours\Models\Tour::query()
             ->where('status', \App\Modules\Tours\Models\Tour::STATUS_PUBLISHED)
@@ -35,9 +35,9 @@
             </div>
         </div>
 
-        <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <x-ui.horizontal-slider label="Popular Treks" :interval="4200">
             @foreach ($popularTreks as $trek)
-                <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-600/50 hover:shadow-md transition flex flex-col justify-between">
+                <article class="w-[84%] sm:w-[46%] lg:w-[23.5%] shrink-0 snap-start group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-600/50 hover:shadow-md transition flex flex-col justify-between">
                     <div>
                         <a href="{{ $trek->publicUrl() }}" class="block aspect-[4/3] w-full overflow-hidden bg-emerald-950 relative">
                             <x-ui.responsive-picture
@@ -86,6 +86,6 @@
                     </div>
                 </article>
             @endforeach
-        </div>
+        </x-ui.horizontal-slider>
     </div>
 </section>

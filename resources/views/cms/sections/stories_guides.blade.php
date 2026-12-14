@@ -55,6 +55,8 @@
                                 src="{{ \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($story['image'] ?? null, '/images/samples/desktop/dest-hunza.svg') }}"
                                 alt="{{ $story['title'] ?? 'Pakistan Travel Story' }}"
                                 loading="lazy"
+                                decoding="async"
+                                fetchpriority="low"
                                 class="h-full w-full object-cover group-hover:scale-105 transition duration-500"
                             >
                             @if (filled($story['category'] ?? null))

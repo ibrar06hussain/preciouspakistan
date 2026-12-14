@@ -5,7 +5,7 @@
 @endphp
 <section class="relative overflow-hidden bg-emerald-950 text-white">
     @if (filled($bgImage))
-        <img src="{{ $bgImage }}" alt="" loading="lazy" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover">
+        <img src="{{ $bgImage }}" alt="" loading="lazy" decoding="async" fetchpriority="low" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover">
         <div class="absolute inset-0 bg-emerald-950/80" aria-hidden="true"></div>
     @endif
 

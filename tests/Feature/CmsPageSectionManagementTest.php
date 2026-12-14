@@ -9,7 +9,11 @@ use App\Models\User;
 use App\Modules\Cms\Models\CmsPageSection;
 use App\Modules\Cms\Services\PageBuilderService;
 use App\Modules\Cms\Support\ComponentRegistry;
+use App\Modules\Destinations\Models\Country;
+use App\Modules\Destinations\Models\Region;
+use App\Modules\Fleet\Models\Vehicle;
 use App\Modules\Identity\Enums\AccountType;
+use App\Modules\Tours\Models\Tour;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -335,5 +339,173 @@ class CmsPageSectionManagementTest extends TestCase
         $response->assertSee('/storage/uploads/cms/cards/overland.jpg');
         $response->assertSee('/storage/uploads/cms/avatars/bilal.jpg');
         $response->assertSee('Guided 4x4 Overland');
+    }
+
+    public function test_homepage_slider_sections_render_up_to_ten_records_with_lazy_media(): void
+    {
+        $staff = $this->makeCmsStaff();
+
+        $country = Country::query()->create([
+            'name' => 'Pakistan',
+            'iso_code' => 'PK',
+            'slug' => 'pakistan',
+            'is_active' => true,
+        ]);
+
+        for ($i = 1; $i <= 12; $i++) {
+            $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+
+            Tour::query()->create([
+                'code' => "SLD-TR-{$num}",
+                'title' => "Slider Tour #{$num}",
+                'slug' => "slider-tour-{$num}",
+                'category' => 'sightseeing',
+                'status' => Tour::STATUS_PUBLISHED,
+                'published_at' => now(),
+                'duration_days' => 5,
+                'duration_nights' => 4,
+                'min_guests' => 1,
+                'max_guests' => 12,
+                'booking_lead_days' => 2,
+                'booking_window_days' => 365,
+                'difficulty' => 'easy',
+                'summary' => 'Scenic tour package.',
+                'description_html' => '<p>Tour summary.</p>',
+                'pricing_model' => Tour::PRICING_PER_PERSON,
+                'base_price_pkr' => 80000,
+                'base_price_usd' => 290,
+            ]);
+
+            Tour::query()->create([
+                'code' => "SLD-TK-{$num}",
+                'title' => "Slider Trek #{$num}",
+                'slug' => "slider-trek-{$num}",
+                'category' => 'trekking',
+                'status' => Tour::STATUS_PUBLISHED,
+                'published_at' => now(),
+                'duration_days' => 7,
+                'duration_nights' => 6,
+                'min_guests' => 2,
+                'max_guests' => 12,
+                'booking_lead_days' => 2,
+                'booking_window_days' => 365,
+                'difficulty' => 'challenging',
+                'summary' => 'Alpine trekking route.',
+                'description_html' => '<p>Trek overview.</p>',
+                'pricing_model' => Tour::PRICING_PER_PERSON,
+                'base_price_pkr' => 120000,
+                'base_price_usd' => 450,
+            ]);
+
+            if ($i <= 10) {
+                Region::query()->create([
+                    'country_id' => $country->id,
+                    'name' => "Slider Region #{$num}",
+                    'region_type' => 'province',
+                    'slug' => "slider-region-{$num}",
+                    'sort_order' => $i,
+                    'is_active' => true,
+                ]);
+            }
+
+            Vehicle::query()->create([
+                'code' => "SLD-CAR-{$num}",
+                'name' => "Slider Car #{$num}",
+                'slug' => "slider-car-{$num}",
+                'vehicle_type' => 'suv_4x4',
+                'make' => 'Toyota',
+                'model' => 'Prado',
+                'model_year' => 2023,
+                'passenger_capacity' => 5 + $i,
+                'luggage_capacity' => 4,
+                'transmission' => 'automatic',
+                'drivetrain' => '4x4',
+                'fuel_type' => 'diesel',
+                'has_ac' => true,
+                'driver_always_included' => true,
+                'status' => Vehicle::STATUS_ACTIVE,
+                'summary' => 'Mountain vehicle.',
+            ]);
+        }
+
+        $awardItems = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+            $awardItems[] = [
+                'title' => "Award Badge #{$num}",
+                'subtitle' => 'Verified credential',
+                'icon' => 'badge-check',
+            ];
+        }
+
+        app(PageBuilderService::class)->createPage(
+            actor: $staff,
+            pageData: [
+                'title' => 'Slider Verification Page',
+                'slug' => 'slider-verification-test',
+                'is_homepage' => false,
+            ],
+            sections: [
+                [
+                    'component_type' => 'featured_tours_grid',
+                    'is_visible' => true,
+                    'device_visibility' => 'all',
+                    'style_preset' => 'surface',
+                    'config' => ['heading' => 'Featured Tour Packages', 'limit' => 8],
+                ],
+                [
+                    'component_type' => 'popular_treks_grid',
+                    'is_visible' => true,
+                    'device_visibility' => 'all',
+                    'style_preset' => 'default',
+                    'config' => ['heading' => 'Popular Treks', 'limit' => 4],
+                ],
+                [
+                    'component_type' => 'destination_grid',
+                    'is_visible' => true,
+                    'device_visibility' => 'all',
+                    'style_preset' => 'surface',
+                    'config' => ['heading' => 'Destinations'],
+                ],
+                [
+                    'component_type' => 'vehicles_carousel',
+                    'is_visible' => true,
+                    'device_visibility' => 'all',
+                    'style_preset' => 'default',
+                    'config' => ['heading' => 'Cars Available'],
+                ],
+                [
+                    'component_type' => 'awards_strip',
+                    'is_visible' => true,
+                    'device_visibility' => 'all',
+                    'style_preset' => 'emerald',
+                    'config' => ['heading' => 'Awards and Recognitions', 'items' => $awardItems],
+                ],
+            ],
+            publishImmediately: true,
+        );
+
+        $response = $this->get('/slider-verification-test');
+
+        $response->assertOk();
+        $response->assertSee('data-horizontal-slider');
+        $response->assertSee('loading="lazy"', false);
+        $response->assertSee('decoding="async"', false);
+        $response->assertSee('fetchpriority="low"', false);
+
+        // 10th record rendered, 11th excluded across every section
+        $response->assertSee('Slider Tour #10');
+        $response->assertDontSee('Slider Tour #11');
+
+        $response->assertSee('Slider Trek #10');
+        $response->assertDontSee('Slider Trek #11');
+
+        $response->assertSee('Slider Region #10');
+
+        $response->assertSee('Slider Car #10');
+        $response->assertDontSee('Slider Car #11');
+
+        $response->assertSee('Award Badge #10');
+        $response->assertDontSee('Award Badge #11');
     }
 }

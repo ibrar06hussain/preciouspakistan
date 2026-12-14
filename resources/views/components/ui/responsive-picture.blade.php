@@ -29,6 +29,7 @@
         src="{{ $desktopUrl }}"
         alt="{{ $alt }}"
         loading="{{ $eager ? 'eager' : 'lazy' }}"
+        fetchpriority="{{ $eager ? 'high' : 'low' }}"
         decoding="async"
         style="{{ $objectPosition }}"
         class="{{ $imgClass }}"

@@ -4,7 +4,7 @@
             ->where('status', \App\Modules\Fleet\Models\Vehicle::STATUS_ACTIVE)
             ->with(['seasonalRates' => fn ($q) => $q->where('is_active', true)->orderBy('valid_from')])
             ->orderBy('passenger_capacity')
-            ->limit(8)
+            ->limit(10)
             ->get()
         : collect();
 @endphp
@@ -33,10 +33,10 @@
         @endif
 
         @if ($liveVehicles->isNotEmpty())
-            <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <x-ui.horizontal-slider label="Cars Available" :interval="4000">
                 @foreach ($liveVehicles as $vehicle)
                     @php $rate = $vehicle->seasonalRates->first(); @endphp
-                    <div class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-600/50 hover:shadow-md transition flex flex-col justify-between">
+                    <div class="w-[84%] sm:w-[46%] lg:w-[23.5%] shrink-0 snap-start group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:border-amber-600/50 hover:shadow-md transition flex flex-col justify-between">
                         <div>
                             <div class="aspect-[4/3] w-full overflow-hidden bg-emerald-950 relative">
                                 <x-ui.responsive-picture
@@ -71,11 +71,11 @@
                         </div>
                     </div>
                 @endforeach
-            </div>
+            </x-ui.horizontal-slider>
         @else
-            <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-                @foreach ($config['items'] ?? [] as $vehicle)
-                    <x-ui.card class="space-y-3">
+            <x-ui.horizontal-slider label="Cars Available" :interval="4000">
+                @foreach (array_slice($config['items'] ?? [], 0, 10) as $vehicle)
+                    <x-ui.card class="w-[84%] sm:w-[46%] lg:w-[23.5%] shrink-0 snap-start space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <x-ui.badge tone="{{ ($vehicle['is_sample'] ?? true) ? 'demo' : 'emerald' }}">
                                 {{ ($vehicle['is_sample'] ?? true) ? 'Sample Fleet' : ($vehicle['category'] ?? 'Fleet') }}
@@ -87,7 +87,7 @@
                         <p class="text-sm text-slate-600">{{ $vehicle['summary'] ?? '' }}</p>
                     </x-ui.card>
                 @endforeach
-            </div>
+            </x-ui.horizontal-slider>
         @endif
     </div>
 </section>

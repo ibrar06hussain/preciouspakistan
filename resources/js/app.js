@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 document.addEventListener('DOMContentLoaded', () => {
     initMobileDrawer();
     initLeafletMaps();
+    initLazyVideos();
 });
 
 function initMobileDrawer() {
@@ -119,4 +120,41 @@ function escapeHtml(text) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+}
+
+function initLazyVideos() {
+    const videos = document.querySelectorAll('video[data-lazy-video]');
+    if (videos.length === 0) {
+        return;
+    }
+
+    const hydrate = (video) => {
+        const src = video.dataset.lazyVideo;
+        if (!src || video.getAttribute('src')) {
+            return;
+        }
+        video.src = src;
+        video.removeAttribute('data-lazy-video');
+        video.load();
+        if (video.autoplay) {
+            video.play().catch(() => {});
+        }
+    };
+
+    if (!('IntersectionObserver' in window)) {
+        videos.forEach(hydrate);
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+                return;
+            }
+            hydrate(entry.target);
+            observer.unobserve(entry.target);
+        });
+    }, { rootMargin: '250px 0px' });
+
+    videos.forEach((video) => observer.observe(video));
 }

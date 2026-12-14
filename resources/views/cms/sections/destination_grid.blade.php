@@ -1,6 +1,6 @@
 @php
     $liveRegions = \Illuminate\Support\Facades\Schema::hasTable('geo_regions')
-        ? \App\Modules\Destinations\Models\Region::query()->where('is_active', true)->withCount('destinations')->orderBy('sort_order')->get()
+        ? \App\Modules\Destinations\Models\Region::query()->where('is_active', true)->withCount('destinations')->orderBy('sort_order')->limit(10)->get()
         : collect();
     $eyebrow = filled($config['eyebrow'] ?? null) ? $config['eyebrow'] : 'Explore Pakistan';
     $heading = filled($config['heading'] ?? null) ? $config['heading'] : 'Destinations';
@@ -25,9 +25,9 @@
         </div>
 
         @if ($liveRegions->isNotEmpty())
-            <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($liveRegions->take(4) as $region)
-                    <a href="{{ $region->publicUrl() }}" class="group relative overflow-hidden rounded-2xl bg-emerald-950 shadow-sm hover:shadow-xl transition aspect-[4/5] sm:aspect-[3/4] flex flex-col justify-end">
+            <x-ui.horizontal-slider label="Destinations" :interval="4400">
+                @foreach ($liveRegions->take(10) as $region)
+                    <a href="{{ $region->publicUrl() }}" class="w-[80%] sm:w-[46%] lg:w-[23.5%] shrink-0 snap-start group relative overflow-hidden rounded-2xl bg-emerald-950 shadow-sm hover:shadow-xl transition aspect-[4/5] sm:aspect-[3/4] flex flex-col justify-end">
                         <div class="absolute inset-0">
                             <x-ui.responsive-picture
                                 :desktop="$region->hero_image_url"
@@ -47,11 +47,11 @@
                         </div>
                     </a>
                 @endforeach
-            </div>
+            </x-ui.horizontal-slider>
         @else
-            <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($config['regions'] ?? [] as $region)
-                    <x-ui.card class="flex flex-col justify-between hover:border-emerald-300 hover:shadow-md transition">
+            <x-ui.horizontal-slider label="Destinations" :interval="4400">
+                @foreach (array_slice($config['regions'] ?? [], 0, 10) as $region)
+                    <x-ui.card class="w-[80%] sm:w-[46%] lg:w-[23.5%] shrink-0 snap-start flex flex-col justify-between hover:border-emerald-300 hover:shadow-md transition">
                         <div class="space-y-2.5">
                             <x-ui.badge tone="emerald">{{ $region['tag'] ?? 'Pakistan' }}</x-ui.badge>
                             <h3 class="text-lg font-bold text-slate-900">{{ $region['name'] ?? '' }}</h3>
@@ -59,7 +59,7 @@
                         </div>
                     </x-ui.card>
                 @endforeach
-            </div>
+            </x-ui.horizontal-slider>
         @endif
     </div>
 </section>

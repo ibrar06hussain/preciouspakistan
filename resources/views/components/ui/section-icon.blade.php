@@ -40,7 +40,7 @@
 
 @if (filled($resolvedCustomUrl))
     <span {{ $attributes->merge(['class' => "inline-flex items-center justify-center shrink-0 overflow-hidden {$boxSize} {$toneClass}"]) }}>
-        <img src="{{ $resolvedCustomUrl }}" alt="" class="{{ $imgSize }} rounded-lg object-contain" loading="lazy">
+        <img src="{{ $resolvedCustomUrl }}" alt="" class="{{ $imgSize }} rounded-lg object-contain" loading="lazy" decoding="async" fetchpriority="low">
     </span>
 @elseif (filled($svgPath))
     <span {{ $attributes->merge(['class' => "inline-flex items-center justify-center shrink-0 {$boxSize} {$toneClass}"]) }} aria-hidden="true">

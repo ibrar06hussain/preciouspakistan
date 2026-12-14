@@ -63,6 +63,8 @@
                         src="{{ \App\Modules\Media\Services\ResponsiveImageService::resolveUrl($item['image'] ?? null, '/images/samples/desktop/dest-hunza.svg') }}"
                         alt="{{ $item['title'] ?? 'Travel Style' }}"
                         loading="lazy"
+                        decoding="async"
+                        fetchpriority="low"
                         class="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition duration-500"
                     >
                     <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/40 to-transparent"></div>
