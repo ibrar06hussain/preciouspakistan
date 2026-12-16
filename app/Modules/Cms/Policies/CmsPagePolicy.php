@@ -34,6 +34,6 @@ class CmsPagePolicy
 
     public function delete(User $actor, CmsPage $page): bool
     {
-        return $actor->isActiveStaff() && $actor->can('cms.publish') && ! $page->is_homepage;
+        return $actor->isActiveStaff() && $actor->can('cms.publish') && ! $page->isSystemPage();
     }
 }

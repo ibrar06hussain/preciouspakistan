@@ -3,6 +3,7 @@
 namespace App\Modules\Tours\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Cms\Services\PageRendererService;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Destinations\Models\Region;
 use App\Modules\Tours\Models\Tour;
@@ -14,7 +15,7 @@ use InvalidArgumentException;
 
 class PublicTourController extends Controller
 {
-    public function index(Request $request, TourSearchService $search): View|RedirectResponse
+    public function index(Request $request, TourSearchService $search, PageRendererService $renderer): View|RedirectResponse
     {
         $filters = [
             'q' => $request->string('q')->trim()->toString() ?: null,
@@ -32,16 +33,79 @@ class PublicTourController extends Controller
             return redirect()->route('treks.index');
         }
 
-        $tours = $search->searchPublished($filters);
-        $regions = Region::query()->where('is_active', true)->orderBy('sort_order')->get();
-        $destinations = Destination::query()->where('is_active', true)->orderBy('name')->get();
-
-        return view('tours.index', [
-            'tours' => $tours,
-            'regions' => $regions,
-            'destinations' => $destinations,
+        $viewData = [
+            'tours' => $search->searchPublished($filters),
+            'regions' => Region::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'destinations' => Destination::query()->where('is_active', true)->orderBy('name')->get(),
             'filters' => $filters,
-        ]);
+            'categoryPage' => null,
+        ];
+
+        $cms = $renderer->resolvePublishedBySlug('tours');
+        if ($cms !== null) {
+            return view('cms.page', [
+                'page' => $cms['page'],
+                'version' => $cms['version'],
+                'isPreview' => false,
+                'liveCatalogPartial' => 'cms.partials.catalog.tours_catalog',
+                'liveCatalogData' => $viewData,
+            ]);
+        }
+
+        return view('tours.index', $viewData);
+    }
+
+    public function categoryPage(Request $request, TourSearchService $search, PageRendererService $renderer, string $categorySlug): View|RedirectResponse
+    {
+        $categoryPage = Tour::CATEGORY_LANDING_PAGES[$categorySlug] ?? null;
+        abort_if($categoryPage === null, 404);
+
+        if ($request->filled('category')) {
+            $requestedCategory = $request->string('category')->lower()->trim()->toString();
+            if ($requestedCategory !== $categoryPage['category']) {
+                $targetLanding = collect(Tour::CATEGORY_LANDING_PAGES)->firstWhere('category', $requestedCategory);
+                $query = $request->except('category');
+
+                return redirect()->to($targetLanding !== null
+                    ? url('/'.$targetLanding['slug']).($query !== [] ? '?'.http_build_query($query) : '')
+                    : route('tours.index', $request->query()));
+            }
+        } elseif ($request->has('category')) {
+            return redirect()->route('tours.index', $request->except('category'));
+        }
+
+        $filters = [
+            'q' => $request->string('q')->trim()->toString() ?: null,
+            'only_tours' => true,
+            'category' => $categoryPage['category'],
+            'region' => $request->string('region')->lower()->trim()->toString() ?: null,
+            'destination' => $request->string('destination')->lower()->trim()->toString() ?: null,
+            'difficulty' => $request->string('difficulty')->lower()->trim()->toString() ?: null,
+            'guests' => $request->filled('guests') ? max(1, $request->integer('guests')) : null,
+            'nomad' => $request->boolean('nomad'),
+            'sort' => $request->string('sort')->trim()->toString() ?: 'featured',
+        ];
+
+        $viewData = [
+            'tours' => $search->searchPublished($filters),
+            'regions' => Region::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'destinations' => Destination::query()->where('is_active', true)->orderBy('name')->get(),
+            'filters' => $filters,
+            'categoryPage' => $categoryPage,
+        ];
+
+        $cms = $renderer->resolvePublishedBySlug($categoryPage['slug']);
+        if ($cms !== null) {
+            return view('cms.page', [
+                'page' => $cms['page'],
+                'version' => $cms['version'],
+                'isPreview' => false,
+                'liveCatalogPartial' => 'cms.partials.catalog.tours_catalog',
+                'liveCatalogData' => $viewData,
+            ]);
+        }
+
+        return view('tours.index', $viewData);
     }
 
     public function show(string $slug): View|RedirectResponse

@@ -30,11 +30,34 @@ class HotelVerificationResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-check-badge';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Tour-Only Hotels';
+    protected static string|UnitEnum|null $navigationGroup = 'Bookings & CRM';
 
-    protected static ?string $navigationLabel = 'External Verifications';
+    protected static ?string $navigationLabel = 'Hotel Verifications';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
+
+    public static function getNavigationBadge(): ?string
+    {
+        try {
+            $count = HotelAvailabilityVerification::query()
+                ->where('status', HotelAvailabilityVerification::STATUS_PENDING)
+                ->count();
+
+            return $count > 0 ? (string) $count : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Pending external hotel availability checks';
+    }
 
     public static function table(Table $table): Table
     {

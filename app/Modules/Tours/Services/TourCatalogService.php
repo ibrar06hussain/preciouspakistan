@@ -59,6 +59,13 @@ final class TourCatalogService
             throw new InvalidArgumentException("Invalid tour category [{$category}].");
         }
 
+        $tourCategories = array_key_exists('tour_categories', $data)
+            ? array_values(array_unique(array_filter(
+                array_map(fn ($v): string => strtolower(trim((string) $v)), (array) $data['tour_categories']),
+                fn (string $v): bool => array_key_exists($v, Tour::TOUR_ONLY_CATEGORIES)
+            )))
+            : (is_array($existing?->tour_categories) ? $existing->tour_categories : []);
+
         $difficulty = (string) ($data['difficulty'] ?? $existing?->difficulty ?? 'moderate');
         if (! array_key_exists($difficulty, Tour::DIFFICULTIES)) {
             throw new InvalidArgumentException("Invalid tour difficulty [{$difficulty}].");
@@ -140,6 +147,7 @@ final class TourCatalogService
             $title,
             $slug,
             $category,
+            $tourCategories,
             $difficulty,
             $durationDays,
             $durationNights,
@@ -167,6 +175,7 @@ final class TourCatalogService
                 'title' => $title,
                 'slug' => $slug,
                 'category' => $category,
+                'tour_categories' => $tourCategories,
                 'status' => $existing?->status ?? Tour::STATUS_DRAFT,
                 'duration_days' => $durationDays,
                 'duration_nights' => $durationNights,

@@ -620,10 +620,22 @@ class TreksCatalogAndMenuSeeder extends Seeder
             ],
         ];
 
+        $destinationsMenuNode = [
+            'label' => 'Destinations',
+            'url' => '/destinations',
+            'children' => DestinationsSubmenuSeeder::SUBMENU_ITEMS,
+        ];
+
+        $toursMenuNode = [
+            'label' => 'Tours',
+            'url' => '/tours',
+            'children' => ToursSubmenuSeeder::SUBMENU_ITEMS,
+        ];
+
         $navItems = [
             ['label' => 'Home', 'url' => '/'],
-            ['label' => 'Destinations', 'url' => '/destinations'],
-            ['label' => 'Tours', 'url' => '/tours'],
+            $destinationsMenuNode,
+            $toursMenuNode,
             $treksMenuNode,
             ['label' => 'Fleet', 'url' => '/fleet'],
             ['label' => 'Digital Nomads', 'url' => '/digital-nomads'],

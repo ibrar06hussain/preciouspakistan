@@ -29,11 +29,11 @@ class NomadLocationResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-wifi';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Digital Nomads';
+    protected static string|UnitEnum|null $navigationGroup = 'Catalog & Fleet';
 
     protected static ?string $navigationLabel = 'Nomad Workspaces';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 6;
 
     public static function form(Schema $schema): Schema
     {

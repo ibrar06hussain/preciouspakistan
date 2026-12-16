@@ -11,9 +11,9 @@ class SeoAuditPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-magnifying-glass-circle';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Content & SEO';
+    protected static string|UnitEnum|null $navigationGroup = 'Website & SEO';
 
-    protected static ?int $navigationSort = 45;
+    protected static ?int $navigationSort = 6;
 
     protected static ?string $navigationLabel = 'SEO Audit & Sitemap';
 

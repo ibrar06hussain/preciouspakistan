@@ -8,6 +8,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Destination extends Model
 {
+    /**
+     * Root SEO destination URL slugs mapped to canonical geo_destinations slugs.
+     *
+     * @var array<string, string>
+     */
+    public const ROOT_SLUG_ALIASES = [
+        'skardu' => 'skardu',
+        'astore' => 'astore',
+        'hunza' => 'hunza',
+        'fairy-meadows' => 'fairy-meadows',
+        'chitral' => 'chitral',
+        'neelam-valley' => 'neelum',
+        'naran-kaghan' => 'naran',
+        'sawat-valley-kalam' => 'swat',
+    ];
+
     protected $table = 'geo_destinations';
 
     protected $fillable = [

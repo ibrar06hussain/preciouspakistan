@@ -12,9 +12,9 @@ class CommunicationChannelsPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Communications';
+    protected static string|UnitEnum|null $navigationGroup = 'System & Access';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $navigationLabel = 'Meta API & Channels';
 

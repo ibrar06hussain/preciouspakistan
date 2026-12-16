@@ -34,7 +34,7 @@ class CmsPageSectionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-squares-plus';
 
-    protected static string|UnitEnum|null $navigationGroup = 'CMS & Content';
+    protected static string|UnitEnum|null $navigationGroup = 'Website & SEO';
 
     protected static ?string $navigationLabel = 'Page Sections';
 

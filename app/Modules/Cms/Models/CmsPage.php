@@ -17,6 +17,33 @@ class CmsPage extends Model
 
     public const STATUS_ARCHIVED = 'archived';
 
+    /**
+     * Slugs of core catalog, category, and destination pages managed via the CMS Page Builder.
+     * Protected from accidental deletion and URL slug breakage in Admin.
+     *
+     * @var list<string>
+     */
+    public const SYSTEM_SLUGS = [
+        'tours',
+        'treks',
+        'destinations',
+        'fleet',
+        'digital-nomads',
+        'family-tour',
+        'corporate-tours',
+        'luxury-tours',
+        'religious-tours',
+        'historical-tours',
+        'skardu',
+        'astore',
+        'hunza',
+        'fairy-meadows',
+        'chitral',
+        'neelam-valley',
+        'naran-kaghan',
+        'sawat-valley-kalam',
+    ];
+
     protected $fillable = [
         'title',
         'slug',
@@ -73,5 +100,10 @@ class CmsPage extends Model
     public function isPublished(): bool
     {
         return $this->status === self::STATUS_PUBLISHED && $this->published_version_id !== null;
+    }
+
+    public function isSystemPage(): bool
+    {
+        return (bool) $this->is_homepage || in_array($this->slug, self::SYSTEM_SLUGS, true);
     }
 }

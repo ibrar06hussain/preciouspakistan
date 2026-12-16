@@ -53,10 +53,13 @@
             @if (view()->exists($viewName))
                 <div class="{{ $deviceClass }}" data-cms-section="{{ $section->component_type }}">
                     @include($viewName, [
+                        'page' => $page,
                         'section' => $section,
                         'config' => $section->config ?? [],
                         'styleClass' => $styleClass,
                         'isDarkStyle' => $section->style_preset === 'dark',
+                        'liveCatalogPartial' => $liveCatalogPartial ?? null,
+                        'liveCatalogData' => $liveCatalogData ?? [],
                     ])
                 </div>
             @endif

@@ -29,9 +29,11 @@ class MediaAssetResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-photo';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Content & SEO';
+    protected static string|UnitEnum|null $navigationGroup = 'Website & SEO';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?string $navigationLabel = 'Media Library';
+
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {

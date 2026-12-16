@@ -19,12 +19,25 @@ Route::get('/', [PublicPageController::class, 'home'])->name('home');
 Route::get('/destinations', [PublicDestinationController::class, 'index'])->name('destinations.index');
 Route::get('/regions/{slug}', [PublicDestinationController::class, 'showRegion'])->name('regions.show');
 Route::get('/destinations/{slug}', [PublicDestinationController::class, 'showDestination'])->name('destinations.show');
+Route::get('/skardu', [PublicDestinationController::class, 'showRootDestination'])->defaults('rootSlug', 'skardu')->name('destinations.root.skardu');
+Route::get('/astore', [PublicDestinationController::class, 'showRootDestination'])->defaults('rootSlug', 'astore')->name('destinations.root.astore');
+Route::get('/hunza', [PublicDestinationController::class, 'showRootDestination'])->defaults('rootSlug', 'hunza')->name('destinations.root.hunza');
+Route::get('/fairy-meadows', [PublicDestinationController::class, 'showRootDestination'])->defaults('rootSlug', 'fairy-meadows')->name('destinations.root.fairy-meadows');
+Route::get('/chitral', [PublicDestinationController::class, 'showRootDestination'])->defaults('rootSlug', 'chitral')->name('destinations.root.chitral');
+Route::get('/neelam-valley', [PublicDestinationController::class, 'showRootDestination'])->defaults('rootSlug', 'neelam-valley')->name('destinations.root.neelam-valley');
+Route::get('/naran-kaghan', [PublicDestinationController::class, 'showRootDestination'])->defaults('rootSlug', 'naran-kaghan')->name('destinations.root.naran-kaghan');
+Route::get('/sawat-valley-kalam', [PublicDestinationController::class, 'showRootDestination'])->defaults('rootSlug', 'sawat-valley-kalam')->name('destinations.root.sawat-valley-kalam');
 Route::get('/api/geo/features', [PublicDestinationController::class, 'geoJson'])
     ->middleware('throttle:api')
     ->name('geo.features');
 
 Route::get('/tours', [PublicTourController::class, 'index'])->name('tours.index');
 Route::get('/tours/{slug}', [PublicTourController::class, 'show'])->name('tours.show');
+Route::get('/family-tour', [PublicTourController::class, 'categoryPage'])->defaults('categorySlug', 'family-tour')->name('tours.category.family');
+Route::get('/corporate-tours', [PublicTourController::class, 'categoryPage'])->defaults('categorySlug', 'corporate-tours')->name('tours.category.corporate');
+Route::get('/luxury-tours', [PublicTourController::class, 'categoryPage'])->defaults('categorySlug', 'luxury-tours')->name('tours.category.luxury');
+Route::get('/religious-tours', [PublicTourController::class, 'categoryPage'])->defaults('categorySlug', 'religious-tours')->name('tours.category.religious');
+Route::get('/historical-tours', [PublicTourController::class, 'categoryPage'])->defaults('categorySlug', 'historical-tours')->name('tours.category.historical');
 Route::get('/treks', [PublicTrekController::class, 'index'])->name('treks.index');
 Route::get('/treks/{slug}', [PublicTrekController::class, 'show'])->name('treks.show');
 Route::get('/tours/{slug}/book', [PublicBookingController::class, 'create'])->name('bookings.create');
@@ -113,5 +126,5 @@ Route::middleware(['auth', 'active', 'verified', 'customer'])
 // Published dynamic CMS pages (e.g. /about, /contact, /terms, /privacy, /faqs).
 // Explicitly excludes reserved application prefixes so domain, auth, admin, and API routes are never shadowed.
 Route::get('/{slug}', [PublicPageController::class, 'show'])
-    ->where('slug', '^(?!(?:admin|api|dashboard|destinations|regions|tours|treks|bookings|hotels|fleet|digital-nomads|verify|sitemap\.xml|robots\.txt|login|logout|register|forgot-password|reset-password|verify-email|email|cms|livewire|storage|up)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*$')
+    ->where('slug', '^(?!(?:admin|api|dashboard|destinations|regions|skardu|astore|hunza|fairy-meadows|chitral|neelam-valley|naran-kaghan|sawat-valley-kalam|tours|treks|family-tour|corporate-tours|luxury-tours|religious-tours|historical-tours|bookings|hotels|fleet|digital-nomads|verify|sitemap\.xml|robots\.txt|login|logout|register|forgot-password|reset-password|verify-email|email|cms|livewire|storage|up)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*$')
     ->name('cms.pages.show');

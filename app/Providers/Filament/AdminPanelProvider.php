@@ -10,9 +10,13 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\MenuItem;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -46,6 +50,32 @@ class AdminPanelProvider extends PanelProvider
                 'warning' => Color::hex('#d9860c'),
                 'gray' => Color::Stone,
             ])
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('16.5rem')
+            ->collapsedSidebarWidth('4.5rem')
+            ->maxContentWidth(Width::Full)
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->globalSearchDebounce('350ms')
+            ->unsavedChangesAlerts()
+            ->navigationGroups([
+                NavigationGroup::make('Bookings & CRM')->collapsible(),
+                NavigationGroup::make('Catalog & Fleet')->collapsible(),
+                NavigationGroup::make('Website & SEO')->collapsible(),
+                NavigationGroup::make('Locations')->collapsed(),
+                NavigationGroup::make('System & Access')->collapsed(),
+            ])
+            ->userMenuItems([
+                'live_site' => MenuItem::make()
+                    ->label('View Live Website')
+                    ->url('/')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->openUrlInNewTab(),
+            ])
+            ->renderHook(
+                PanelsRenderHook::GLOBAL_SEARCH_AFTER,
+                fn () => view('filament.partials.topbar-live-site-link'),
+            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

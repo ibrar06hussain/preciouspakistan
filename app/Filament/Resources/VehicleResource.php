@@ -27,6 +27,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class VehicleResource extends Resource
@@ -35,13 +36,34 @@ class VehicleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-truck';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Company Fleet';
+    protected static string|UnitEnum|null $navigationGroup = 'Catalog & Fleet';
 
     protected static ?string $navigationLabel = 'Vehicles & Rates';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    /**
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'code', 'registration_number', 'make', 'model'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Vehicle $record */
+        return [
+            'Type' => Vehicle::TYPES[$record->vehicle_type] ?? ucfirst((string) $record->vehicle_type),
+            'Capacity' => $record->passenger_capacity.' pax',
+            'Status' => ucfirst((string) $record->status),
+        ];
+    }
 
     public static function form(Schema $schema): Schema
     {

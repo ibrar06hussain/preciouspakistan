@@ -3,6 +3,8 @@
 namespace App\Modules\Cms\Support;
 
 use App\Modules\Media\Services\HeroVideoOptimizerService;
+use App\Modules\Tours\Models\Tour;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 final class ComponentRegistry
@@ -33,6 +35,7 @@ final class ComponentRegistry
         'social_icons' => 'Social Links Block',
         'seo_block' => 'SEO Editorial Block',
         'announcement_strip' => 'Announcement Strip',
+        'live_catalog' => 'Live Page Listing / Catalog (Tours, Treks, Fleet, Destinations)',
     ];
 
     public function __construct(
@@ -300,6 +303,21 @@ final class ComponentRegistry
                 'text' => $this->sanitizer->sanitizePlainText($config['text'] ?? null, 'text', 250),
                 'link_label' => $this->sanitizer->sanitizePlainText($config['link_label'] ?? null, 'link_label', 60),
                 'link_href' => $this->sanitizer->sanitizeUrl($config['link_href'] ?? null, 'link_href'),
+            ],
+
+            'live_catalog' => [
+                'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'live_catalog.icon_image_url'),
+                'catalog_source' => in_array($config['catalog_source'] ?? 'auto', ['auto', 'tours', 'treks', 'destinations', 'fleet', 'nomads'], true)
+                    ? ($config['catalog_source'] ?? 'auto')
+                    : 'auto',
+                'category_filter' => array_key_exists((string) ($config['category_filter'] ?? ''), Tour::TOUR_ONLY_CATEGORIES)
+                    ? (string) $config['category_filter']
+                    : '',
+                'destination_slug' => mb_substr(Str::slug((string) ($config['destination_slug'] ?? '')), 0, 120),
             ],
         };
     }

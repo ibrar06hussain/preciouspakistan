@@ -1,0 +1,28 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+.pp-dash-hero {
+    position: relative;
+    overflow: hidden;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 240' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.06' d='M0,240 L0,168 L135,96 L250,152 L410,58 L575,144 L735,44 L890,136 L1045,74 L1200,148 L1200,240 Z'/%3E%3Cpath fill='%23ffffff' fill-opacity='0.04' d='M0,240 L0,196 L185,128 L330,178 L495,92 L670,174 L845,88 L1020,164 L1200,112 L1200,240 Z'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, #112115 0%, #1d3523 55%, #284830 100%);
+    background-position: bottom center, center center;
+    background-repeat: no-repeat;
+    background-size: 100% 65%, 100% 100%;
+}
+
+.pp-dash-card {
+    border-radius: 1rem;
+    border: 1px solid rgb(229 231 235 / 0.85);
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgb(17 33 21 / 0.04);
+}
+
+.dark .pp-dash-card {
+    border-color: rgb(31 41 55);
+    background-color: rgb(17 24 39);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+}

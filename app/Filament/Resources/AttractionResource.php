@@ -27,7 +27,9 @@ class AttractionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Destinations';
+    protected static string|UnitEnum|null $navigationGroup = 'Locations';
+
+    protected static ?string $navigationLabel = 'Attractions';
 
     protected static ?int $navigationSort = 4;
 

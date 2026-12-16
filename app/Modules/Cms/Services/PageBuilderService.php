@@ -431,15 +431,20 @@ final class PageBuilderService
         }
 
         $isHomepage = (bool) ($data['is_homepage'] ?? $existing?->is_homepage ?? false);
-        $rawSlug = (string) ($data['slug'] ?? $existing?->slug ?? Str::slug($title));
-        $slug = $isHomepage && trim($rawSlug) === '' ? 'home' : Str::slug($rawSlug);
+        if ($existing !== null && $existing->isSystemPage()) {
+            $slug = $existing->slug;
+            $isHomepage = (bool) $existing->is_homepage;
+        } else {
+            $rawSlug = (string) ($data['slug'] ?? $existing?->slug ?? Str::slug($title));
+            $slug = $isHomepage && trim($rawSlug) === '' ? 'home' : Str::slug($rawSlug);
 
-        if ($slug === '') {
-            throw new InvalidArgumentException('A valid URL slug is required.');
-        }
+            if ($slug === '') {
+                throw new InvalidArgumentException('A valid URL slug is required.');
+            }
 
-        if (! $isHomepage && in_array($slug, self::RESERVED_SLUGS, true)) {
-            throw new InvalidArgumentException("The slug [{$slug}] is reserved by the application.");
+            if (! $isHomepage && in_array($slug, self::RESERVED_SLUGS, true)) {
+                throw new InvalidArgumentException("The slug [{$slug}] is reserved by the application.");
+            }
         }
 
         $themePreset = $data['theme_preset'] ?? null;

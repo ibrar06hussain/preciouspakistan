@@ -7,6 +7,7 @@ use App\Modules\Booking\Models\Booking;
 use App\Modules\Communications\Models\Inquiry;
 use App\Modules\Finance\Models\Invoice;
 use App\Modules\Fleet\Models\Vehicle;
+use App\Modules\Fleet\Models\VehicleBooking;
 use App\Modules\Fleet\Models\VehicleReservation;
 use App\Modules\Hotels\Models\HotelAvailabilityVerification;
 use App\Modules\Tours\Models\Tour;
@@ -58,6 +59,7 @@ final class DashboardMetricsService
             $metrics['sections']['fleet'] = [
                 'active_vehicles' => Vehicle::query()->where('status', Vehicle::STATUS_ACTIVE)->count(),
                 'active_reservations' => VehicleReservation::query()->whereIn('status', [VehicleReservation::STATUS_HOLD, VehicleReservation::STATUS_CONFIRMED])->count(),
+                'pending_vehicle_bookings' => VehicleBooking::query()->where('status', VehicleBooking::STATUS_PENDING)->count(),
             ];
         }
 

@@ -26,11 +26,11 @@ class RegionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-globe-asia-australia';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Destinations';
+    protected static string|UnitEnum|null $navigationGroup = 'Locations';
 
     protected static ?string $navigationLabel = 'Regions & Provinces';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'name';
 

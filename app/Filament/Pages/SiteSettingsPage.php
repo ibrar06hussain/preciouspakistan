@@ -26,11 +26,11 @@ class SiteSettingsPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-paint-brush';
 
-    protected static string|UnitEnum|null $navigationGroup = 'CMS & Content';
+    protected static string|UnitEnum|null $navigationGroup = 'Website & SEO';
 
     protected static ?string $navigationLabel = 'Site Settings & Theme';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $slug = 'site-settings';
 

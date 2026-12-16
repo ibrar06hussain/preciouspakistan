@@ -138,7 +138,8 @@ class EditCmsPage extends EditRecord
                     }
                 }),
 
-            DeleteAction::make(),
+            DeleteAction::make()
+                ->visible(fn (): bool => ! $this->getRecord()->isSystemPage()),
         ];
     }
 

@@ -26,6 +26,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use RuntimeException;
 use UnitEnum;
@@ -36,11 +37,60 @@ class BookingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Bookings & Finance';
+    protected static string|UnitEnum|null $navigationGroup = 'Bookings & CRM';
 
     protected static ?string $navigationLabel = 'Tour & Trek Bookings';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $recordTitleAttribute = 'booking_reference';
+
+    /**
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['booking_reference', 'customer_name', 'customer_email', 'customer_phone'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Booking $record */
+        return [
+            'Customer' => (string) $record->customer_name,
+            'Status' => Booking::BOOKING_STATUSES[$record->booking_status] ?? (string) $record->booking_status,
+        ];
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        try {
+            $count = Booking::query()
+                ->whereIn('booking_status', [
+                    Booking::STATUS_REQUESTED,
+                    Booking::STATUS_PENDING_VERIFICATION,
+                    Booking::STATUS_AWAITING_PAYMENT,
+                ])
+                ->count();
+
+            return $count > 0 ? (string) $count : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Pending tour & trek bookings needing action';
+    }
 
     public static function canCreate(): bool
     {

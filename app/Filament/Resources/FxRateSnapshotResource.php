@@ -22,9 +22,11 @@ class FxRateSnapshotResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-currency-dollar';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Bookings & Finance';
+    protected static string|UnitEnum|null $navigationGroup = 'Bookings & CRM';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?string $navigationLabel = 'FX Rates';
+
+    protected static ?int $navigationSort = 6;
 
     public static function form(Schema $schema): Schema
     {

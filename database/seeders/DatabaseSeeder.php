@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             SiteBootstrapSeeder::class,
             CmsDefaultPagesSeeder::class,
             PakistanDestinationsSeeder::class,
+            DynamicSitePagesSeeder::class,
+            AboutSubmenuSeeder::class,
             SampleToursSeeder::class,
             SampleHotelsSeeder::class,
             SampleTourTiersSeeder::class,

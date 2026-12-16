@@ -25,9 +25,11 @@ class SocialAccountResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-share';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Communications';
+    protected static string|UnitEnum|null $navigationGroup = 'System & Access';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?string $navigationLabel = 'Social Accounts';
+
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {

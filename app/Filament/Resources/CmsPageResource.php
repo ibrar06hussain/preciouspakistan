@@ -24,6 +24,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class CmsPageResource extends Resource
@@ -32,13 +33,33 @@ class CmsPageResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string|UnitEnum|null $navigationGroup = 'CMS & Content';
+    protected static string|UnitEnum|null $navigationGroup = 'Website & SEO';
 
     protected static ?string $navigationLabel = 'Pages & Visual Builder';
 
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'slug', 'seo_title'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var CmsPage $record */
+        return [
+            'URL' => $record->is_homepage ? '/' : '/'.$record->slug,
+            'Status' => ucfirst((string) $record->status),
+        ];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -89,9 +110,15 @@ class CmsPageResource extends Resource
                                 ->required()
                                 ->maxLength(191)
                                 ->unique(ignoreRecord: true)
-                                ->helperText('Example: about, contact, faqs (no leading slash).'),
+                                ->disabled(fn (?CmsPage $record): bool => $record !== null && $record->isSystemPage())
+                                ->dehydrated()
+                                ->helperText(fn (?CmsPage $record): string => $record !== null && $record->isSystemPage()
+                                    ? 'System & Menu page URL is locked so public routes and navigation never break.'
+                                    : 'Example: about, contact, faqs (no leading slash).'),
                             Toggle::make('is_homepage')
-                                ->label('Set as Site Homepage (/)'),
+                                ->label('Set as Site Homepage (/)')
+                                ->disabled(fn (?CmsPage $record): bool => $record !== null && $record->isSystemPage())
+                                ->dehydrated(),
                         ]),
 
                     Tab::make('3. SEO & Search Engines')
@@ -127,7 +154,8 @@ class CmsPageResource extends Resource
                     ->badge()
                     ->color('gray')
                     ->searchable()
-                    ->formatStateUsing(fn (string $state, CmsPage $record): string => $record->is_homepage ? '/ ('.$state.')' : '/'.$state),
+                    ->formatStateUsing(fn (string $state, CmsPage $record): string => $record->is_homepage ? '/ ('.$state.')' : '/'.$state)
+                    ->description(fn (CmsPage $record): ?string => $record->isSystemPage() ? 'System / Protected URL' : null),
                 IconColumn::make('is_homepage')
                     ->label('Home')
                     ->boolean(),
@@ -165,7 +193,7 @@ class CmsPageResource extends Resource
                     ->openUrlInNewTab(),
                 EditAction::make(),
                 DeleteAction::make()
-                    ->visible(fn (CmsPage $record): bool => ! $record->is_homepage),
+                    ->visible(fn (CmsPage $record): bool => ! $record->isSystemPage()),
             ])
             ->defaultSort('id');
     }

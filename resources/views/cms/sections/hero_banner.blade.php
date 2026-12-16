@@ -2,6 +2,7 @@
     $heroClass = ($themeColorPreset['hero_class'] ?? null) ?: 'pp-hero-pattern';
     $slides = is_array($config['slides'] ?? null) ? array_values($config['slides']) : [];
     $showSearchBar = (bool) ($config['show_search_bar'] ?? false);
+    $isFullViewportHero = $showSearchBar || $slides !== [];
 
     // Load live Pakistan regions & destinations for the hierarchical Location search dropdown when search bar is shown.
     $searchRegions = collect();
@@ -41,7 +42,7 @@
 @endif
 
 <section
-    class="relative overflow-visible {{ $slides === [] ? $heroClass : 'bg-emerald-950' }} text-white min-h-[100svh] w-full flex flex-col justify-between"
+    class="relative overflow-visible {{ $slides === [] ? $heroClass : 'bg-emerald-950' }} text-white {{ $isFullViewportHero ? 'min-h-[100svh] flex flex-col justify-between' : '' }} w-full"
     x-data="{
         slides: @js($slides),
         activeSlide: 0,
@@ -213,8 +214,13 @@
         @endif
 
         {{-- Clean Minimalist Center Hero Block --}}
-        <div class="relative z-10 flex-1 flex items-center mx-auto w-full max-w-7xl px-4 {{ $showSearchBar ? 'pt-28 pb-8 sm:pt-36 sm:pb-12' : 'pt-28 pb-20 sm:pt-36 sm:pb-28' }} sm:px-6 lg:px-8">
+        <div class="relative z-10 flex-1 flex items-center mx-auto w-full max-w-7xl px-4 {{ $showSearchBar ? 'pt-28 pb-8 sm:pt-36 sm:pb-12' : ($slides !== [] ? 'pt-28 pb-20 sm:pt-36 sm:pb-28' : 'pt-28 pb-14 sm:pt-36 sm:pb-16') }} sm:px-6 lg:px-8">
             <div class="mx-auto max-w-4xl text-center space-y-5">
+                @if (! $showSearchBar && filled($config['badge'] ?? null))
+                    <div>
+                        <x-ui.badge tone="amber" class="shadow-sm">{{ $config['badge'] }}</x-ui.badge>
+                    </div>
+                @endif
                 <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.1] drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">
                     {{ $config['heading'] ?? 'Precious Pakistan' }}
                 </h1>

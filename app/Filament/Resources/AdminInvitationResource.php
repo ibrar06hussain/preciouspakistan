@@ -29,7 +29,7 @@ class AdminInvitationResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-envelope';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Access Control';
+    protected static string|UnitEnum|null $navigationGroup = 'System & Access';
 
     protected static ?string $navigationLabel = 'Staff Invitations';
 

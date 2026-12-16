@@ -25,11 +25,11 @@ class CmsMenuResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-bars-3';
 
-    protected static string|UnitEnum|null $navigationGroup = 'CMS & Content';
+    protected static string|UnitEnum|null $navigationGroup = 'Website & SEO';
 
     protected static ?string $navigationLabel = 'Navigation Menus';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

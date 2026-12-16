@@ -45,7 +45,11 @@ final class TourSearchService
         }
 
         if (filled($filters['category'] ?? null)) {
-            $query->where('category', strtolower(trim((string) $filters['category'])));
+            $cat = strtolower(trim((string) $filters['category']));
+            $query->where(function (Builder $cq) use ($cat): void {
+                $cq->where('category', $cat)
+                    ->orWhereJsonContains('tour_categories', $cat);
+            });
         }
 
         if (filled($filters['difficulty'] ?? null)) {

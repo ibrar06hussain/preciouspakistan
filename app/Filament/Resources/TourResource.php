@@ -13,6 +13,7 @@ use App\Modules\Tours\Models\TourDeparture;
 use App\Modules\Tours\Models\TourPackageTier;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -33,6 +34,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -42,13 +44,34 @@ class TourResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-briefcase';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Tours & Packages';
+    protected static string|UnitEnum|null $navigationGroup = 'Catalog & Fleet';
 
     protected static ?string $navigationLabel = 'Tour Packages';
 
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'code', 'slug'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Tour $record */
+        return [
+            'Code' => (string) ($record->code ?: '—'),
+            'Category' => Tour::CATEGORIES[$record->category] ?? ucfirst((string) $record->category),
+            'Status' => ucfirst((string) $record->status),
+        ];
+    }
 
     public static function getEloquentQuery(): Builder
     {
@@ -87,8 +110,14 @@ class TourResource extends Resource
                                         ->columnSpanFull(),
                                     TextInput::make('slug')->label('URL Slug')->required()->maxLength(191)->unique(ignoreRecord: true),
                                     TextInput::make('code')->label('Tour Code')->required()->maxLength(40)->unique(ignoreRecord: true)->placeholder('PP-HUNZA-07'),
-                                    Select::make('category')->label('Tour Category')->options(Tour::TOUR_ONLY_CATEGORIES)->default('sightseeing')->required(),
+                                    Select::make('category')->label('Primary Tour Category')->options(Tour::TOUR_ONLY_CATEGORIES)->default('sightseeing')->required(),
                                     Select::make('difficulty')->label('Pace / Difficulty')->options(Tour::DIFFICULTIES)->default('easy')->required(),
+                                    CheckboxList::make('tour_categories')
+                                        ->label('Tour Categories (Menus & Category Pages)')
+                                        ->options(Tour::TOUR_ONLY_CATEGORIES)
+                                        ->columns(3)
+                                        ->columnSpanFull()
+                                        ->helperText('Select all categories where this tour should appear (e.g. Family Tour, Corporate Tours, Luxury Tours, Religious Tours, Historical Tours).'),
                                     TextInput::make('duration_days')->label('Days')->numeric()->required()->minValue(1)->maxValue(60)->default(5),
                                     TextInput::make('duration_nights')->label('Nights')->numeric()->required()->minValue(0)->maxValue(60)->default(4),
                                     TextInput::make('min_guests')->label('Min Guests')->numeric()->required()->minValue(1)->default(1),

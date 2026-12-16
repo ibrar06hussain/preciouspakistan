@@ -20,6 +20,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class VehicleBookingResource extends Resource
@@ -28,13 +29,57 @@ class VehicleBookingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Company Fleet';
+    protected static string|UnitEnum|null $navigationGroup = 'Bookings & CRM';
 
     protected static ?string $navigationLabel = 'Vehicle Bookings';
 
     protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'booking_reference';
+
+    /**
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['booking_reference', 'customer_name', 'customer_email', 'pickup_city'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var VehicleBooking $record */
+        return [
+            'Customer' => (string) $record->customer_name,
+            'Pickup City' => (string) ($record->pickup_city ?: '—'),
+            'Status' => VehicleBooking::STATUSES[$record->status] ?? (string) $record->status,
+        ];
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        try {
+            $count = VehicleBooking::query()
+                ->where('status', VehicleBooking::STATUS_PENDING)
+                ->count();
+
+            return $count > 0 ? (string) $count : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Pending car rental requests';
+    }
 
     public static function form(Schema $schema): Schema
     {

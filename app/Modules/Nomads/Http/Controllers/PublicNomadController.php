@@ -3,13 +3,14 @@
 namespace App\Modules\Nomads\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Cms\Services\PageRendererService;
 use App\Modules\Nomads\Models\NomadLocation;
 use App\Modules\Tours\Models\Tour;
 use Illuminate\View\View;
 
 class PublicNomadController extends Controller
 {
-    public function index(): View
+    public function index(PageRendererService $renderer): View
     {
         $locations = NomadLocation::query()
             ->where('status', NomadLocation::STATUS_ACTIVE)
@@ -26,9 +27,22 @@ class PublicNomadController extends Controller
             ->orderByDesc('is_featured')
             ->get();
 
-        return view('nomads.index', [
+        $viewData = [
             'locations' => $locations,
             'nomadTours' => $nomadTours,
-        ]);
+        ];
+
+        $cms = $renderer->resolvePublishedBySlug('digital-nomads');
+        if ($cms !== null) {
+            return view('cms.page', [
+                'page' => $cms['page'],
+                'version' => $cms['version'],
+                'isPreview' => false,
+                'liveCatalogPartial' => 'cms.partials.catalog.nomads_catalog',
+                'liveCatalogData' => $viewData,
+            ]);
+        }
+
+        return view('nomads.index', $viewData);
     }
 }

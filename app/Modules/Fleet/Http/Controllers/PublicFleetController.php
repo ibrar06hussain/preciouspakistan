@@ -3,6 +3,7 @@
 namespace App\Modules\Fleet\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Cms\Services\PageRendererService;
 use App\Modules\Fleet\Models\Vehicle;
 use App\Modules\Fleet\Models\VehicleBooking;
 use App\Modules\Fleet\Services\VehicleAvailabilityService;
@@ -14,7 +15,7 @@ use Illuminate\View\View;
 
 class PublicFleetController extends Controller
 {
-    public function index(Request $request, VehicleAvailabilityService $availability): View
+    public function index(Request $request, VehicleAvailabilityService $availability, PageRendererService $renderer): View
     {
         $passengers = $request->filled('passengers') ? max(1, $request->integer('passengers')) : null;
         $routeTag = $request->string('route')->trim()->toString() ?: null;
@@ -62,7 +63,7 @@ class PublicFleetController extends Controller
             }
         }
 
-        return view('fleet.index', [
+        $viewData = [
             'vehicles' => $vehicles,
             'filters' => [
                 'passengers' => $passengers,
@@ -72,7 +73,20 @@ class PublicFleetController extends Controller
                 'drivetrain' => $drivetrain,
                 'start_date' => $startDate,
             ],
-        ]);
+        ];
+
+        $cms = $renderer->resolvePublishedBySlug('fleet');
+        if ($cms !== null) {
+            return view('cms.page', [
+                'page' => $cms['page'],
+                'version' => $cms['version'],
+                'isPreview' => false,
+                'liveCatalogPartial' => 'cms.partials.catalog.fleet_catalog',
+                'liveCatalogData' => $viewData,
+            ]);
+        }
+
+        return view('fleet.index', $viewData);
     }
 
     public function createBooking(string $slug, Request $request): View

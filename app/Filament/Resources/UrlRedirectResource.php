@@ -24,9 +24,11 @@ class UrlRedirectResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-arrow-uturn-right';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Content & SEO';
+    protected static string|UnitEnum|null $navigationGroup = 'Website & SEO';
 
-    protected static ?int $navigationSort = 40;
+    protected static ?string $navigationLabel = 'URL Redirects';
+
+    protected static ?int $navigationSort = 7;
 
     public static function form(Schema $schema): Schema
     {

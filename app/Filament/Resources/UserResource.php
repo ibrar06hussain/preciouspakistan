@@ -39,7 +39,9 @@ class UserResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Access Control';
+    protected static string|UnitEnum|null $navigationGroup = 'System & Access';
+
+    protected static ?string $navigationLabel = 'Users';
 
     protected static ?int $navigationSort = 1;
 

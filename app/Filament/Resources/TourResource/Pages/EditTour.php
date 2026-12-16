@@ -90,6 +90,7 @@ class EditTour extends EditRecord
         $tour->load(['destinations', 'itineraryDays.dayHotels', 'stays', 'departures', 'packageTiers']);
 
         $data['destination_ids'] = $tour->destinations->pluck('id')->all();
+        $data['tour_categories'] = is_array($tour->tour_categories) ? array_values($tour->tour_categories) : [];
         $data['package_tiers'] = $tour->packageTiers->map(fn ($t): array => [
             'tier_key' => $t->tier_key,
             'label' => $t->label,

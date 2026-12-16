@@ -19,6 +19,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class InvoiceResource extends Resource
@@ -27,9 +28,61 @@ class InvoiceResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-currency-dollar';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Bookings & Finance';
+    protected static string|UnitEnum|null $navigationGroup = 'Bookings & CRM';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?string $navigationLabel = 'Invoices';
+
+    protected static ?int $navigationSort = 5;
+
+    protected static ?string $recordTitleAttribute = 'invoice_number';
+
+    /**
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['invoice_number', 'customer_name', 'customer_email'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Invoice $record */
+        return [
+            'Customer' => (string) $record->customer_name,
+            'Total' => trim((string) $record->currency.' '.number_format((float) $record->total_amount, 2)),
+            'Status' => Invoice::STATUSES[$record->status] ?? (string) $record->status,
+        ];
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        try {
+            $count = Invoice::query()
+                ->whereIn('status', [
+                    Invoice::STATUS_ISSUED,
+                    Invoice::STATUS_PARTIAL,
+                    Invoice::STATUS_OVERDUE,
+                ])
+                ->count();
+
+            return $count > 0 ? (string) $count : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'info';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Unpaid / open issued invoices';
+    }
 
     public static function canCreate(): bool
     {

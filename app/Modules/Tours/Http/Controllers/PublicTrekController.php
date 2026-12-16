@@ -3,6 +3,7 @@
 namespace App\Modules\Tours\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Cms\Services\PageRendererService;
 use App\Modules\Destinations\Models\Destination;
 use App\Modules\Destinations\Models\Region;
 use App\Modules\Tours\Models\Tour;
@@ -13,7 +14,7 @@ use Illuminate\View\View;
 
 class PublicTrekController extends Controller
 {
-    public function index(Request $request, TourSearchService $search): View
+    public function index(Request $request, TourSearchService $search, PageRendererService $renderer): View
     {
         $filters = [
             'q' => $request->string('q')->trim()->toString() ?: null,
@@ -25,16 +26,25 @@ class PublicTrekController extends Controller
             'sort' => $request->string('sort')->trim()->toString() ?: 'featured',
         ];
 
-        $treks = $search->searchPublished($filters);
-        $regions = Region::query()->where('is_active', true)->orderBy('sort_order')->get();
-        $destinations = Destination::query()->where('is_active', true)->orderBy('name')->get();
-
-        return view('treks.index', [
-            'treks' => $treks,
-            'regions' => $regions,
-            'destinations' => $destinations,
+        $viewData = [
+            'treks' => $search->searchPublished($filters),
+            'regions' => Region::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'destinations' => Destination::query()->where('is_active', true)->orderBy('name')->get(),
             'filters' => $filters,
-        ]);
+        ];
+
+        $cms = $renderer->resolvePublishedBySlug('treks');
+        if ($cms !== null) {
+            return view('cms.page', [
+                'page' => $cms['page'],
+                'version' => $cms['version'],
+                'isPreview' => false,
+                'liveCatalogPartial' => 'cms.partials.catalog.treks_catalog',
+                'liveCatalogData' => $viewData,
+            ]);
+        }
+
+        return view('treks.index', $viewData);
     }
 
     public function show(string $slug): View|RedirectResponse

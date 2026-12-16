@@ -26,9 +26,11 @@ class DistrictResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-map';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Destinations';
+    protected static string|UnitEnum|null $navigationGroup = 'Locations';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?string $navigationLabel = 'Districts';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'name';
 

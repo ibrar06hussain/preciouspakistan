@@ -16,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class InquiryResource extends Resource
@@ -24,9 +25,57 @@ class InquiryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-inbox-stack';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Communications';
+    protected static string|UnitEnum|null $navigationGroup = 'Bookings & CRM';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?string $navigationLabel = 'Customer Inquiries';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    /**
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['reference_code', 'name', 'email', 'phone'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Inquiry $record */
+        return [
+            'Reference' => (string) ($record->reference_code ?: '—'),
+            'Email' => (string) $record->email,
+            'Status' => Inquiry::STATUSES[$record->status] ?? (string) $record->status,
+        ];
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        try {
+            $count = Inquiry::query()
+                ->where('status', Inquiry::STATUS_NEW)
+                ->count();
+
+            return $count > 0 ? (string) $count : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'New customer inquiries awaiting response';
+    }
 
     public static function canCreate(): bool
     {

@@ -27,6 +27,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -36,7 +37,7 @@ class TrekResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-map';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Tours & Packages';
+    protected static string|UnitEnum|null $navigationGroup = 'Catalog & Fleet';
 
     protected static ?string $navigationLabel = 'Treks';
 
@@ -49,6 +50,27 @@ class TrekResource extends Resource
     protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * @return list<string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'code', 'slug'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Tour $record */
+        return [
+            'Code' => (string) ($record->code ?: '—'),
+            'Grade' => Tour::TREK_GRADES[$record->trek_grade] ?? 'Trekking',
+            'Status' => ucfirst((string) $record->status),
+        ];
+    }
 
     public static function getEloquentQuery(): Builder
     {

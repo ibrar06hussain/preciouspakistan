@@ -7,6 +7,7 @@ namespace App\Filament\Forms\Support;
 use App\Modules\Cms\Support\ComponentRegistry;
 use App\Modules\Cms\Support\SectionIconRegistry;
 use App\Modules\Cms\Support\ThemePresets;
+use App\Modules\Tours\Models\Tour;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -43,6 +44,7 @@ final class CmsSectionSchema
         'vehicles_carousel',
         'social_icons',
         'seo_block',
+        'live_catalog',
     ];
 
     /**
@@ -107,6 +109,7 @@ final class CmsSectionSchema
                     'destination_grid',
                     'vehicles_carousel',
                     'seo_block',
+                    'live_catalog',
                 ], true)),
 
             TextInput::make('config.badge')
@@ -139,6 +142,7 @@ final class CmsSectionSchema
                     'digital_nomad_section',
                     'social_icons',
                     'seo_block',
+                    'live_catalog',
                 ], true)),
 
             Select::make('config.alignment')
@@ -193,8 +197,35 @@ final class CmsSectionSchema
                     'destination_grid',
                     'vehicles_carousel',
                     'social_icons',
+                    'live_catalog',
                 ], true))
                 ->columnSpanFull(),
+
+            // Live Page Listing / Catalog Controls
+            Select::make('config.catalog_source')
+                ->label('Live Catalog Data Source')
+                ->options([
+                    'auto' => 'Auto (Match Current Page Catalog)',
+                    'tours' => 'Tours Catalog',
+                    'treks' => 'Treks Catalog',
+                    'destinations' => 'Destinations Explorer',
+                    'fleet' => 'Company Fleet & Car Rentals',
+                    'nomads' => 'Digital Nomad Workspaces',
+                ])
+                ->default('auto')
+                ->reactive()
+                ->visible(fn (Get $get): bool => $get('component_type') === 'live_catalog')
+                ->helperText('Choose Auto on system pages (/tours, /skardu, /fleet) or pick any catalog to embed it on custom pages.'),
+            Select::make('config.category_filter')
+                ->label('Optional Tour Category Filter')
+                ->options(Tour::TOUR_ONLY_CATEGORIES)
+                ->placeholder('All Tour Categories')
+                ->visible(fn (Get $get): bool => $get('component_type') === 'live_catalog' && ($get('config.catalog_source') ?? 'auto') === 'tours'),
+            TextInput::make('config.destination_slug')
+                ->label('Optional Destination Slug Filter')
+                ->placeholder('e.g. hunza, skardu')
+                ->maxLength(120)
+                ->visible(fn (Get $get): bool => $get('component_type') === 'live_catalog' && ($get('config.catalog_source') ?? 'auto') === 'tours'),
 
             // Optional Section Icon & Media Controls
             Section::make('Section Icon & Media (Optional)')

@@ -28,6 +28,11 @@ class Tour extends Model
         'trekking' => 'Trekking & Adventure',
         'culture' => 'Culture & Heritage',
         'honeymoon' => 'Honeymoon & Couples',
+        'family' => 'Family Tour',
+        'corporate' => 'Corporate Tours',
+        'luxury' => 'Luxury Tours',
+        'religious' => 'Religious Tours',
+        'historical' => 'Historical Tours',
         'group' => 'Group Expedition',
         'custom' => 'Custom Private Tour',
     ];
@@ -36,8 +41,71 @@ class Tour extends Model
         'sightseeing' => 'Sightseeing',
         'culture' => 'Culture & Heritage',
         'honeymoon' => 'Honeymoon & Couples',
+        'family' => 'Family Tour',
+        'corporate' => 'Corporate Tours',
+        'luxury' => 'Luxury Tours',
+        'religious' => 'Religious Tours',
+        'historical' => 'Historical Tours',
         'group' => 'Group Expedition',
         'custom' => 'Custom Private Tour',
+    ];
+
+    /**
+     * Dedicated SEO landing pages for the 5 featured Tours submenu categories.
+     *
+     * @var array<string, array{slug: string, category: string, label: string, badge: string, heading: string, intro: string, seo_title: string, seo_description: string}>
+     */
+    public const CATEGORY_LANDING_PAGES = [
+        'family-tour' => [
+            'slug' => 'family-tour',
+            'category' => 'family',
+            'label' => 'Family Tour',
+            'badge' => 'Family-Friendly Pakistan Holidays',
+            'heading' => 'Family Tour Packages in Pakistan',
+            'intro' => 'Safe, comfortably paced Northern Pakistan holidays with spacious company vehicles, verified family rooms, child-friendly sightseeing stops, and transparent pricing.',
+            'seo_title' => 'Family Tour Packages in Pakistan — Precious Pakistan',
+            'seo_description' => 'Book curated Pakistan family tour packages to Hunza, Skardu, Swat, and Naran with dedicated company drivers and family-friendly stays.',
+        ],
+        'corporate-tours' => [
+            'slug' => 'corporate-tours',
+            'category' => 'corporate',
+            'label' => 'Corporate Tours',
+            'badge' => 'Executive Retreats & Team Offsites',
+            'heading' => 'Corporate Tours & Executive Retreats',
+            'intro' => 'Seamless company retreats, team-building mountain offsites, and conference logistics with group coasters, backup-power stays, and formal PKR/USD invoicing.',
+            'seo_title' => 'Corporate Tours & Team Retreats in Pakistan — Precious Pakistan',
+            'seo_description' => 'Organize corporate tours, executive retreats, and team offsites across Northern Pakistan with managed fleet and verified hotels.',
+        ],
+        'luxury-tours' => [
+            'slug' => 'luxury-tours',
+            'category' => 'luxury',
+            'label' => 'Luxury Tours',
+            'badge' => 'Chauffeur-Driven Signature Journeys',
+            'heading' => 'Luxury Tours Across Pakistan',
+            'intro' => 'Handpicked heritage & mountain resorts, private 4x4 SUVs, optional domestic flight upgrades, and bespoke concierge service across Hunza, Skardu, Swat, and Lahore.',
+            'seo_title' => 'Luxury Pakistan Tour Packages — Precious Pakistan',
+            'seo_description' => 'Experience luxury tours in Pakistan with premium mountain resorts, private chauffeur-driven SUVs, and tailor-made itineraries.',
+        ],
+        'religious-tours' => [
+            'slug' => 'religious-tours',
+            'category' => 'religious',
+            'label' => 'Religious Tours',
+            'badge' => 'Sacred Heritage & Pilgrimage Journeys',
+            'heading' => 'Religious & Pilgrimage Tours in Pakistan',
+            'intro' => 'Respectful, expertly guided Sikh Gurdwara Yatras, Buddhist Gandhara heritage trails, and historic Sufi & Islamic spiritual circuits across Pakistan.',
+            'seo_title' => 'Religious & Pilgrimage Tours in Pakistan — Precious Pakistan',
+            'seo_description' => 'Guided Sikh, Buddhist, and Islamic heritage & religious tours across Kartarpur, Nankana Sahib, Taxila, Swat, and Multan.',
+        ],
+        'historical-tours' => [
+            'slug' => 'historical-tours',
+            'category' => 'historical',
+            'label' => 'Historical Tours',
+            'badge' => 'Indus Valley, Mughal & Silk Road Heritage',
+            'heading' => 'Historical & Heritage Tours in Pakistan',
+            'intro' => 'Trace 5,000 years of civilization from Mohenjo-daro, Taxila, and Rohtas Fort to Lahore’s Mughal monuments and the ancient Silk Road forts of Baltit and Altit.',
+            'seo_title' => 'Historical & Cultural Heritage Tours in Pakistan — Precious Pakistan',
+            'seo_description' => 'Discover Pakistan historical tours covering Taxila, Mohenjo-daro, Lahore Fort, Rohtas Fort, and ancient Silk Road valleys.',
+        ],
     ];
 
     public const TREK_GRADES = [
@@ -64,6 +132,7 @@ class Tour extends Model
         'title',
         'slug',
         'category',
+        'tour_categories',
         'status',
         'published_at',
         'duration_days',
@@ -126,6 +195,7 @@ class Tour extends Model
             'exclusions' => 'array',
             'faqs' => 'array',
             'gallery' => 'array',
+            'tour_categories' => 'array',
             'base_price_pkr' => 'decimal:2',
             'base_price_usd' => 'decimal:2',
             'includes_base_accommodation' => 'boolean',
@@ -214,6 +284,21 @@ class Tour extends Model
         }
 
         return route('tours.show', ['slug' => $this->slug]);
+    }
+
+    /**
+     * Return all assigned category keys (primary + additional tour_categories) without duplicates.
+     *
+     * @return list<string>
+     */
+    public function allCategoryKeys(): array
+    {
+        $extra = is_array($this->tour_categories) ? $this->tour_categories : [];
+
+        return array_values(array_unique(array_filter(array_merge(
+            [$this->category],
+            $extra
+        ), fn ($v): bool => is_string($v) && $v !== '')));
     }
 
     /**

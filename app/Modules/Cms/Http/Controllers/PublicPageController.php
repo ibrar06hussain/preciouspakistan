@@ -33,7 +33,20 @@ class PublicPageController extends Controller
 
     public function show(string $slug, PageRendererService $renderer): View
     {
-        $resolved = $renderer->resolvePublishedBySlug($slug);
+        $normalized = strtolower(trim($slug));
+        $resolved = $renderer->resolvePublishedBySlug($normalized);
+
+        if ($resolved === null) {
+            $alias = match ($normalized) {
+                'faq' => 'faqs',
+                'faqs' => 'faq',
+                default => null,
+            };
+
+            if ($alias !== null) {
+                $resolved = $renderer->resolvePublishedBySlug($alias);
+            }
+        }
 
         if ($resolved === null) {
             abort(404);

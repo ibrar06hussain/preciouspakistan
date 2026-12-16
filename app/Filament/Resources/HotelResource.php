@@ -30,11 +30,11 @@ class HotelResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Tour-Only Hotels';
+    protected static string|UnitEnum|null $navigationGroup = 'Catalog & Fleet';
 
     protected static ?string $navigationLabel = 'Tour Hotels & Rates';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'name';
 
