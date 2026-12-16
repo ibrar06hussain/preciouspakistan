@@ -263,9 +263,6 @@
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="font-nav inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:text-amber-400 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors cursor-pointer">
-                        Sign In
-                    </a>
                     <a href="{{ route('register') }}" class="font-nav inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-amber-600 hover:border-amber-600 px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition-colors duration-200">
                         Plan Your Trip
                     </a>
@@ -385,9 +382,6 @@
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="font-nav w-full inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-emerald-800 hover:border-emerald-800 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors">
-                        Sign In
-                    </a>
                     <a href="{{ route('register') }}" class="font-nav w-full inline-flex items-center justify-center rounded-lg border-2 border-zinc-700 bg-transparent hover:bg-amber-600 hover:border-amber-600 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors">
                         Create Traveler Account
                     </a>
@@ -457,6 +451,23 @@
                             @endforeach
                         </ul>
                     @endif
+                    <div class="pt-2">
+                        @guest
+                            <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors">
+                                Sign In
+                            </a>
+                        @else
+                            @if (auth()->user()->isStaff() && auth()->user()->hasVerifiedEmail() && auth()->user()->hasStaffRole())
+                                <a href="/admin" class="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors">
+                                    Admin Portal
+                                </a>
+                            @elseif (auth()->user()->isCustomer())
+                                <a href="{{ route('customer.dashboard') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors">
+                                    My Dashboard
+                                </a>
+                            @endif
+                        @endguest
+                    </div>
                 </div>
             </div>
 
