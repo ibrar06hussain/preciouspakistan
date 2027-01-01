@@ -28,6 +28,8 @@
                 $effectiveSource = 'fleet';
             } elseif ($pageSlug === 'digital-nomads') {
                 $effectiveSource = 'nomads';
+            } elseif ($pageSlug === 'blogs') {
+                $effectiveSource = 'blogs';
             } elseif (array_key_exists($pageSlug, \App\Modules\Tours\Models\Tour::CATEGORY_LANDING_PAGES)) {
                 $effectiveSource = 'tours_category';
             } elseif (array_key_exists($pageSlug, \App\Modules\Destinations\Models\Destination::ROOT_SLUG_ALIASES)) {
@@ -189,6 +191,20 @@
             $resolvedData = [
                 'locations' => $locations,
                 'nomadTours' => $nomadTours,
+            ];
+        } elseif ($effectiveSource === 'blogs') {
+            $posts = \Illuminate\Support\Facades\Schema::hasTable('blog_posts')
+                ? \App\Modules\Blog\Models\BlogPost::query()
+                    ->published()
+                    ->orderByDesc('is_featured')
+                    ->orderByDesc('published_at')
+                    ->orderByDesc('id')
+                    ->paginate(9)
+                : collect();
+            $resolvedPartial = 'cms.partials.catalog.blogs_catalog';
+            $resolvedData = [
+                'posts' => $posts,
+                'filters' => ['q' => null, 'category' => null],
             ];
         }
     }

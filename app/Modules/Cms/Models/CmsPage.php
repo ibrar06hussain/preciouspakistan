@@ -29,6 +29,7 @@ class CmsPage extends Model
         'destinations',
         'fleet',
         'digital-nomads',
+        'blogs',
         'family-tour',
         'corporate-tours',
         'luxury-tours',

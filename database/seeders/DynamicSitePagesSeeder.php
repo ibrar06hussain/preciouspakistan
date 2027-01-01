@@ -257,6 +257,49 @@ class DynamicSitePagesSeeder extends Seeder
                     ],
                 ],
             ],
+            [
+                'title' => 'Pakistan Travel Blogs',
+                'slug' => 'blogs',
+                'seo_title' => 'Pakistan Travel Blogs & Field Guides — Precious Pakistan',
+                'seo_description' => 'Read travel guides, seasonal Hunza & Skardu calendars, trekking tips, and Karakoram road-trip stories from Precious Pakistan.',
+                'sections' => [
+                    [
+                        'component_type' => 'hero_banner',
+                        'style_preset' => 'dark',
+                        'config' => [
+                            'badge' => 'Journal & Travel Stories',
+                            'heading' => 'Pakistan Travel Blogs & Field Guides',
+                            'subheading' => 'First-hand mountain notes, seasonal blossom and autumn calendars, trekking checklists, and road-trip routes written by Precious Pakistan tour managers.',
+                            'primary_cta_label' => 'Explore Tours',
+                            'primary_cta_href' => '/tours',
+                            'secondary_cta_label' => 'Plan Custom Trip',
+                            'secondary_cta_href' => '/contact',
+                            'show_search_bar' => false,
+                        ],
+                    ],
+                    [
+                        'component_type' => 'live_catalog',
+                        'style_preset' => 'default',
+                        'config' => [
+                            'catalog_source' => 'auto',
+                        ],
+                    ],
+                    [
+                        'component_type' => 'cta_banner',
+                        'style_preset' => 'dark',
+                        'config' => [
+                            'icon' => 'compass',
+                            'badge' => 'Turn Inspiration Into an Itinerary',
+                            'heading' => 'Ready to Experience These Valleys in Person?',
+                            'body' => 'Share the destinations from our journal that caught your eye and our operations team will prepare an itemized PKR or USD itinerary.',
+                            'primary_cta_label' => 'Request Custom Quote',
+                            'primary_cta_href' => '/contact',
+                            'secondary_cta_label' => 'Browse Tour Packages',
+                            'secondary_cta_href' => '/tours',
+                        ],
+                    ],
+                ],
+            ],
         ];
 
         // 5 Tours submenu category pages

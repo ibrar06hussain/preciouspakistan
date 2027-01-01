@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Blog\Http\Controllers\PublicBlogController;
 use App\Modules\Booking\Http\Controllers\PublicBookingController;
 use App\Modules\Cms\Http\Controllers\PublicPageController;
 use App\Modules\Destinations\Http\Controllers\PublicDestinationController;
@@ -60,6 +61,9 @@ Route::post('/fleet/{slug}/book', [PublicFleetController::class, 'storeBooking']
     ->middleware('throttle:cms-contact')
     ->name('fleet.book.store');
 Route::get('/digital-nomads', [PublicNomadController::class, 'index'])->name('nomads.index');
+
+Route::get('/blogs', [PublicBlogController::class, 'index'])->name('blogs.index');
+Route::get('/blogs/{slug}', [PublicBlogController::class, 'show'])->name('blogs.show');
 
 Route::get('/verify/invoice/{token}', [InvoicePublicController::class, 'verify'])->name('invoices.verify');
 Route::middleware(['auth', 'active'])
@@ -126,5 +130,5 @@ Route::middleware(['auth', 'active', 'verified', 'customer'])
 // Published dynamic CMS pages (e.g. /about, /contact, /terms, /privacy, /faqs).
 // Explicitly excludes reserved application prefixes so domain, auth, admin, and API routes are never shadowed.
 Route::get('/{slug}', [PublicPageController::class, 'show'])
-    ->where('slug', '^(?!(?:admin|api|dashboard|destinations|regions|skardu|astore|hunza|fairy-meadows|chitral|neelam-valley|naran-kaghan|sawat-valley-kalam|tours|treks|family-tour|corporate-tours|luxury-tours|religious-tours|historical-tours|bookings|hotels|fleet|digital-nomads|verify|sitemap\.xml|robots\.txt|login|logout|register|forgot-password|reset-password|verify-email|email|cms|livewire|storage|up)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*$')
+    ->where('slug', '^(?!(?:admin|api|dashboard|destinations|regions|skardu|astore|hunza|fairy-meadows|chitral|neelam-valley|naran-kaghan|sawat-valley-kalam|tours|treks|family-tour|corporate-tours|luxury-tours|religious-tours|historical-tours|bookings|hotels|fleet|digital-nomads|blogs|verify|sitemap\.xml|robots\.txt|login|logout|register|forgot-password|reset-password|verify-email|email|cms|livewire|storage|up)(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*$')
     ->name('cms.pages.show');

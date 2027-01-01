@@ -42,6 +42,7 @@ final class CmsSectionSchema
         'offers_newsletter',
         'destination_grid',
         'vehicles_carousel',
+        'blogs_slider',
         'social_icons',
         'seo_block',
         'live_catalog',
@@ -108,6 +109,7 @@ final class CmsSectionSchema
                     'offers_newsletter',
                     'destination_grid',
                     'vehicles_carousel',
+                    'blogs_slider',
                     'seo_block',
                     'live_catalog',
                 ], true)),
@@ -139,6 +141,7 @@ final class CmsSectionSchema
                     'offers_newsletter',
                     'destination_grid',
                     'vehicles_carousel',
+                    'blogs_slider',
                     'digital_nomad_section',
                     'social_icons',
                     'seo_block',
@@ -163,7 +166,7 @@ final class CmsSectionSchema
                 ->minValue(4)
                 ->maxValue(12)
                 ->default(10)
-                ->visible(fn (Get $get): bool => in_array($get('component_type'), ['featured_tours_grid', 'popular_treks_grid'], true)),
+                ->visible(fn (Get $get): bool => in_array($get('component_type'), ['featured_tours_grid', 'popular_treks_grid', 'blogs_slider'], true)),
 
             Textarea::make('config.subheading')
                 ->label('Hero Subheading / Intro')
@@ -196,6 +199,7 @@ final class CmsSectionSchema
                     'offers_newsletter',
                     'destination_grid',
                     'vehicles_carousel',
+                    'blogs_slider',
                     'social_icons',
                     'live_catalog',
                 ], true))
@@ -211,6 +215,7 @@ final class CmsSectionSchema
                     'destinations' => 'Destinations Explorer',
                     'fleet' => 'Company Fleet & Car Rentals',
                     'nomads' => 'Digital Nomad Workspaces',
+                    'blogs' => 'Travel Blogs',
                 ])
                 ->default('auto')
                 ->reactive()

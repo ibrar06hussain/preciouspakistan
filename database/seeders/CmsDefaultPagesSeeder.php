@@ -219,6 +219,18 @@ class CmsDefaultPagesSeeder extends Seeder
                     ],
                 ],
                 [
+                    'component_type' => 'blogs_slider',
+                    'style_preset' => 'surface',
+                    'config' => [
+                        'eyebrow' => 'Travel Journal',
+                        'heading' => 'Latest Blogs & Travel Guides',
+                        'subtitle' => 'First-hand mountain notes, seasonal guides, and practical Pakistan travel tips.',
+                        'limit' => 10,
+                        'cta_label' => 'View All Blogs',
+                        'cta_href' => '/blogs',
+                    ],
+                ],
+                [
                     'component_type' => 'digital_nomad_section',
                     'style_preset' => 'dark',
                     'config' => [

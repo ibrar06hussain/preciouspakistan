@@ -19,6 +19,7 @@ class AboutSubmenuSeeder extends Seeder
      */
     public const SUBMENU_ITEMS = [
         ['label' => 'About Us', 'url' => '/about'],
+        ['label' => 'Blogs', 'url' => '/blogs'],
         ['label' => 'Registered as Guide', 'url' => '/register-as-guide'],
         ['label' => 'FAQ', 'url' => '/faq'],
         ['label' => 'Contact Us', 'url' => '/contact'],

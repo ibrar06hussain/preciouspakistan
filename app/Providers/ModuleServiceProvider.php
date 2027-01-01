@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\Blog\Models\BlogPost;
+use App\Modules\Blog\Policies\BlogPostPolicy;
 use App\Modules\Booking\Models\Booking;
 use App\Modules\Booking\Policies\BookingPolicy;
 use App\Modules\Cms\Models\CmsMenu;
@@ -96,6 +98,7 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(CmsPage::class, CmsPagePolicy::class);
         Gate::policy(CmsPageSection::class, CmsPageSectionPolicy::class);
         Gate::policy(CmsMenu::class, CmsMenuPolicy::class);
+        Gate::policy(BlogPost::class, BlogPostPolicy::class);
         Gate::policy(Region::class, DestinationModulePolicy::class);
         Gate::policy(District::class, DestinationModulePolicy::class);
         Gate::policy(Destination::class, DestinationModulePolicy::class);
