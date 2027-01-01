@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Blog\Models;
 
 use App\Models\User;
+use App\Modules\Blog\Support\BlogVideoEmbedder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,8 @@ class BlogPost extends Model
         'body_html',
         'hero_image_url',
         'hero_image_mobile_url',
+        'gallery',
+        'videos',
         'author_name',
         'read_time_minutes',
         'status',
@@ -57,6 +60,8 @@ class BlogPost extends Model
     {
         return [
             'tags' => 'array',
+            'gallery' => 'array',
+            'videos' => 'array',
             'read_time_minutes' => 'integer',
             'published_at' => 'datetime',
             'is_featured' => 'boolean',
@@ -95,5 +100,26 @@ class BlogPost extends Model
     public function publicUrl(): string
     {
         return route('blogs.show', ['slug' => $this->slug]);
+    }
+
+    /**
+     * @return list<array<string, string|null>>
+     */
+    public function resolvedVideos(): array
+    {
+        $items = is_array($this->videos) ? $this->videos : [];
+        $resolved = [];
+
+        foreach ($items as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $parsed = BlogVideoEmbedder::resolveItem($item);
+            if ($parsed !== null) {
+                $resolved[] = $parsed;
+            }
+        }
+
+        return $resolved;
     }
 }

@@ -78,9 +78,139 @@
             />
         </div>
 
-        <div class="prose prose-slate prose-lg max-w-none prose-headings:text-emerald-950 prose-a:text-amber-600 hover:prose-a:text-amber-700 prose-strong:text-emerald-950">
+        <div class="prose prose-slate prose-lg max-w-none prose-headings:text-emerald-950 prose-a:text-amber-600 hover:prose-a:text-amber-700 prose-strong:text-emerald-950 prose-img:rounded-xl prose-img:shadow-sm">
             {!! $post->body_html !!}
         </div>
+
+        @php
+            $galleryUrls = collect(is_array($post->gallery) ? $post->gallery : [])
+                ->map(fn ($img) => \App\Modules\Media\Services\ResponsiveImageService::resolveUrl(is_string($img) ? $img : null))
+                ->filter()
+                ->values()
+                ->all();
+            $resolvedVideos = $post->resolvedVideos();
+        @endphp
+
+        {{-- Photo Gallery with Lightbox --}}
+        @if ($galleryUrls !== [])
+            <section
+                aria-label="Photo Gallery"
+                class="space-y-4 pt-4"
+                x-data="{
+                    images: @js($galleryUrls),
+                    activeIndex: null,
+                    open(idx) { this.activeIndex = idx; },
+                    close() { this.activeIndex = null; },
+                    next() { if (this.activeIndex !== null) this.activeIndex = (this.activeIndex + 1) % this.images.length; },
+                    prev() { if (this.activeIndex !== null) this.activeIndex = (this.activeIndex - 1 + this.images.length) % this.images.length; }
+                }"
+                @keydown.escape.window="close()"
+                @keydown.arrow-right.window="next()"
+                @keydown.arrow-left.window="prev()"
+            >
+                <div class="flex items-end justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-amber-600">Visual Highlights</p>
+                        <h2 class="text-xl font-bold text-emerald-950">Photo Gallery</h2>
+                    </div>
+                    <span class="text-xs font-medium text-slate-500">{{ count($galleryUrls) }} photos</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    @foreach ($galleryUrls as $gIdx => $imgUrl)
+                        <button
+                            type="button"
+                            @click="open({{ $gIdx }})"
+                            class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-emerald-950 shadow-xs focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                        >
+                            <img
+                                src="{{ $imgUrl }}"
+                                alt="{{ $post->title }} photo {{ $gIdx + 1 }}"
+                                loading="lazy"
+                                decoding="async"
+                                class="h-full w-full object-cover group-hover:scale-105 transition duration-500"
+                            >
+                        </button>
+                    @endforeach
+                </div>
+
+                {{-- Lightbox Modal --}}
+                <div
+                    x-show="activeIndex !== null"
+                    x-cloak
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xs"
+                    @click.self="close()"
+                >
+                    <button type="button" @click="close()" aria-label="Close gallery" class="absolute top-4 right-4 rounded-full bg-white/15 hover:bg-white/25 p-2.5 text-white transition cursor-pointer">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+
+                    @if (count($galleryUrls) > 1)
+                        <button type="button" @click="prev()" aria-label="Previous photo" class="absolute left-4 rounded-full bg-white/15 hover:bg-white/25 p-2.5 text-white transition cursor-pointer">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                        </button>
+                        <button type="button" @click="next()" aria-label="Next photo" class="absolute right-4 rounded-full bg-white/15 hover:bg-white/25 p-2.5 text-white transition cursor-pointer">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                        </button>
+                    @endif
+
+                    <img
+                        x-show="activeIndex !== null"
+                        :src="activeIndex !== null ? images[activeIndex] : ''"
+                        alt="{{ $post->title }} gallery zoom"
+                        class="max-h-[85vh] max-w-[92vw] rounded-xl object-contain shadow-2xl"
+                    >
+                </div>
+            </section>
+        @endif
+
+        {{-- Videos Showcase (Uploaded & External Links) --}}
+        @if ($resolvedVideos !== [])
+            <section aria-label="Videos" class="space-y-4 pt-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-600">Watch &amp; Experience</p>
+                    <h2 class="text-xl font-bold text-emerald-950">Videos</h2>
+                </div>
+
+                <div class="grid grid-cols-1 {{ count($resolvedVideos) > 1 ? 'md:grid-cols-2' : '' }} gap-6">
+                    @foreach ($resolvedVideos as $video)
+                        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                            <div class="aspect-video w-full bg-emerald-950">
+                                @if ($video['type'] === 'embed')
+                                    <iframe
+                                        src="{{ $video['embed_url'] }}"
+                                        title="{{ $video['title'] ?? $post->title }}"
+                                        loading="lazy"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen
+                                        class="h-full w-full border-0"
+                                    ></iframe>
+                                @else
+                                    <video
+                                        controls
+                                        preload="metadata"
+                                        playsinline
+                                        class="h-full w-full object-cover"
+                                    >
+                                        <source src="{{ $video['src'] }}" type="{{ $video['mime'] }}">
+                                    </video>
+                                @endif
+                            </div>
+                            @if (filled($video['title'] ?? null) || filled($video['caption'] ?? null))
+                                <div class="p-4 space-y-1">
+                                    @if (filled($video['title'] ?? null))
+                                        <h3 class="text-sm font-bold text-emerald-950">{{ $video['title'] }}</h3>
+                                    @endif
+                                    @if (filled($video['caption'] ?? null))
+                                        <p class="text-xs text-slate-600 leading-relaxed">{{ $video['caption'] }}</p>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         {{-- Tags & Share Bar --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-b border-slate-200 py-5">

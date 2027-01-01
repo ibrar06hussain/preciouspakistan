@@ -7,8 +7,10 @@ namespace Tests\Feature;
 use App\Filament\Resources\BlogPostResource;
 use App\Models\User;
 use App\Modules\Blog\Models\BlogPost;
+use App\Modules\Blog\Support\BlogVideoEmbedder;
 use App\Modules\Cms\Models\CmsMenu;
 use App\Modules\Cms\Models\CmsPage;
+use App\Modules\Cms\Support\HtmlSanitizerService;
 use App\Modules\Identity\Enums\AccountType;
 use App\Modules\Rbac\Support\RbacCatalog;
 use Database\Seeders\AboutSubmenuSeeder;
@@ -18,6 +20,8 @@ use Database\Seeders\DynamicSitePagesSeeder;
 use Database\Seeders\RbacSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BlogsFeatureTest extends TestCase
@@ -125,5 +129,105 @@ class BlogsFeatureTest extends TestCase
 
         $this->get('/admin/blog-posts')->assertOk()->assertSee('Blog Posts');
         $this->get('/admin/blog-posts/create')->assertOk();
+    }
+
+    public function test_blog_gallery_videos_embedder_and_jodit_inline_images_work(): void
+    {
+        $this->seed(RbacSeeder::class);
+        $admin = $this->makeSuperAdmin();
+        $this->actingAs($admin);
+
+        // Video embedder resolves YouTube, Vimeo, uploaded file, direct MP4, and rejects unsafe schemes.
+        $yt = BlogVideoEmbedder::resolveItem([
+            'source_type' => 'external',
+            'external_url' => 'https://youtu.be/dQw4w9WgXcQ',
+            'title' => 'Hunza Drone Clip',
+        ]);
+        $this->assertSame('embed', $yt['type']);
+        $this->assertStringContainsString('youtube-nocookie.com/embed/dQw4w9WgXcQ', $yt['embed_url']);
+
+        $vimeo = BlogVideoEmbedder::resolveItem([
+            'source_type' => 'external',
+            'external_url' => 'https://vimeo.com/123456789',
+        ]);
+        $this->assertSame('embed', $vimeo['type']);
+        $this->assertStringContainsString('player.vimeo.com/video/123456789', $vimeo['embed_url']);
+
+        $uploaded = BlogVideoEmbedder::resolveItem([
+            'source_type' => 'upload',
+            'video_file' => 'blogs/videos/sample-clip.mp4',
+            'title' => 'Uploaded Jeep Track',
+        ]);
+        $this->assertSame('video', $uploaded['type']);
+        $this->assertSame('video/mp4', $uploaded['mime']);
+
+        $this->assertNull(BlogVideoEmbedder::resolveItem([
+            'source_type' => 'external',
+            'external_url' => 'javascript:alert(1)',
+        ]));
+
+        // HTML sanitizer preserves inline images from Jodit while stripping scripts.
+        $sanitizer = app(HtmlSanitizerService::class);
+        $cleanHtml = $sanitizer->sanitizeRichHtml(
+            '<p>Intro</p><figure><img src="/storage/uploads/media/hunza.webp" alt="Hunza View" loading="lazy"></figure><script>alert(1)</script>',
+            'body_html'
+        );
+        $this->assertStringContainsString('<img src="/storage/uploads/media/hunza.webp"', $cleanHtml);
+        $this->assertStringNotContainsString('<script>', $cleanHtml);
+
+        // Blog post renders inline editor image, photo gallery, YouTube embed, Vimeo embed, and uploaded video.
+        $post = BlogPost::query()->create([
+            'title' => 'Multimedia Karakoram Journal',
+            'slug' => 'multimedia-karakoram-journal',
+            'category' => 'road_trips_fleet',
+            'excerpt' => 'Photos and videos from the KKH.',
+            'body_html' => $cleanHtml,
+            'gallery' => [
+                '/images/samples/desktop/dest-hunza.svg',
+                '/images/samples/desktop/car-prado.svg',
+            ],
+            'videos' => [
+                [
+                    'source_type' => 'external',
+                    'external_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                    'title' => 'Passu Cones Aerial',
+                    'caption' => 'Shot in October.',
+                ],
+                [
+                    'source_type' => 'external',
+                    'external_url' => 'https://vimeo.com/123456789',
+                    'title' => 'Attabad Boat Ride',
+                ],
+                [
+                    'source_type' => 'upload',
+                    'video_file' => 'blogs/videos/sample-clip.mp4',
+                    'title' => 'Deosai 4x4 Drive',
+                ],
+            ],
+            'status' => BlogPost::STATUS_PUBLISHED,
+            'published_at' => now(),
+        ]);
+
+        $response = $this->get($post->publicUrl());
+        $response->assertOk();
+        $response->assertSee('/storage/uploads/media/hunza.webp', false);
+        $response->assertSee('Photo Gallery');
+        $response->assertSee('2 photos');
+        $response->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', false);
+        $response->assertSee('https://player.vimeo.com/video/123456789?dnt=1', false);
+        $response->assertSee('Passu Cones Aerial');
+        $response->assertSee('Deosai 4x4 Drive');
+
+        // Jodit multipart upload accepts Jodit's files[] payload and returns data.files.
+        Storage::fake('public');
+        Storage::fake('uploads');
+        $uploadResponse = $this->post('/admin/media/jodit-upload', [
+            'files' => [UploadedFile::fake()->image('valley.png', 400, 300)],
+        ], ['Accept' => 'application/json']);
+
+        $uploadResponse->assertOk();
+        $uploadResponse->assertJsonPath('success', true);
+        $this->assertNotEmpty($uploadResponse->json('url'));
+        $this->assertNotEmpty($uploadResponse->json('data.files.0'));
     }
 }

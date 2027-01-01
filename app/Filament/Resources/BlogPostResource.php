@@ -14,6 +14,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -23,6 +24,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
@@ -130,16 +132,69 @@ class BlogPostResource extends Resource
                                 ]),
                         ]),
 
-                    Tab::make('2. Cover Images')
+                    Tab::make('2. Media Gallery & Videos')
                         ->icon('heroicon-o-photo')
                         ->schema([
                             ResponsiveImageFields::section(
                                 directory: 'blogs',
                                 desktopField: 'hero_image_url',
                                 mobileField: 'hero_image_mobile_url',
-                                includeGallery: false,
-                                title: 'Featured Cover Image (Desktop & Mobile)',
+                                includeGallery: true,
+                                title: 'Featured Cover Image & Photo Gallery (Multiple Images)',
                             ),
+
+                            Section::make('Blog Videos (Uploaded Files & External Video Links)')
+                                ->description('Add multiple videos to this article by uploading MP4/WebM/MOV files or pasting YouTube, Vimeo, or direct MP4 links.')
+                                ->schema([
+                                    Repeater::make('videos')
+                                        ->label('Videos')
+                                        ->collapsible()
+                                        ->reorderable()
+                                        ->addActionLabel('+ Add Video')
+                                        ->itemLabel(fn (array $state): string => trim((string) ($state['title'] ?? '')) ?: (($state['source_type'] ?? 'external') === 'upload' ? 'Uploaded Video' : 'External Video Link'))
+                                        ->schema([
+                                            Select::make('source_type')
+                                                ->label('Video Source')
+                                                ->options([
+                                                    'external' => 'External Link (YouTube, Vimeo, or Direct MP4/WebM URL)',
+                                                    'upload' => 'Upload Video File (MP4 / WebM / MOV)',
+                                                ])
+                                                ->default('external')
+                                                ->required()
+                                                ->reactive(),
+                                            TextInput::make('title')
+                                                ->label('Video Title (Optional)')
+                                                ->maxLength(160)
+                                                ->placeholder('e.g. Driving Across Passu Cones'),
+                                            TextInput::make('external_url')
+                                                ->label('External Video URL')
+                                                ->url()
+                                                ->maxLength(500)
+                                                ->placeholder('https://www.youtube.com/watch?v=... or https://vimeo.com/...')
+                                                ->visible(fn (Get $get): bool => ($get('source_type') ?? 'external') === 'external')
+                                                ->required(fn (Get $get): bool => ($get('source_type') ?? 'external') === 'external')
+                                                ->columnSpanFull(),
+                                            FileUpload::make('video_file')
+                                                ->label('Upload Video File (MP4 / WebM / MOV)')
+                                                ->disk('uploads')
+                                                ->directory('blogs/videos')
+                                                ->visibility('public')
+                                                ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime', 'video/ogg'])
+                                                ->maxSize((int) config('precious.uploads.max_video_kb', 51200))
+                                                ->openable()
+                                                ->downloadable()
+                                                ->visible(fn (Get $get): bool => ($get('source_type') ?? 'external') === 'upload')
+                                                ->required(fn (Get $get): bool => ($get('source_type') ?? 'external') === 'upload')
+                                                ->columnSpanFull(),
+                                            Textarea::make('caption')
+                                                ->label('Caption (Optional)')
+                                                ->rows(2)
+                                                ->maxLength(300)
+                                                ->columnSpanFull(),
+                                        ])
+                                        ->columns(2)
+                                        ->columnSpanFull(),
+                                ]),
                         ]),
 
                     Tab::make('3. Publishing & SEO')
