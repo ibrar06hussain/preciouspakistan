@@ -76,15 +76,14 @@ class BlogsFeatureTest extends TestCase
         $this->assertNotNull($blogsPage);
         $this->assertTrue($blogsPage->isSystemPage());
 
-        // Homepage renders blogs_slider directly after vehicles_carousel.
+        // Homepage renders blogs_slider without vehicles_carousel, and footer links directly to /fleet.
         $homeResponse = $this->get('/');
         $homeResponse->assertOk();
         $homeHtml = $homeResponse->getContent();
-        $carsPos = strpos($homeHtml, 'data-cms-section="vehicles_carousel"');
-        $blogsPos = strpos($homeHtml, 'data-cms-section="blogs_slider"');
-        $this->assertNotFalse($carsPos);
-        $this->assertNotFalse($blogsPos);
-        $this->assertGreaterThan($carsPos, $blogsPos, 'Expected blogs_slider section after vehicles_carousel on Homepage.');
+        $this->assertStringNotContainsString('data-cms-section="vehicles_carousel"', $homeHtml);
+        $this->assertStringContainsString('data-cms-section="blogs_slider"', $homeHtml);
+        $this->assertStringContainsString('href="/fleet"', $homeHtml);
+        $homeResponse->assertSee('Company Fleet &amp; Cars', false);
         $homeResponse->assertSee('Blossom &amp; Autumn Calendar', false);
         $homeResponse->assertSee('View All Blogs');
 

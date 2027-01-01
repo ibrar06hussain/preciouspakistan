@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             DynamicSitePagesSeeder::class,
             AboutSubmenuSeeder::class,
             BlogSetupSeeder::class,
+            RemoveHomeCarsAndUpdateFooterSeeder::class,
             SampleToursSeeder::class,
             SampleHotelsSeeder::class,
             SampleTourTiersSeeder::class,
