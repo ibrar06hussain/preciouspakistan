@@ -90,12 +90,26 @@ class HomepageCloneSeeder extends Seeder
                     ],
                 ],
                 [
-                    'component_type' => 'stories_guides',
+                    'component_type' => 'blogs_slider',
                     'style_preset' => 'surface',
                     'config' => [
-                        'eyebrow' => 'Journal & Field Notes',
-                        'heading' => 'Stories and Guides',
-                        'subtitle' => 'Practical Pakistan travel guides, seasonal timing, and expedition insights from our local team.',
+                        'eyebrow' => 'Travel Journal',
+                        'heading' => 'Latest Blogs & Travel Guides',
+                        'subtitle' => 'First-hand mountain notes, seasonal guides, and practical Pakistan travel tips.',
+                        'limit' => 10,
+                        'cta_label' => 'View All Blogs',
+                        'cta_href' => '/blogs',
+                    ],
+                ],
+                [
+                    'component_type' => 'traveller_feedback',
+                    'style_preset' => 'default',
+                    'config' => [
+                        'eyebrow' => 'Verified Guest Stories',
+                        'heading' => 'Traveller Feedback',
+                        'subtitle' => 'Real star ratings and experiences from guests who travelled across Pakistan with our team.',
+                        'limit' => 10,
+                        'allow_submissions' => true,
                     ],
                 ],
                 [
@@ -103,7 +117,7 @@ class HomepageCloneSeeder extends Seeder
                     'style_preset' => 'emerald',
                     'config' => [
                         'eyebrow' => 'Trusted Across Pakistan',
-                        'heading' => 'Awards and Recognitions',
+                        'heading' => 'Registrations & Recognitions',
                         'subtitle' => 'Licensed, locally operated, and committed to transparent pricing and mountain safety.',
                     ],
                 ],

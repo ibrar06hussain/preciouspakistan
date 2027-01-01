@@ -28,6 +28,7 @@ final class ComponentRegistry
         'destination_grid' => 'Pakistan Destinations Grid',
         'vehicles_carousel' => 'Company Fleet Carousel',
         'blogs_slider' => 'Blogs Slider (Latest & Featured Articles)',
+        'traveller_feedback' => 'Traveller Feedback & Star Ratings Slider',
         'stories_guides' => 'Stories & Travel Guides',
         'awards_strip' => 'Awards & Recognitions Strip',
         'travel_styles_grid' => 'Travel Styles Bento Grid',
@@ -315,6 +316,16 @@ final class ComponentRegistry
                 'limit' => max(4, min(12, (int) ($config['limit'] ?? 10))),
                 'cta_label' => $this->sanitizer->sanitizePlainText($config['cta_label'] ?? null, 'cta_label', 80),
                 'cta_href' => $this->sanitizer->sanitizeUrl($config['cta_href'] ?? '/blogs', 'cta_href'),
+            ],
+
+            'traveller_feedback' => [
+                'eyebrow' => $this->sanitizer->sanitizePlainText($config['eyebrow'] ?? null, 'eyebrow', 80),
+                'heading' => $this->sanitizer->sanitizePlainText($config['heading'] ?? null, 'heading', 180),
+                'subtitle' => $this->sanitizer->sanitizePlainText($config['subtitle'] ?? null, 'subtitle', 400),
+                'icon' => $this->sanitizeIconName($config['icon'] ?? null),
+                'icon_image_url' => $this->sanitizer->sanitizeMediaPath($config['icon_image_url'] ?? null, 'traveller_feedback.icon_image_url'),
+                'limit' => max(4, min(12, (int) ($config['limit'] ?? 10))),
+                'allow_submissions' => array_key_exists('allow_submissions', $config) ? (bool) $config['allow_submissions'] : true,
             ],
 
             'live_catalog' => [

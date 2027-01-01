@@ -3,6 +3,7 @@
 use App\Modules\Blog\Http\Controllers\PublicBlogController;
 use App\Modules\Booking\Http\Controllers\PublicBookingController;
 use App\Modules\Cms\Http\Controllers\PublicPageController;
+use App\Modules\Communications\Http\Controllers\PublicReviewController;
 use App\Modules\Destinations\Http\Controllers\PublicDestinationController;
 use App\Modules\Finance\Http\Controllers\InvoicePublicController;
 use App\Modules\Fleet\Http\Controllers\PublicFleetController;
@@ -73,6 +74,10 @@ Route::middleware(['auth', 'active'])
 Route::post('/cms/contact', [PublicPageController::class, 'submitContact'])
     ->middleware('throttle:cms-contact')
     ->name('cms.contact.submit');
+
+Route::post('/reviews', [PublicReviewController::class, 'store'])
+    ->middleware('throttle:cms-contact')
+    ->name('reviews.store');
 
 Route::get('/sitemap.xml', [SeoPublicController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/robots.txt', [SeoPublicController::class, 'robots'])->name('seo.robots');

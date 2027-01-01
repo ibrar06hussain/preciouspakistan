@@ -7,9 +7,11 @@ use App\Modules\Blog\Models\BlogPost;
 use App\Modules\Blog\Policies\BlogPostPolicy;
 use App\Modules\Booking\Models\Booking;
 use App\Modules\Booking\Policies\BookingPolicy;
+use App\Modules\Cms\Models\AwardRecognition;
 use App\Modules\Cms\Models\CmsMenu;
 use App\Modules\Cms\Models\CmsPage;
 use App\Modules\Cms\Models\CmsPageSection;
+use App\Modules\Cms\Policies\AwardRecognitionPolicy;
 use App\Modules\Cms\Policies\CmsMenuPolicy;
 use App\Modules\Cms\Policies\CmsPagePolicy;
 use App\Modules\Cms\Policies\CmsPageSectionPolicy;
@@ -19,8 +21,10 @@ use App\Modules\Cms\Support\ThemePresets;
 use App\Modules\Communications\Contracts\CommunicationChannelConnector;
 use App\Modules\Communications\Models\Inquiry;
 use App\Modules\Communications\Models\SocialAccount;
+use App\Modules\Communications\Models\TravellerReview;
 use App\Modules\Communications\Policies\InquiryPolicy;
 use App\Modules\Communications\Policies\SocialAccountPolicy;
+use App\Modules\Communications\Policies\TravellerReviewPolicy;
 use App\Modules\Communications\Services\DisabledMetaChannelConnector;
 use App\Modules\Destinations\Models\Attraction;
 use App\Modules\Destinations\Models\Destination;
@@ -98,6 +102,7 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(CmsPage::class, CmsPagePolicy::class);
         Gate::policy(CmsPageSection::class, CmsPageSectionPolicy::class);
         Gate::policy(CmsMenu::class, CmsMenuPolicy::class);
+        Gate::policy(AwardRecognition::class, AwardRecognitionPolicy::class);
         Gate::policy(BlogPost::class, BlogPostPolicy::class);
         Gate::policy(Region::class, DestinationModulePolicy::class);
         Gate::policy(District::class, DestinationModulePolicy::class);
@@ -116,6 +121,7 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(UrlRedirect::class, SeoPolicy::class);
         Gate::policy(SocialAccount::class, SocialAccountPolicy::class);
         Gate::policy(Inquiry::class, InquiryPolicy::class);
+        Gate::policy(TravellerReview::class, TravellerReviewPolicy::class);
 
         Gate::define('accessAdminPanel', [AdminAccessPolicy::class, 'accessPanel']);
         Gate::define('inviteStaff', [AdminAccessPolicy::class, 'inviteStaff']);

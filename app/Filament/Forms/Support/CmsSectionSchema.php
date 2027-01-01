@@ -43,6 +43,7 @@ final class CmsSectionSchema
         'destination_grid',
         'vehicles_carousel',
         'blogs_slider',
+        'traveller_feedback',
         'social_icons',
         'seo_block',
         'live_catalog',
@@ -110,6 +111,7 @@ final class CmsSectionSchema
                     'destination_grid',
                     'vehicles_carousel',
                     'blogs_slider',
+                    'traveller_feedback',
                     'seo_block',
                     'live_catalog',
                 ], true)),
@@ -142,6 +144,7 @@ final class CmsSectionSchema
                     'destination_grid',
                     'vehicles_carousel',
                     'blogs_slider',
+                    'traveller_feedback',
                     'digital_nomad_section',
                     'social_icons',
                     'seo_block',
@@ -166,7 +169,7 @@ final class CmsSectionSchema
                 ->minValue(4)
                 ->maxValue(12)
                 ->default(10)
-                ->visible(fn (Get $get): bool => in_array($get('component_type'), ['featured_tours_grid', 'popular_treks_grid', 'blogs_slider'], true)),
+                ->visible(fn (Get $get): bool => in_array($get('component_type'), ['featured_tours_grid', 'popular_treks_grid', 'blogs_slider', 'traveller_feedback'], true)),
 
             Textarea::make('config.subheading')
                 ->label('Hero Subheading / Intro')
@@ -200,6 +203,7 @@ final class CmsSectionSchema
                     'destination_grid',
                     'vehicles_carousel',
                     'blogs_slider',
+                    'traveller_feedback',
                     'social_icons',
                     'live_catalog',
                 ], true))

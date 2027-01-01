@@ -81,6 +81,7 @@ class BlogsFeatureTest extends TestCase
         $homeResponse->assertOk();
         $homeHtml = $homeResponse->getContent();
         $this->assertStringNotContainsString('data-cms-section="vehicles_carousel"', $homeHtml);
+        $this->assertStringNotContainsString('data-cms-section="stories_guides"', $homeHtml);
         $this->assertStringContainsString('data-cms-section="blogs_slider"', $homeHtml);
         $this->assertStringContainsString('href="/fleet"', $homeHtml);
         $homeResponse->assertSee('Company Fleet &amp; Cars', false);

@@ -24,6 +24,8 @@ class DatabaseSeeder extends Seeder
             AboutSubmenuSeeder::class,
             BlogSetupSeeder::class,
             RemoveHomeCarsAndUpdateFooterSeeder::class,
+            TravellerReviewsSeeder::class,
+            AwardsRecognitionsSeeder::class,
             SampleToursSeeder::class,
             SampleHotelsSeeder::class,
             SampleTourTiersSeeder::class,

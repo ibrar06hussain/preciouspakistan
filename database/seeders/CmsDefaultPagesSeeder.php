@@ -216,6 +216,17 @@ class CmsDefaultPagesSeeder extends Seeder
                     ],
                 ],
                 [
+                    'component_type' => 'traveller_feedback',
+                    'style_preset' => 'default',
+                    'config' => [
+                        'eyebrow' => 'Verified Guest Stories',
+                        'heading' => 'Traveller Feedback',
+                        'subtitle' => 'Real star ratings and experiences from guests who travelled across Pakistan with our team.',
+                        'limit' => 10,
+                        'allow_submissions' => true,
+                    ],
+                ],
+                [
                     'component_type' => 'digital_nomad_section',
                     'style_preset' => 'dark',
                     'config' => [

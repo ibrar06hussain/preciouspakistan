@@ -45,7 +45,7 @@ class RemoveHomeCarsAndUpdateFooterSeeder extends Seeder
                 }
 
                 $deleted = $version->sections()
-                    ->where('component_type', 'vehicles_carousel')
+                    ->whereIn('component_type', ['vehicles_carousel', 'stories_guides'])
                     ->delete();
 
                 if ($deleted > 0) {
